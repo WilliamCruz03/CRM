@@ -5,7 +5,7 @@
 @section('page-title', 'Generación de Reportes')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid crm-report">
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -120,11 +120,11 @@
                             <div class="row g-3">
                                 <div class="col-12">
                                     {{-- loading + placeholder + KPIs + tabla --}}
-                                    <div id="loadingIndicator" class="text-center py-4 d-none">
+                                    <div id="loadingIndicator" class="crm-loading-state text-center py-4 d-none">
                                         <div class="spinner-border text-primary" role="status">
                                             <span class="visually-hidden">Cargando...</span>
                                         </div>
-                                        <p class="mt-2">Cargando datos...</p>                                                                 
+                                        <p class="mt-2">Consultando información, espera un momento...</p>
                                     </div>
 
                                     <div id="resultadosContainer">
@@ -305,7 +305,7 @@
                                 <div class="spinner-border text-primary" role="status">
                                     <span class="visually-hidden">Cargando...</span>
                                 </div>
-                                <p class="mt-2">Cargando datos...</p>
+                                <p class="mt-2">Consultando información, espera un momento...</p>
                             </div>
 
                             <div id="clienteResultado" class="d-none">

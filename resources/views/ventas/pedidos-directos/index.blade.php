@@ -41,8 +41,10 @@
             </div>
 
             <div class="collapse" id="altaClienteDirecto">
-                <form id="formClienteDirecto" class="border rounded p-3 my-3" method="post" novalidate action="{{ route('ventas.sobre-pedido.clientes.store') }}">
+                <form id="formClienteDirecto" class="border rounded p-3 my-3 crm-client-form" method="post" novalidate action="{{ route('ventas.sobre-pedido.clientes.store') }}">
                     @csrf
+                    <h6 class="crm-form-section">Datos del nuevo cliente</h6>
+                    <p class="form-text mt-0 mb-3">Nombre, apellido paterno y teléfono son obligatorios. Puedes agregar una dirección o referencia para ubicar al cliente.</p>
                     <div class="row g-2">
                         <label class="col-md-4">Nombre<input name="Nombre" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></label>
                         <label class="col-md-4">Apellido paterno<input name="apPaterno" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></label>
@@ -60,6 +62,7 @@
             <form id="formSobrePedido" method="post" novalidate action="{{ route('ventas.sobre-pedido.store') }}" class="mt-3">
                 @csrf
                 <input name="id_cliente" type="hidden">
+                <h6 class="crm-form-section">Datos del encargo</h6>
                 <div class="row g-3 mb-3">
             <label class="col-md-3">Tipo de venta
                 <select name="tipo_venta" class="form-select" required>
@@ -78,7 +81,8 @@
             </label>
                     <label class="col-md-3">Fecha de encargo
                         <input name="fecha_encargo" type="date" class="form-control"
-                            value="{{ today()->toDateString() }}" max="{{ today()->toDateString() }}" required>
+                            value="{{ today()->toDateString() }}" max="{{ today()->toDateString() }}" required aria-describedby="ayudaFechaEncargo">
+                        <span id="ayudaFechaEncargo" class="form-text d-block">Fecha en que el cliente solicitó el pedido.</span>
                     </label>
                     <div class="col-md-3">
                         <label for="sucursalOrigenPedido" class="form-label">Sucursal asignada</label>
@@ -95,6 +99,8 @@
                         @endif
                     </div>
                 </div>
+                <h6 class="crm-form-section">Artículos y anticipo</h6>
+                <p class="form-text mb-3">Busca el código de barras o captura la descripción si el artículo no está en catálogo. Indica la cantidad y el precio aproximado de cada artículo.</p>
                 <div class="table-responsive border rounded mb-2">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light"><tr><th>Código de barras</th><th>Descripción</th><th>Cantidad</th><th>Precio aproximado</th><th class="table-warning">

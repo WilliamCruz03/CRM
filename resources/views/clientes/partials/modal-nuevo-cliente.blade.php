@@ -1,21 +1,22 @@
 <!-- Modal Nuevo Cliente -->
 <div class="modal fade" id="modalNuevoCliente" tabindex="-1" aria-labelledby="modalNuevoClienteLabel" data-bs-backdrop="static">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="modalNuevoClienteLabel">
                     <i class="bi bi-person-plus"></i> Nuevo Cliente
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                <form id="formNuevoCliente">
+                <form id="formNuevoCliente" class="crm-client-form">
                     @csrf
                     
-                    <!-- Datos personales -->
+                    <p class="form-text mt-0 mb-3">Los campos con <span class="text-danger">*</span> son obligatorios.</p>
+                    <h6 class="crm-form-section">Datos personales</h6>
                     <div class="row">
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Título</label>
+                            <label class="form-label" for="titulo">Título</label>
                             <select class="form-select" id="titulo" name="titulo">
                                 <option value="">Seleccionar</option>
                                 <option value="SR.">SR.</option>
@@ -34,21 +35,21 @@
                             </select>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Nombre <span class="text-danger">*</span></label>
+                            <label class="form-label" for="Nombre">Nombre <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="Nombre" name="Nombre" autocomplete="off"
                                    onkeydown="return soloLetras(event)"
                                    oninput="aMayusculas(event)"
                                    required>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Ap. Paterno <span class="text-danger">*</span></label>
+                            <label class="form-label" for="apPaterno">Ap. Paterno <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="apPaterno" name="apPaterno" autocomplete="off"
                                    onkeydown="return soloLetras(event)"
                                    oninput="aMayusculas(event)"
                                    required>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Ap. Materno</label>
+                            <label class="form-label" for="apMaterno">Ap. Materno</label>
                             <input type="text" class="form-control" id="apMaterno" name="apMaterno" autocomplete="off"
                                    onkeydown="return soloLetras(event)"
                                    oninput="aMayusculas(event)">
@@ -57,7 +58,7 @@
 
                     <div class="row">
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Sexo</label>
+                            <label class="form-label" for="Sexo">Sexo</label>
                             <select class="form-select" id="Sexo" name="Sexo">
                                 <option value="">Seleccionar (opcional)</option>
                                 <option value="M">Masculino</option>
@@ -66,11 +67,11 @@
                             </select>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Fecha Nacimiento</label>
+                            <label class="form-label" for="FechaNac">Fecha Nacimiento</label>
                             <input type="date" class="form-control" id="FechaNac" name="FechaNac">
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Status</label>
+                            <label class="form-label" for="status">Status</label>
                             <select class="form-select" id="status" name="status">
                                 <option value="PROSPECTO">Prospecto</option>
                                 <option value="CLIENTE">Cliente</option>
@@ -80,15 +81,15 @@
                         </div>
                     </div>
 
-                    <!-- Contacto -->
+                    <h6 class="crm-form-section">Contacto</h6>
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Teléfono Principal</label>
+                            <label class="form-label" for="telefono1">Teléfono Principal</label>
                             <input type="text" class="form-control" id="telefono1" name="telefono1" autocomplete="off"
                                    onkeydown="return soloNumeros(event)">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Teléfono Secundario</label>
+                            <label class="form-label" for="telefono2">Teléfono Secundario</label>
                             <input type="text" class="form-control" id="telefono2" name="telefono2" autocomplete="off"
                                    onkeydown="return soloNumeros(event)">
                         </div>
@@ -96,18 +97,18 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Email</label>
+                            <label class="form-label" for="email1">Email <span class="text-danger">*</span></label>
                             <input type="email" class="form-control" id="email1" name="email1" required autocomplete="off">
                         </div>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Preferencia de contacto</label>
+                        <label class="form-label" for="contacto_id">Preferencia de contacto</label>
                         <select class="form-select" id="contacto_id" name="contacto_id">
                             <option value="">Seleccionar tipo...</option>
                         </select>
                     </div>
 
-                    <!-- Ubicación - Buscadores personalizados -->
+                    <h6 class="crm-form-section">Ubicación</h6>
                     <div class="row">
                         <!-- PAIS -->
                         <div class="col-md-3 mb-3">
@@ -171,11 +172,11 @@
 
                     <!-- Dirección -->
                     <div class="mb-3">
-                        <label class="form-label">Domicilio</label>
+                        <label class="form-label" for="Domicilio">Domicilio</label>
                         <textarea class="form-control" id="Domicilio" name="Domicilio" rows="2"></textarea>
                     </div>
 
-                    <!-- Intereses -->
+                    <h6 class="crm-form-section">Intereses</h6>
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-group">
@@ -194,7 +195,7 @@
                     <hr class="my-4">
 
                     <!-- SECCIÓN DE PATOLOGÍAS -->
-                    <h6 class="mb-3">Patologías</h6>
+                    <h6 class="crm-form-section">Patologías</h6>
 
                     <!-- Buscador de patologías -->
                     <div class="row mb-3">

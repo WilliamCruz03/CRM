@@ -1,23 +1,24 @@
 <!-- Modal Editar Cliente -->
 <div class="modal fade" id="modalEditarCliente" tabindex="-1" aria-labelledby="modalEditarClienteLabel" data-bs-backdrop="static">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title" id="modalEditarClienteLabel">
                     <i class="bi bi-pencil-square"></i> Editar Cliente
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                <form id="formEditarCliente">
+                <form id="formEditarCliente" class="crm-client-form">
                     @csrf
                     @method('PUT')
                     <input type="hidden" id="edit_id_Cliente" name="id_Cliente">
                     
-                    <!-- Datos personales -->
+                    <p class="form-text mt-0 mb-3">Los campos con <span class="text-danger">*</span> son obligatorios.</p>
+                    <h6 class="crm-form-section">Datos personales</h6>
                     <div class="row">
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Título</label>
+                            <label class="form-label" for="edit_titulo">Título</label>
                             <select class="form-select" id="edit_titulo" name="titulo">
                                 <option value="">Seleccionar</option>
                                 <option value="SR.">SR.</option>
@@ -36,21 +37,21 @@
                             </select>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Nombre <span class="text-danger">*</span></label>
+                            <label class="form-label" for="edit_Nombre">Nombre <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="edit_Nombre" name="Nombre" 
                                    onkeydown="return soloLetras(event)"
                                    oninput="aMayusculas(event)"
                                    required>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Ap. Paterno <span class="text-danger">*</span></label>
+                            <label class="form-label" for="edit_apPaterno">Ap. Paterno <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="edit_apPaterno" name="apPaterno" 
                                    onkeydown="return soloLetras(event)"
                                    oninput="aMayusculas(event)"
                                    required>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Ap. Materno</label>
+                            <label class="form-label" for="edit_apMaterno">Ap. Materno</label>
                             <input type="text" class="form-control" id="edit_apMaterno" name="apMaterno" 
                                    onkeydown="return soloLetras(event)"
                                    oninput="aMayusculas(event)">
@@ -59,7 +60,7 @@
 
                     <div class="row">
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Sexo</label>
+                            <label class="form-label" for="edit_Sexo">Sexo</label>
                             <select class="form-select" id="edit_Sexo" name="Sexo">
                                 <option value="">Seleccionar</option>
                                 <option value="M">Masculino</option>
@@ -68,11 +69,11 @@
                             </select>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Fecha Nacimiento</label>
+                            <label class="form-label" for="edit_FechaNac">Fecha Nacimiento</label>
                             <input type="date" class="form-control" id="edit_FechaNac" name="FechaNac">
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">Status</label>
+                            <label class="form-label" for="edit_status">Status</label>
                             <select class="form-select" id="edit_status" name="status">
                                 <option value="PROSPECTO">Prospecto</option>
                                 <option value="CLIENTE">Cliente</option>
@@ -82,15 +83,15 @@
                         </div>
                     </div>
 
-                    <!-- Contacto -->
+                    <h6 class="crm-form-section">Contacto</h6>
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Teléfono Principal</label>
+                            <label class="form-label" for="edit_telefono1">Teléfono Principal</label>
                             <input type="text" class="form-control" id="edit_telefono1" name="telefono1" 
                                    onkeydown="return soloNumeros(event)">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Teléfono Secundario</label>
+                            <label class="form-label" for="edit_telefono2">Teléfono Secundario</label>
                             <input type="text" class="form-control" id="edit_telefono2" name="telefono2" 
                                    onkeydown="return soloNumeros(event)">
                         </div>
@@ -98,18 +99,18 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Email</label>
+                            <label class="form-label" for="edit_email1">Email</label>
                             <input type="email" class="form-control" id="edit_email1" name="email1">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Preferencia de contacto</label>
+                            <label class="form-label" for="edit_contacto_id">Preferencia de contacto</label>
                             <select class="form-select" id="edit_contacto_id" name="edit_contacto_id">
                                 <option value="">Seleccionar tipo...</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- Ubicación - Buscadores personalizados -->
+                    <h6 class="crm-form-section">Ubicación</h6>
                     <div class="row">
                         <!-- PAIS -->
                         <div class="col-md-3 mb-3">
@@ -173,12 +174,12 @@
 
                     <!-- Dirección -->
                     <div class="mb-3">
-                        <label class="form-label">Domicilio</label>
+                        <label class="form-label" for="edit_Domicilio">Domicilio</label>
                         <textarea class="form-control" id="edit_Domicilio" name="Domicilio" rows="2"></textarea>
                     </div>
 
                     <!-- SECCIÓN DE INTERESES -->
-                    <h6 class="mb-3">Intereses</h6>
+                    <h6 class="crm-form-section">Intereses</h6>
 
                     <!-- Buscador de intereses -->
                     <div class="row mb-3">
@@ -210,7 +211,7 @@
                     <hr class="my-4">
 
                     <!-- SECCIÓN DE PATOLOGÍAS -->
-                    <h6 class="mb-3">Patologías</h6>
+                    <h6 class="crm-form-section">Patologías</h6>
 
                     <!-- Buscador de patologías -->
                     <div class="row mb-3">

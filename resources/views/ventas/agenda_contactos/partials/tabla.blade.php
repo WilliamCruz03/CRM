@@ -52,7 +52,7 @@
                                         default => 'bg-secondary'
                                     };
                                 @endphp
-                                <span class="badge {{ $estadoClass }}">{{ $contacto->estado_nombre }}</span>
+                                <span class="badge crm-status {{ $estadoClass }}">{{ $contacto->estado_nombre }}</span>
                             </td>
                             @if($permisos['editar'] || $permisos['eliminar'])
                             <td>
@@ -90,8 +90,8 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="{{ ($permisos['crear'] || $permisos['eliminar']) ? 6 : 5 }}" class="text-center py-4">
-                                <i class="bi bi-calendar-x" style="font-size: 2rem; color: #ccc;"></i>
+                            <td colspan="{{ ($permisos['crear'] || $permisos['eliminar']) ? 6 : 5 }}" class="text-center py-4 crm-empty-state">
+                                <i class="bi bi-calendar-x crm-empty-icon"></i>
                                 @if(request()->filled('search_term'))
                                     {{-- Caso: hay búsqueda activa pero no hay resultados --}}
                                     <p class="text-muted mt-2">

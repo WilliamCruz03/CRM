@@ -12,7 +12,7 @@
                     <tbody id="usuariosTableBody">
                         <!-- Fila de carga (oculta por defecto) -->
                         <tr id="loadingUsuariosRow" style="display: none;">
-                            <td colspan="5" class="text-center py-4">
+                            <td colspan="5" class="text-center py-4 crm-empty-state">
                                 <div class="spinner-border text-primary" role="status"></div>
                                     <p class="mt-2 text-muted">Cargando...</p>
                             </td>
@@ -25,9 +25,9 @@
                             <td><span class="badge bg-info">{{ $usuario->usuario }}</span></td>
                             <td>
                                 @if($usuario->Activo)
-                                    <span class="badge bg-success">Activo</span>
+                                    <span class="badge crm-status bg-success">Activo</span>
                                 @else
-                                    <span class="badge bg-danger">Inactivo</span>
+                                    <span class="badge crm-status bg-secondary">Inactivo</span>
                                 @endif
                             </td>
                             <td>
@@ -53,8 +53,8 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="text-center py-4">
-                                <i class="bi bi-people" style="font-size: 2rem; color: #ccc;"></i>
+                            <td colspan="5" class="text-center py-4 crm-empty-state">
+                                <i class="bi bi-people crm-empty-icon"></i>
                                 <p class="text-muted mt-2">No hay usuarios registrados</p>
                             </td>
                         </tr>

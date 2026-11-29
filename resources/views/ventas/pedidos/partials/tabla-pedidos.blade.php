@@ -96,15 +96,15 @@
                     @endphp
                     
                     @if($pedido->sobre_pedido)
-                        <span class="badge bg-{{ $pedido->status_color }}">{{ $pedido->status_nombre }}</span>
+                        <span class="badge crm-status bg-{{ $pedido->status_color }}">{{ $pedido->status_nombre }}</span>
                     @elseif($esRepartidor && $esMiPedido)
                         {{-- Repartidor (o CRM+Repartidor) viendo sus propios pedidos --}}
                         @if($pedido->status == 2)
-                            <span class="badge bg-warning">Pendiente de entrega</span>
+                            <span class="badge crm-status bg-warning">Pendiente de entrega</span>
                         @elseif($pedido->status == 3)
-                            <span class="badge bg-success">Entregado</span>
+                            <span class="badge crm-status bg-success">Entregado</span>
                         @elseif($pedido->status == 1)
-                            <span class="badge bg-danger">Cancelado</span>
+                            <span class="badge crm-status bg-danger">Cancelado</span>
                         @else
                             <span class="badge bg-secondary">{{ $pedido->status_nombre }}</span>
                         @endif
@@ -132,9 +132,9 @@
                                 <span class="badge bg-warning">Esperando despacho de sucursales</span>
                             @endif
                         @elseif($pedido->status == 3)
-                            <span class="badge bg-success">Finalizado</span>
+                            <span class="badge crm-status bg-success">Finalizado</span>
                         @elseif($pedido->status == 1)
-                            <span class="badge bg-danger">Cancelado</span>
+                            <span class="badge crm-status bg-danger">Cancelado</span>
                         @else
                             <span class="badge bg-secondary">{{ $pedido->status_nombre }}</span>
                         @endif
@@ -145,9 +145,9 @@
                         @endphp
                         @if($miSucursal)
                             @if($miSucursal->status == 1)
-                                <span class="badge bg-success">Despachado</span>
+                                <span class="badge crm-status bg-success">Despachado</span>
                             @else
-                                <span class="badge bg-warning">Pendiente</span>
+                                <span class="badge crm-status bg-warning">Pendiente</span>
                             @endif
                         @else
                             <span class="badge bg-secondary">Sin asignar</span>
@@ -235,9 +235,9 @@
             </tr>
             @empty
             <tr>
-                <td colspan="9" class="text-center py-4">
-                    <i class="bi bi-truck" style="font-size: 2rem; color: #ccc;"></i>
-                    <p class="text-muted mt-2">No hay pedidos registrados para "<strong>{{ request('search_term') }}</strong>"</p>
+                <td colspan="9" class="text-center py-4 crm-empty-state">
+                    <i class="bi bi-truck crm-empty-icon"></i>
+                    <p class="text-muted mt-2">{{ request()->filled('search_term') ? 'No se encontraron pedidos con esa búsqueda.' : 'No hay pedidos para los filtros actuales.' }}</p>
                 </td>
             </tr>
             @endforelse

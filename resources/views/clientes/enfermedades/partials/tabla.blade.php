@@ -42,9 +42,9 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="text-center py-4">
-                                <i class="bi bi-heart-pulse" style="font-size: 2rem; color: #ccc;"></i>
-                                <p class="text-muted mt-2">No hay patologías registradas</p>
+                            <td colspan="4" class="text-center py-4 crm-empty-state">
+                                <i class="bi bi-heart-pulse crm-empty-icon"></i>
+                                <p class="text-muted mt-2">{{ request()->filled('q') ? 'No se encontraron patologías con esa búsqueda.' : 'Todavía no hay patologías registradas.' }}</p>
                                 @if($puedeCrear)
                                 <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalNuevaPatologia">
                                     <i class="bi bi-plus"></i> Agregar primera patología

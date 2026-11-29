@@ -64,7 +64,7 @@
                                 <td>${{ number_format($pedido->anticipo_cliente, 2) }}</td>
                                 <td class="text-nowrap">{{ ($pedido->fecha_encargo ?? $pedido->fecha_pedido)?->format('d/m/Y') ?? '—' }}</td>
                                 <td>
-                                    <span class="badge {{ $pedido->status === 3 ? 'text-bg-success' : 'text-bg-warning' }}">
+                                    <span class="badge crm-status {{ $pedido->status === 3 ? 'text-bg-success' : 'text-bg-warning' }}">
                                         {{ $pedido->status === 3 ? 'Entregado' : $pedido->status_nombre }}
                                     </span>
                                     @if($pedido->fecha_entrega_real)
@@ -104,7 +104,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="{{ $sucursalAsignada === 0 ? 9 : 8 }}">{{ $busquedaPedidos !== '' ? 'No se encontraron pedidos con esa búsqueda.' : 'Todavía no hay pedidos registrados.' }}</td></tr>
+                            <tr><td class="crm-empty-state" colspan="{{ $sucursalAsignada === 0 ? 9 : 8 }}">{{ $busquedaPedidos !== '' ? 'No se encontraron pedidos con esa búsqueda.' : 'Todavía no hay pedidos registrados.' }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

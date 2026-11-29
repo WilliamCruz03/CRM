@@ -530,6 +530,51 @@ body {
     color: #721c24;
 }
 
+.table .badge.crm-status {
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+}
+
+.table .crm-status:is(.bg-success, .text-bg-success) {
+    background-color: #e5f3eb !important;
+    color: #20633e !important;
+}
+
+.table .crm-status:is(.bg-warning, .text-bg-warning) {
+    background-color: #fff1cc !important;
+    color: #765300 !important;
+}
+
+.table .crm-status:is(.bg-danger, .text-bg-danger) {
+    background-color: #fbe8e9 !important;
+    color: #a12736 !important;
+}
+
+.table .crm-status:is(.bg-secondary, .text-bg-secondary) {
+    background-color: #edf0f4 !important;
+    color: #4a596b !important;
+}
+
+.table .crm-status:is(.bg-primary, .bg-info, .text-bg-primary, .text-bg-info) {
+    background-color: #e5eff8 !important;
+    color: #005697 !important;
+}
+
+.table .btn-group:has(.btn-action) {
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.table .btn-group > .btn-action {
+    margin: 0;
+    border-radius: 7px !important;
+}
+
 /* Botones de acción*/
 .btn-action {
     min-width: 36px;
@@ -620,6 +665,157 @@ body {
     margin-bottom: 6px;
 }
 
+/* Presentación de reportes; las consultas y gráficas conservan su configuración. */
+.crm-report > .card > .card-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px 24px;
+}
+
+.crm-report .card-title {
+    color: #213547;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.crm-report h3.card-title {
+    font-size: 1.3rem;
+}
+
+.crm-report h5.card-title,
+.crm-report .card-header h5 {
+    font-size: 1rem;
+    margin-bottom: 0;
+}
+
+.crm-report label {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: #34495e;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.crm-report .row {
+    --bs-gutter-y: 12px;
+}
+
+.crm-report .search-box {
+    max-width: none;
+}
+
+.crm-report .form-control:not(.form-control-sm),
+.crm-report .form-select:not(.form-select-sm) {
+    min-height: 44px;
+    border-color: #b8c4d1;
+    border-radius: 8px;
+}
+
+.crm-report .form-control:focus,
+.crm-report .form-select:focus {
+    border-color: var(--primary-color);
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.crm-report #botonesExportacion {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.crm-report #botonesExportacion > .btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    margin-left: 0;
+    border-radius: 8px;
+}
+
+.crm-report #btnAplicarFiltros,
+.crm-report #btnLimpiarFiltros,
+.crm-report #filtrosReporteSobrePedido .btn {
+    min-height: 44px;
+    border-radius: 8px;
+}
+
+.crm-report .small-box {
+    height: calc(100% - 20px);
+    padding: 20px;
+    border-radius: 12px;
+    background: white;
+    color: #213547;
+    box-shadow: 0 2px 8px rgba(25, 43, 60, 0.06);
+}
+
+.crm-report .small-box h3 {
+    font-size: clamp(1.25rem, 1rem + 0.5vw, 1.65rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.crm-report .small-box p {
+    color: #617184;
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+.crm-empty-state {
+    padding: 32px 20px;
+    background: #f8fafc;
+    color: #4a596b;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.table tbody td.crm-empty-state {
+    padding: 32px 20px;
+}
+
+.crm-empty-state .crm-empty-icon {
+    display: block;
+    margin-bottom: 12px;
+    color: #617184;
+    font-size: 2rem;
+}
+
+.crm-empty-state p {
+    margin-bottom: 12px;
+}
+
+.crm-empty-state .btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.crm-loading-state {
+    padding: 28px 20px;
+    border: 1px solid #dce3eb;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #4a596b;
+}
+
+.crm-loading-state p {
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+@media (max-width: 575.98px) {
+    .crm-report > .card > .card-header {
+        padding: 16px;
+    }
+
+    .crm-report #botonesExportacion {
+        width: 100%;
+    }
+
+    .crm-report #botonesExportacion > .btn {
+        flex: 1 1 auto;
+    }
+}
+
 .crm-filter-bar .form-control,
 .crm-filter-bar .form-select {
     min-height: 44px;
@@ -695,6 +891,37 @@ body {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
     box-shadow: none;
+}
+
+.crm-form-section {
+    margin: 24px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dce3eb;
+    color: #213547;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.crm-client-form > .crm-form-section:first-of-type {
+    margin-top: 0;
+}
+
+.crm-client-form .form-control:not(textarea),
+.crm-client-form .form-select {
+    min-height: 44px;
+}
+
+.crm-client-form .form-text {
+    color: #617184;
+    line-height: 1.5;
+}
+
+.modal-header.bg-warning {
+    color: #332701;
+}
+
+.modal-header.bg-warning .btn-close {
+    filter: none;
 }
 
 .modal-header .btn-close {

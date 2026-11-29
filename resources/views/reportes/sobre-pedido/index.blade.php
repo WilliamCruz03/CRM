@@ -4,10 +4,10 @@
 @section('page-title', 'Reporte de Sobre pedido')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid crm-report">
     <div class="card shadow-sm mb-3">
         <div class="card-body">
-            <form id="filtrosReporteSobrePedido" method="get" action="{{ route('reportes.sobre-pedido.index', [], false) }}" class="row g-3 align-items-end">
+            <form id="filtrosReporteSobrePedido" method="get" action="{{ route('reportes.sobre-pedido.index', [], false) }}" class="row g-3 align-items-end crm-filter-bar">
                 <div class="col-sm-6 col-lg-3">
                     <label for="sucursal" class="form-label">Sucursal</label>
                     <select class="form-select" id="sucursal" name="sucursal" @disabled($sucursales->isEmpty())>

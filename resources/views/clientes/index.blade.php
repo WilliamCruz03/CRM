@@ -26,7 +26,6 @@
                 <i class="bi bi-search"></i>
                 <input type="text" class="form-control" id="buscarClienteGlobal" 
                     placeholder="Buscar por ID, nombre, apellidos, correo o teléfono..." 
-                    aria-label="Buscar clientes"
                     autocomplete="off">
                 <button type="button" class="bi bi-x-circle-fill" id="limpiarBuscarCliente" 
                         style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); z-index: 10; color: #6c757d; cursor: pointer; display: none; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1;"

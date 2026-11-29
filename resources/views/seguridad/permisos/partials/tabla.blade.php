@@ -47,8 +47,8 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="text-center py-4">
-                                <i class="bi bi-people" style="font-size: 2rem; color: #ccc;"></i>
+                            <td colspan="5" class="text-center py-4 crm-empty-state">
+                                <i class="bi bi-people crm-empty-icon"></i>
                                 <p class="text-muted mt-2">No hay usuarios registrados</p>
                             </td>
                         </tr>

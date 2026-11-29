@@ -4,7 +4,7 @@
 @section('page-title', 'Generación de Reportes')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid crm-report">
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h3 class="card-title mb-0">
@@ -23,7 +23,7 @@
             <div class="row mt-3">
                 <div class="col-md-3">
                     <label>Top <span class="text-danger">*</span></label>
-                    <select class="form-control" id="topSelect">
+                    <select class="form-select" id="topSelect">
                         <option value="">-- Seleccione --</option>
                         <option value="10">Top 10</option>
                         <option value="25">Top 25</option>
@@ -72,7 +72,7 @@
                                 <div class="row">
                                     <div class="col-md-3">
                                         <label>Fecha:</label>
-                                        <select class="form-control" id="filtroFecha">
+                                        <select class="form-select" id="filtroFecha">
                                             <option value="">-- Seleccione --</option>
                                             <option value="hoy">Hoy</option>
                                             <option value="esta_semana">Esta semana</option>
@@ -107,16 +107,16 @@
             </div>
 
             <!-- Loading -->
-            <div id="loadingIndicator" class="text-center my-4" style="display: none;">
+            <div id="loadingIndicator" class="crm-loading-state text-center my-4" style="display: none;">
                 <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Cargando...</span>
                 </div>
-                <p class="mt-2">Cargando datos...</p>
+                <p class="mt-2">Consultando información, espera un momento...</p>
             </div>
 
             <!-- Resultados -->
             <div id="resultadosContainer" class="mt-4" style="max-height: 800px; overflow-y: auto;">
-                <div class="alert alert-secondary text-center">
+                <div class="crm-empty-state">
                     <i class="bi bi-funnel"></i> 
                     Seleccione los filtros y presione <strong>"Aplicar"</strong> para ver los resultados.
                 </div>
@@ -653,7 +653,7 @@
         
         // Mostrar mensaje inicial
         document.getElementById('resultadosContainer').innerHTML = `
-            <div class="alert alert-secondary text-center">
+            <div class="crm-empty-state">
                 <i class="bi bi-funnel"></i> 
                 Seleccione los filtros y presione <strong>"Aplicar"</strong> para ver los resultados.
             </div>
@@ -730,7 +730,7 @@
             const container = document.getElementById('resultadosContainer');
             if (container) {
                 container.innerHTML = `
-                    <div class="alert alert-secondary text-center">
+                    <div class="crm-empty-state">
                         <i class="bi bi-funnel"></i> 
                         Seleccione los filtros y presione <strong>"Aplicar"</strong> para ver los resultados.
                     </div>

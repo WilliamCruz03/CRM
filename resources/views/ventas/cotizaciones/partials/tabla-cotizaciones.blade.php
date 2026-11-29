@@ -110,7 +110,7 @@
                             <span class="text-muted">-</span>
                         @endif
                     </td>
-                    <td class="text-center"><span class="badge {{ $faseClass }}">{{ $cotizacion->fase_nombre }}</span></td>
+                    <td class="text-center"><span class="badge crm-status {{ $faseClass }}">{{ $cotizacion->fase_nombre }}</span></td>
                     <td  class="pe-3 text-end">
                         @if($cotizacion->enviado && $cotizacion->fase_nombre === 'Completada' && !$cotizacion->es_pedido)
                         <button type="button" class="btn btn-sm btn-success btn-action"
@@ -170,8 +170,8 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="10" class="text-center py-4">
-                        <i class="bi bi-file-earmark-text" style="font-size: 2rem; color: #ccc;"></i>
+                    <td colspan="10" class="text-center py-4 crm-empty-state">
+                        <i class="bi bi-file-earmark-text crm-empty-icon"></i>
                         @if(request()->filled('search_term'))
                             {{-- Caso: hay búsqueda activa pero no hay resultados --}}
                             <p class="text-muted mt-2">

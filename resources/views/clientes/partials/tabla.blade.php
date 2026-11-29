@@ -97,7 +97,7 @@
                             default => $cliente->status
                         };
                     @endphp
-                    <span class="badge {{ $statusClass }}">{{ $statusText }}</span>
+                    <span class="badge crm-status {{ $statusClass }}">{{ $statusText }}</span>
                 </td>
                 <td>
                     <div class="btn-group" role="group">
@@ -147,8 +147,8 @@
             </tr>
             @empty
             <tr>
-                <td colspan="7" class="text-center py-4">
-                    <i class="bi bi-people" style="font-size: 2rem; color: #ccc;"></i>
+                <td colspan="8" class="text-center py-4 crm-empty-state">
+                    <i class="bi bi-people crm-empty-icon"></i>
                     <p class="text-muted mt-2">No hay clientes registrados</p>
                     @can('clientes.directorio.crear')
                     <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalNuevoCliente">
