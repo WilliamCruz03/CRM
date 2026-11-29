@@ -38,9 +38,10 @@ document.querySelectorAll(".nav-collapse-toggle").forEach((toggle) => {
         // Pero NO cerrar los padres
 
         // Toggle del menú actual
-        submenu.classList.toggle("show");
-        this.classList.toggle("active");
-        icon.classList.toggle("rotated");
+        if (!submenu) return;
+        const abierto = submenu.classList.toggle("show");
+        this.classList.toggle("is-open", abierto);
+        icon?.classList.toggle("rotated", abierto);
     });
 });
 
@@ -116,6 +117,12 @@ document.querySelectorAll(".nav-collapse-toggle").forEach((toggle) => {
             closeMobileSidebar();
         });
     }
+
+    mainSidebar?.addEventListener("click", function (e) {
+        if (!isDesktop() && e.target.closest("a.nav-link")) {
+            closeMobileSidebar();
+        }
+    });
 
     document.addEventListener("keydown", function (e) {
         if (

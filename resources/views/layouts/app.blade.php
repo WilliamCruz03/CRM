@@ -291,10 +291,10 @@
                     $isClientesActive = request()->routeIs('clientes.*') || request()->routeIs('enfermedades.*') || request()->routeIs('intereses.*');
                 @endphp
                 @if(count($submodulosClientes) > 0)
-                    <div class="nav-collapse-toggle {{ $isClientesActive ? 'active' : '' }}" data-target="clientes-menu">
+                    <button type="button" class="nav-collapse-toggle {{ $isClientesActive ? 'active' : '' }}" data-target="clientes-menu">
                         <span><i class="bi bi-people"></i> Clientes</span>
                         <i class="bi bi-chevron-down collapse-icon {{ $isClientesActive ? 'rotated' : '' }}"></i>
-                    </div>
+                    </button>
                     <div class="submenu {{ $isClientesActive ? 'show' : '' }}" id="clientes-menu">
                     @if(in_array('directorio', $submodulosClientes))
                     <a href="{{ route('clientes.index') }}" class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}">
@@ -323,10 +323,10 @@
                     $isVentasActive = request()->routeIs('ventas.*') || request()->routeIs('recorridos.*');
                 @endphp
                 @if(count($submodulosVentas) > 0 || $puedeVerSobrePedido)
-                <div class="nav-collapse-toggle {{ $isVentasActive ? 'active' : '' }}" data-target="ventas-menu">
+                <button type="button" class="nav-collapse-toggle {{ $isVentasActive ? 'active' : '' }}" data-target="ventas-menu">
                     <span><i class="bi bi-graph-up"></i> Ventas</span>
                     <i class="bi bi-chevron-down collapse-icon {{ $isVentasActive ? 'rotated' : '' }}"></i>
-                </div>
+                </button>
                 <div class="submenu {{ $isVentasActive ? 'show' : '' }}" id="ventas-menu">
                     @if(in_array('cotizaciones', $submodulosVentas))
                     <a href="{{ route('ventas.cotizaciones.index') }}" class="nav-link {{ request()->routeIs('ventas.cotizaciones.*') ? 'active' : '' }}">
@@ -362,10 +362,10 @@
                     $isSeguridadActive = request()->routeIs('seguridad.*');
                 @endphp
                 @if(count($submodulosSeguridad) > 0)
-                <div class="nav-collapse-toggle {{ $isSeguridadActive ? 'active' : '' }}" data-target="seguridad-menu">
+                <button type="button" class="nav-collapse-toggle {{ $isSeguridadActive ? 'active' : '' }}" data-target="seguridad-menu">
                     <span><i class="bi bi-shield-lock"></i> Seguridad</span>
                     <i class="bi bi-chevron-down collapse-icon {{ $isSeguridadActive ? 'rotated' : '' }}"></i>
-                </div>
+                </button>
                 <div class="submenu {{ $isSeguridadActive ? 'show' : '' }}" id="seguridad-menu">
                     @if(in_array('usuarios', $submodulosSeguridad))
                     <a href="{{ route('seguridad.usuarios.index') }}" class="nav-link {{ request()->routeIs('seguridad.usuarios.*') ? 'active' : '' }}">
@@ -396,10 +396,10 @@
                 @endphp
 
                 @if(count($submodulosReportes) > 0 || $puedeVerSobrePedido)
-                <div class="nav-collapse-toggle {{ $isReportesActive ? 'active' : '' }}" data-target="reportes-menu">
+                <button type="button" class="nav-collapse-toggle {{ $isReportesActive ? 'active' : '' }}" data-target="reportes-menu">
                     <span><i class="bi bi-bar-chart"></i> Reportes</span>
                     <i class="bi bi-chevron-down collapse-icon {{ $isReportesActive ? 'rotated' : '' }}"></i>
-                </div>
+                </button>
                 <div class="submenu {{ $isReportesActive ? 'show' : '' }}" id="reportes-menu">
                     @if($puedeVerSobrePedido)
                         <a href="{{ route('reportes.sobre-pedido.index') }}" class="nav-link {{ request()->routeIs('reportes.sobre-pedido.*') ? 'active' : '' }}">
@@ -412,10 +412,10 @@
                     @php
                         $isVentasReportesActive = request()->routeIs('reportes.compras_cliente.*') || request()->routeIs('reportes.sucursales-preferidas*');
                     @endphp
-                    <div class="nav-collapse-toggle {{ $isVentasReportesActive ? 'active' : '' }}" data-target="ventas-reportes-submenu">
+                    <button type="button" class="nav-collapse-toggle {{ $isVentasReportesActive ? 'active' : '' }}" data-target="ventas-reportes-submenu">
                         <span><i class="bi bi-graph-up"></i> Ventas</span>
                         <i class="bi bi-chevron-down collapse-icon {{ $isVentasReportesActive ? 'rotated' : '' }}"></i>
-                    </div>
+                    </button>
                     <div class="submenu {{ $isVentasReportesActive ? 'show' : '' }}" id="ventas-reportes-submenu">
                         @if(in_array('compras_cliente', $submodulosReportes))
                         <a href="{{ route('reportes.compras_cliente.clientes') }}" class="nav-link {{ request()->routeIs('reportes.compras_cliente.clientes*') ? 'active' : '' }}">
@@ -455,10 +455,10 @@
                     @php
                         $isCotizacionesReportesActive = request()->routeIs('reportes.cotizaciones-cliente.*') || request()->routeIs('reportes.pedidos-cliente.*');
                     @endphp
-                    <div class="nav-collapse-toggle {{ $isCotizacionesReportesActive ? 'active' : '' }}" data-target="cotizaciones-reportes-submenu">
+                    <button type="button" class="nav-collapse-toggle {{ $isCotizacionesReportesActive ? 'active' : '' }}" data-target="cotizaciones-reportes-submenu">
                         <span><i class="bi bi-file-text"></i> Cotizaciones</span>
                         <i class="bi bi-chevron-down collapse-icon {{ $isCotizacionesReportesActive ? 'rotated' : '' }}"></i>
-                    </div>
+                    </button>
                     <div class="submenu {{ $isCotizacionesReportesActive ? 'show' : '' }}" id="cotizaciones-reportes-submenu">
                         @if(in_array('cotizaciones_cliente', $submodulosReportes))
                         <a href="{{ route('reportes.cotizaciones-cliente.index') }}" class="nav-link {{ request()->routeIs('reportes.cotizaciones-cliente.*') ? 'active' : '' }}">
