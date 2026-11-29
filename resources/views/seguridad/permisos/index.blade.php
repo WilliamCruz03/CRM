@@ -128,7 +128,7 @@ function buscarUsuariosPermisos(termino) {
             data.data.forEach(usuario => {
                 const nombreCompleto = `${usuario.Nombre || ''} ${usuario.ApPaterno || ''} ${usuario.ApMaterno || ''}`.trim();
                 const estado = usuario.Activo ? 'Activo' : 'Inactivo';
-                const estadoBadge = usuario.Activo ? 'bg-success' : 'bg-danger';
+                const estadoBadge = usuario.Activo ? 'bg-success' : 'bg-secondary';
 
                 html += `
                     <tr id="usuario-row-${usuario.id_personal_empresa}">
@@ -136,7 +136,7 @@ function buscarUsuariosPermisos(termino) {
                         <td><strong>${nombreCompleto}</strong></td>
                         <td><span class="badge bg-primary">${usuario.usuario || '-'}</span></td>
                         <td>
-                            <span class="badge ${estadoBadge}">${estado}</span>
+                            <span class="badge crm-status ${estadoBadge}">${estado}</span>
                         </td>
                         <td>
                             <div class="btn-group" role="group">
