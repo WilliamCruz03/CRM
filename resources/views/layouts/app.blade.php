@@ -258,7 +258,8 @@
 </style>
 
 </head>
-<body>    <div class="app-layout">
+<body>
+    <div class="app-layout">
         <!-- SIDEBAR BACKDROP (MÓVIL) -->
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
