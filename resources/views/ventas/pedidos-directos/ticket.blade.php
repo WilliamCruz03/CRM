@@ -65,7 +65,7 @@
                         $porcentaje ??= $categoriasPublico[$detalle->categoria_promocion]['porcentaje'] ?? null;
                     }
                 @endphp
-                @if($porcentaje > 0 && ($detalle->id_convenio !== null || $cumpleUmbralPublico))
+                @if($promocionVigente && $porcentaje > 0 && ($detalle->id_convenio !== null || $cumpleUmbralPublico))
                     <p class="nota"><strong>APLICA DESCUENTO DEL {{ $porcentaje }}%</strong></p>
                 @endif
             </div>
@@ -87,9 +87,6 @@
     </section>
 
     <section class="seccion nota">
-        @if($mensajePromocional !== null)
-            <p><strong>{{ $mensajePromocional }}</strong></p>
-        @endif
         <p>Precios sujetos a cambio sin previo aviso.</p>
         <p>No se realiza la devolución del efectivo en caso de algún detalle o confusión por parte del cliente.</p>
         @if(filled($pedido->sucursalOrigen?->direccion))

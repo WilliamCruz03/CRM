@@ -7,6 +7,7 @@
 <div id="moduloSobrePedido" class="container-fluid"
     data-buscar-clientes="{{ route('ventas.sobre-pedido.clientes.buscar') }}"
     data-buscar-articulos="{{ route('ventas.sobre-pedido.articulos.buscar') }}"
+    data-promocion-vigente="{{ $promocionVigente ? '1' : '0' }}"
     data-categorias="{{ json_encode($categorias, JSON_THROW_ON_ERROR) }}"
     data-umbral-publico="{{ \App\Services\Ventas\RegistrarPedidoDirecto::UMBRAL_PROMOCION_PUBLICO_CENTAVOS }}"
     data-csrf="{{ csrf_token() }}">
@@ -104,10 +105,7 @@
                 <div class="table-responsive border rounded mb-2">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light"><tr><th>Código de barras</th><th>Descripción</th><th>Cantidad</th><th>Precio aproximado</th><th class="table-warning">
-                            Categoría de descuento · Buen Fin
-                            @if(is_file(public_path('images/logo-buen-fin.png')))
-                                <img src="{{ asset('images/logo-buen-fin.png') }}" alt="Buen Fin" width="32">
-                            @endif
+                            Categoría de descuento
                         </th><th>Acciones</th></tr></thead>
                         <tbody id="articulosSobrePedido"></tbody>
                         <template id="filaArticuloSobrePedido">
@@ -120,7 +118,7 @@
                                 <td style="min-width: 6rem"><input aria-label="Cantidad" name="cantidad" type="number" value="1" min="1" max="999" step="1" autocomplete="off" class="form-control" required></td>
                                 <td style="min-width: 9rem"><input aria-label="Precio aproximado" name="precio_unitario" type="number" min="0.01" max="99999999.99" step="0.01" class="form-control" required></td>
                                 <td style="min-width: 15rem">
-                                    <select aria-label="Categoría de descuento Buen Fin" name="categoria_promocion" class="form-select border-warning" required disabled></select>
+                                    <select aria-label="Categoría de descuento" name="categoria_promocion" class="form-select" required disabled></select>
                                 </td>
                                 <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" data-quitar aria-label="Quitar artículo"><i class="bi bi-trash"></i></button></td>
                             </tr>

@@ -314,12 +314,9 @@
     document.getElementById('agregarArticuloSobrePedido').addEventListener('click', agregarArticulo);
     function actualizarCategoria(fila) {
         const categoria = fila.querySelector('[name="categoria_promocion"]');
-        const tipo = tipoVenta.value;
-        categoria.disabled = !tipo;
-        categoria.replaceChildren(new Option(tipo ? 'Selecciona una categoría' : 'Selecciona el tipo de venta', ''));
-        for (const [clave, opcion] of Object.entries(categorias[tipo] || {})) {
-            categoria.add(new Option(opcion.nombre + ' | ' + opcion.porcentaje + ' %', clave));
-        }
+        categoria.required = false;
+        categoria.disabled = true;
+        categoria.replaceChildren(new Option('Otros | 0%', 'otros', true, true));
     }
 
     tipoVenta.addEventListener('change', () => {
@@ -461,7 +458,8 @@
         lista.replaceChildren();
         const totalCentavos = calcularTotalCentavos();
         const umbralPublico = Number(modulo.dataset.umbralPublico);
-        const aplicaPromocion = tipoVenta.value !== 'publico' || totalCentavos >= umbralPublico;
+        const promocionVigente = modulo.dataset.promocionVigente !== '0';
+        const aplicaPromocion = promocionVigente && (tipoVenta.value !== 'publico' || totalCentavos >= umbralPublico);
         for (const fila of articulos.children) {
             const campo = nombre => fila.querySelector('[name="' + nombre + '"]').value;
             const porcentaje = categorias[tipoVenta.value]?.[campo('categoria_promocion')]?.porcentaje;
@@ -475,7 +473,7 @@
             importe.className = 'd-block small text-muted';
             importe.textContent = campo('cantidad') + ' × ' + moneda.format(campo('precio_unitario')) + ' = ' + moneda.format(importeCentavos / 100);
             texto.append(descripcion, importe);
-            if (aplicaPromocion && porcentaje != null) {
+            if (aplicaPromocion && Number(porcentaje) > 0) {
                 const descuento = document.createElement('span');
                 descuento.className = 'badge text-bg-warning mt-1';
                 descuento.textContent = 'Descuento ' + porcentaje + '%';
@@ -505,7 +503,7 @@
         }
         vistaPrevia.querySelector('[data-cliente-previo]').textContent = seleccionado.textContent;
         vistaPrevia.querySelector('[data-total-previo]').textContent = moneda.format(totalCentavos / 100);
-        vistaPrevia.querySelector('[data-aviso-promocion]').textContent = aplicaPromocion ? '' :
+        vistaPrevia.querySelector('[data-aviso-promocion]').textContent = !promocionVigente || aplicaPromocion ? '' :
             'El descuento de Público en general aplica en pedidos desde ' + moneda.format(umbralPublico / 100) + '.';
         vistaPrevia.querySelector('[data-anticipo-previo]').textContent = moneda.format(anticipo.value);
     }

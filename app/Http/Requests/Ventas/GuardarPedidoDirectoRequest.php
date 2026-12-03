@@ -14,8 +14,6 @@ class GuardarPedidoDirectoRequest extends FormRequest
     public function rules(): array
     {
         $categorias = (config('pedidos_directos.categorias') ?? (require config_path('pedidos_directos.php'))['categorias']);
-        $tipo = $this->input('tipo_venta');
-        $opciones = is_string($tipo) ? ($categorias[$tipo] ?? []) : [];
 
         return [
             'id_sucursal_origen' => [
@@ -37,7 +35,7 @@ class GuardarPedidoDirectoRequest extends FormRequest
                 Rule::exists(CatConvenio::class, 'id')->where('status', 1)->where('tipo', 'C'),
             ],
             'articulos.*.ean_consultado' => 'nullable|string|regex:/^[0-9]{1,13}$/D',
-            'articulos.*.categoria_promocion' => ['required', Rule::in(array_keys($opciones))],
+            'articulos.*.categoria_promocion' => ['exclude'],
             'articulos.*.cantidad' => 'required|integer|min:1|max:999',
             'articulos.*.precio_unitario' => 'required|numeric|decimal:0,2|min:0.01|max:99999999.99',
         ];

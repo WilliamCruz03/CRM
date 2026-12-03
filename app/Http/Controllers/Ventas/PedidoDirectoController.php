@@ -65,9 +65,10 @@ class PedidoDirectoController extends Controller
         $convenios = CatConvenio::where('status', 1)->where('tipo', 'C')
             ->orderBy('convenio')->get(['id', 'convenio']);
         $categorias = (config('pedidos_directos.categorias') ?? (require config_path('pedidos_directos.php'))['categorias']);
+        $promocionVigente = RegistrarPedidoDirecto::promocionVigente();
 
         return view('ventas.pedidos-directos.index', compact(
-            'pedidos', 'convenios', 'categorias', 'opcionesPorPagina', 'sucursalAsignada', 'sucursalesOrigen', 'busquedaPedidos', 'ordenPedidos', 'direccionPedidos', 'sucursalListado',
+            'pedidos', 'convenios', 'categorias', 'opcionesPorPagina', 'sucursalAsignada', 'sucursalesOrigen', 'busquedaPedidos', 'ordenPedidos', 'direccionPedidos', 'sucursalListado', 'promocionVigente',
         ));
     }
 

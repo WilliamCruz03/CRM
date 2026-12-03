@@ -5,12 +5,18 @@ namespace App\Services\Ventas;
 use App\Models\Pedidos\OrdenPedido;
 use App\Models\PersonalEmpresa;
 use App\Models\TmpCatalogo;
+use App\Models\Cotizaciones\MensajeTicketSobrePedido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RegistrarPedidoDirecto
 {
     public const UMBRAL_PROMOCION_PUBLICO_CENTAVOS = 30000;
+
+    public static function promocionVigente(): bool
+    {
+        return MensajeTicketSobrePedido::query()->vigentes(today()->toDateString())->exists();
+    }
 
     public function guardar(array $datos, PersonalEmpresa $operador): OrdenPedido
     {
@@ -38,10 +44,7 @@ class RegistrarPedidoDirecto
             ]);
         }
 
-        $aplicaPromocion = $datos['tipo_venta'] !== 'publico'
-            || $totalCentavos >= self::UMBRAL_PROMOCION_PUBLICO_CENTAVOS;
-
-        return DB::transaction(function () use ($datos, $operador, $sucursal, $aplicaPromocion): OrdenPedido {
+        return DB::transaction(function () use ($datos, $operador, $sucursal): OrdenPedido {
             // Mantiene reservada la secuencia T hasta guardar los temporales y sus detalles.
             DB::select('SELECT TOP (1) id_tmp FROM dbo.tmp_catalogo WITH (TABLOCKX, HOLDLOCK)');
             $fecha = now();
@@ -59,8 +62,6 @@ class RegistrarPedidoDirecto
             ]);
 
             foreach ($datos['articulos'] as $articulo) {
-                $categoria = $articulo['categoria_promocion'];
-                $promocion = (config('pedidos_directos.categorias') ?? (require config_path('pedidos_directos.php'))['categorias'])[$datos['tipo_venta']][$categoria];
                 $descripcion = mb_strtoupper($articulo['descripcion'], 'UTF-8');
                 $temporal = TmpCatalogo::create([
                     'ean' => TmpCatalogo::generarEan(),
@@ -77,8 +78,8 @@ class RegistrarPedidoDirecto
                         ? str_pad($articulo['ean_consultado'], 13, '0', STR_PAD_LEFT) : null,
                     'descripcion_sobre_pedido' => $descripcion,
                     'id_convenio' => $datos['id_convenio'] ?? null,
-                    'categoria_promocion' => $categoria,
-                    'porcentaje_promocion' => $aplicaPromocion ? $promocion['porcentaje'] : null,
+                    'categoria_promocion' => 'otros',
+                    'porcentaje_promocion' => 0,
                     'cantidad' => $articulo['cantidad'],
                     'precio_unitario' => $articulo['precio_unitario'],
                     'importe' => $centavos / 100,

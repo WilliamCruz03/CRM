@@ -3,6 +3,7 @@
 namespace App\Models\Cotizaciones;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class MensajeTicketSobrePedido extends Model
 {
@@ -10,12 +11,16 @@ class MensajeTicketSobrePedido extends Model
     protected $primaryKey = 'id_mensaje';
     public $timestamps = false;
 
+    public function scopeVigentes(Builder $query, string $fecha): Builder
+    {
+        return $query
+            ->where('activo', true)
+            ->where('fecha_inicio', '<=', $fecha);
+    }
+
     public static function mensajeVigente(string $fecha): ?string
     {
-        return self::query()
-            ->where('activo', true)
-            ->where('fecha_inicio', '<=', $fecha)
-            ->where('fecha_fin', '>=', $fecha)
+        return self::query()->vigentes($fecha)
             ->orderByDesc('fecha_inicio')
             ->orderByDesc('id_mensaje')
             ->value('mensaje');

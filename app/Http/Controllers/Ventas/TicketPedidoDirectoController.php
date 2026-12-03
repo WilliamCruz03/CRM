@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Ventas;
 
 use App\Models\Pedidos\OrdenPedido;
-use App\Models\Cotizaciones\MensajeTicketSobrePedido;
 use App\Services\Ventas\RegistrarPedidoDirecto;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Dompdf\FrameDecorator\AbstractFrameDecorator;
@@ -23,15 +22,15 @@ class TicketPedidoDirectoController
         $detalles = $pedido->detalles;
         $total = $detalles->sum('importe');
         $cumpleUmbralPublico = (int) round($total * 100) >= RegistrarPedidoDirecto::UMBRAL_PROMOCION_PUBLICO_CENTAVOS;
-        $mostrarMensaje = $detalles->contains(fn ($detalle) => $detalle->id_convenio !== null) || $cumpleUmbralPublico;
+        $promocionVigente = RegistrarPedidoDirecto::promocionVigente();
         $html = view('ventas.pedidos-directos.ticket', [
             'pedido' => $pedido,
             'detalles' => $detalles,
             'total' => $total,
             'cumpleUmbralPublico' => $cumpleUmbralPublico,
+            'promocionVigente' => $promocionVigente,
             'categoriasPublico' => (config('pedidos_directos.categorias') ?? (require config_path('pedidos_directos.php'))['categorias'])['publico'],
             'logo' => $this->logoMonocromatico(),
-            'mensajePromocional' => $mostrarMensaje ? MensajeTicketSobrePedido::mensajeVigente(today()->toDateString()) : null,
         ])->render();
 
         $puntosPorMm = 72 / 25.4;
