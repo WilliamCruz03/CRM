@@ -23,7 +23,7 @@
             <!-- Filtros -->
             <div class="row">
                 <div class="col-md-3">
-                    <label>Top <span class="text-danger">*</span></label>
+                    <label>Top <span class="text-muted small">(obligatorio sin cliente)</span></label>
                     <select class="form-select" id="topSelect">
                         <option value="">-- Seleccione --</option>
                         <option value="10">Top 10</option>
@@ -129,8 +129,20 @@
 @push('scripts')
 <script>
     let timeoutBusqueda = null;
+    function obtenerTopReporte() {
+        const top = document.getElementById('topSelect').value;
+        const clienteId = Number(document.getElementById('cliente_id')?.value);
+        return top || (Number.isInteger(clienteId) && clienteId > 0 ? 'todos' : '');
+    }
+
     let clienteSeleccionadoId = null;
     let clienteSeleccionadoNombre = null;
+    const monedaPromedios = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+    function formatearFechaCompra(fecha) {
+        const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(fecha || '');
+        return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : '-';
+    }
 
     function formatearFechaLocal(fecha) {
         const año = fecha.getFullYear();
@@ -253,7 +265,7 @@
     
     // Validar filtros obligatorios
     function validarFiltros() {
-        const top = document.getElementById('topSelect').value;
+        const top = obtenerTopReporte();
         if (!top) {
             if (window.mostrarToast) window.mostrarToast('Debe seleccionar un Top', 'warning');
             document.getElementById('topSelect').focus();
@@ -277,7 +289,7 @@
     async function cargarDatos() {
         if (!validarFiltros()) return;
         
-        const top = document.getElementById('topSelect').value;
+        const top = obtenerTopReporte();
         const sortBy = 'monto_promedio';
         const filtroFecha = document.getElementById('filtroFecha').value;
         
@@ -468,7 +480,7 @@
     // Mostrar resultados en la tabla
     function mostrarResultados(data) {
         const clientes = data.data;
-        const top = document.getElementById('topSelect').value;
+        const top = obtenerTopReporte();
         const sortBy = 'monto_promedio';
         const filtroFecha = document.getElementById('filtroFecha').value;
         const fechaInicio = data.filtros.fecha_inicio;
@@ -530,10 +542,10 @@
                     <td class="text-center">${escapeHtml(cliente.id_Cliente)}</td>
                     <td>${escapeHtml(nombreCompleto)}</td>
                     <td class="text-center" data-valor="${Number(cliente.total_compras)}">${Number(cliente.total_compras).toLocaleString('es-MX')}</td>
-                    <td class="text-right" data-valor="${Number(cliente.monto_total)}">${Number(cliente.monto_total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</td>
-                    <td class="text-right" data-valor="${Number(cliente.monto_promedio)}">${Number(cliente.monto_promedio).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                    <td class="text-center" data-valor="${cliente.fecha_primera_compra ? new Date(cliente.fecha_primera_compra).getTime() : 0}">${cliente.fecha_primera_compra ? new Date(cliente.fecha_primera_compra).toLocaleDateString() : '-'}</td>
-                    <td class="text-center" data-valor="${cliente.fecha_ultima_compra ? new Date(cliente.fecha_ultima_compra).getTime() : 0}">${cliente.fecha_ultima_compra ? new Date(cliente.fecha_ultima_compra).toLocaleDateString() : '-'}</td>
+                    <td class="text-end" data-valor="${Number(cliente.monto_total)}">${monedaPromedios.format(Number(cliente.monto_total))}</td>
+                    <td class="text-end" data-valor="${Number(cliente.monto_promedio)}">${monedaPromedios.format(Number(cliente.monto_promedio))}</td>
+                    <td class="text-center" data-valor="${cliente.fecha_primera_compra ? new Date(cliente.fecha_primera_compra).getTime() : 0}">${formatearFechaCompra(cliente.fecha_primera_compra)}</td>
+                    <td class="text-center" data-valor="${cliente.fecha_ultima_compra ? new Date(cliente.fecha_ultima_compra).getTime() : 0}">${formatearFechaCompra(cliente.fecha_ultima_compra)}</td>
                     <td class="text-center">
                         <a href="${url}" class="btn btn-info btn-sm">
                             <i class="bi bi-pie-chart"></i> Ver Detalle
@@ -682,7 +694,7 @@
 
     // Exportar reporte
     window.exportarReporte = function(tipo) {
-        const top = document.getElementById('topSelect').value;
+        const top = obtenerTopReporte();
         const sortBy = 'monto_promedio';
         const filtroFecha = document.getElementById('filtroFecha').value;
         const searchCliente = document.getElementById('buscarCliente')?.value || '';

@@ -97,7 +97,7 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label" for="email1">Email <span class="text-danger">*</span></label>
+                            <label class="form-label" for="email1">Email</label>
                             <input type="email" class="form-control" id="email1" name="email1" required autocomplete="off">
                         </div>
                     </div>
@@ -436,6 +436,7 @@
         let todasPatologias = [];
         window.patologiasNuevoCliente = [];
         let paisSelectNuevo, estadoSelectNuevo, municipioSelectNuevo, localidadSelectNuevo;
+        let ubicacionPredeterminadaVersion = 0;
 
         // ============================================
         // CLASE BUSCADOR PERSONALIZADO (estilo TomSelect)
@@ -881,6 +882,38 @@
             };
         }
 
+        async function cargarUbicacionPredeterminada(version) {
+            const buscadores = window.buscadoresNuevo;
+            const normalizar = texto => String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+            const vigente = () => version === ubicacionPredeterminadaVersion;
+            const cargar = async (url, nombre, termino = nombre) => {
+                const respuesta = await fetch(url + '?q=' + encodeURIComponent(termino), {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!respuesta?.ok) throw new Error('No se pudo cargar la ubicación');
+                const datos = await respuesta.json();
+                if (!Array.isArray(datos)) throw new Error('Respuesta de ubicación inesperada');
+                const opcion = datos.find(item => normalizar(item.text) === normalizar(nombre));
+                if (!opcion || !opcion.value) throw new Error('Ubicación predeterminada no disponible');
+                return opcion;
+            };
+
+            try {
+                const pais = await cargar(buscadores.pais.url, 'México');
+                if (!vigente() || buscadores.pais.selectedValue || buscadores.pais.input.value.trim()) return;
+                buscadores.pais.setValue(pais.value, pais.text);
+
+                const estado = await cargar(buscadores.estado.url.replace(':parentId', encodeURIComponent(pais.value)), 'San Luis Potosí', 'San Luis');
+                if (!vigente() || String(buscadores.pais.selectedValue) !== String(pais.value)
+                    || buscadores.estado.selectedValue || buscadores.estado.input.value.trim()) return;
+                buscadores.estado.setValue(estado.value, estado.text);
+            } catch (error) {
+                if (vigente() && !buscadores.estado.selectedValue && window.mostrarToast) {
+                    window.mostrarToast('No se pudo precargar la ubicación. Selecciona el país y estado del listado.', 'warning');
+                }
+            }
+        }
+
         // ============================================
         // FUNCIÓN PARA CARGAR EL CATÁLOGO DE PATOLOGÍAS
         // ============================================
@@ -1130,6 +1163,7 @@
                         return;
                     }
                     window._modalNuevoInicializando = true;
+                    const versionUbicacion = ++ubicacionPredeterminadaVersion;
                     
                     try {
                         window.patologiasNuevoCliente = [];
@@ -1154,9 +1188,13 @@
                             b.municipio.setDisabled(true);
                             b.localidad.setDisabled(true);
                         }
+                        await cargarUbicacionPredeterminada(versionUbicacion);
                     } finally {
                         window._modalNuevoInicializando = false;
                     }
+                });
+                modal.addEventListener('hidden.bs.modal', function() {
+                    ubicacionPredeterminadaVersion++;
                 });
             }
 

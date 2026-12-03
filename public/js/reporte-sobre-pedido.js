@@ -21,6 +21,7 @@
             const clientes = url.searchParams.get('detalle') === 'clientes';
             const tabla = document.createElement('table');
             tabla.className = 'table table-hover table-sm mb-0';
+            tabla.classList.add(clientes ? 'reporte-clientes-tabla' : 'reporte-articulos-tabla');
             const cabecera = tabla.createTHead().insertRow();
             for (const texto of clientes ? ['#', 'Cliente', 'Artículos', 'Importe recibido', 'Importe estimado', 'Importe vendido', 'Saldo pendiente']
                 : ['Código', 'Descripción', 'Cantidad', 'Precio aproximado', 'Monto estimado', 'Número de ticket', 'Fecha de encargo', 'Estado', 'Tipo de venta', 'Convenio', 'Categoría de descuento', 'Descuento (%)', 'Importe vendido (POS)']) {

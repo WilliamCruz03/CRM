@@ -27,7 +27,7 @@
             <!-- Filtros -->
             <div class="row">
                 <div class="col-md-3">
-                    <label>Top <span class="text-danger">*</span></label>
+                    <label>Top <span class="text-muted small">(obligatorio sin cliente)</span></label>
                     <select class="form-select" id="topSelect">
                         <option value="">-- Seleccione --</option>
                         <option value="10">Top 10</option>
@@ -142,6 +142,12 @@
 @push('scripts')
 <script>
     let timeoutBusqueda = null;
+    function obtenerTopReporte() {
+        const top = document.getElementById('topSelect').value;
+        const clienteId = Number(document.getElementById('cliente_id')?.value);
+        return top || (Number.isInteger(clienteId) && clienteId > 0 ? 'todos' : '');
+    }
+
     let clienteSeleccionadoId = null;
     let clienteSeleccionadoNombre = null;
 
@@ -259,7 +265,7 @@
     
     // Validar filtros obligatorios
     function validarFiltros() {
-        const top = document.getElementById('topSelect').value;
+        const top = obtenerTopReporte();
         if (!top) {
             if (window.mostrarToast) window.mostrarToast('Debe seleccionar un Top', 'warning');
             document.getElementById('topSelect').focus();
@@ -280,7 +286,7 @@
     async function cargarDatos(desdeURL = false) {
         if (!validarFiltros(desdeURL)) return;
         
-        const top = document.getElementById('topSelect').value;
+        const top = obtenerTopReporte();
         const sortBy = 'monto_total';
         const filtroFecha = document.getElementById('filtroFecha').value;
         const indicacionId = document.getElementById('indicacionSelect').value;
@@ -691,7 +697,7 @@
     // Exportar reporte
     window.exportarReporte = function(tipo) {
         // Obtener todos los filtros actuales
-        const top = document.getElementById('topSelect').value;
+        const top = obtenerTopReporte();
         const sortBy = 'monto_total';
         const filtroFecha = document.getElementById('filtroFecha').value;
         const indicacionId = document.getElementById('indicacionSelect').value;

@@ -23,7 +23,7 @@
             <!-- Filtros -->
             <div class="row">
                 <div class="col-md-3">
-                    <label>Top <span class="text-danger">*</span></label>
+                    <label>Top <span class="text-muted small">(obligatorio sin cliente)</span></label>
                     <select class="form-select" id="topSelect">
                         <option value="">-- Seleccione --</option>
                         <option value="10">Top 10</option>
@@ -135,6 +135,12 @@ document.addEventListener('DOMContentLoaded', function() {
     // ============================================
     // VARIABLES GLOBALES
     // ============================================
+    function obtenerTopReporte() {
+        const top = document.getElementById('topSelect').value;
+        const clienteId = Number(document.getElementById('cliente_id')?.value);
+        return top || (Number.isInteger(clienteId) && clienteId > 0 ? 'todos' : '');
+    }
+
     let clienteSeleccionadoId = null;
     let clienteSeleccionadoNombre = null;
     let timeoutBusquedaCliente = null;
@@ -354,7 +360,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnAplicar = document.getElementById('btnAplicarFiltros');
     if (btnAplicar) {
         btnAplicar.addEventListener('click', function() {
-            const top = document.getElementById('topSelect').value;
+            const top = obtenerTopReporte();
             const sortBy = 'total_pedidos';
             const filtroFecha = document.getElementById('filtroFecha').value;
             const clienteIdInput = document.getElementById('cliente_id');
@@ -482,7 +488,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!container) return;
         
         const filtros = data.filtros || {};
-        const top = document.getElementById('topSelect')?.value || 'todos';
+        const top = obtenerTopReporte() || 'todos';
         const sortBy = 'total_pedidos';
         const filtroFecha = document.getElementById('filtroFecha')?.value || 'este_mes';
         const fechaInicio = filtros.fecha_inicio || 'Sin fecha';
@@ -615,7 +621,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // EXPORTAR REPORTE
     // ============================================
     window.exportarReporte = function(tipo) {
-        const top = document.getElementById('topSelect').value;
+        const top = obtenerTopReporte();
         const sortBy = 'total_pedidos';
         const filtroFecha = document.getElementById('filtroFecha').value;
         const fechaInicio = document.getElementById('fechaInicio').value;

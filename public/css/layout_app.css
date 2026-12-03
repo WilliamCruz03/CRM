@@ -708,10 +708,33 @@ body {
 }
 
 /* Presentación de reportes; las consultas y gráficas conservan su configuración. */
-.crm-report > .card > .card-header {
+.crm-report > .card > .card-header,
+.crm-report-detail .card-header.d-flex {
     flex-wrap: wrap;
     gap: 12px;
     padding: 20px 24px;
+}
+
+#clientesReporteSobrePedido .reporte-clientes-tabla {
+    width: 100%;
+    min-width: 850px;
+    table-layout: fixed;
+}
+
+#clientesReporteSobrePedido .reporte-clientes-tabla > thead th:first-child {
+    width: 5%;
+}
+
+#clientesReporteSobrePedido .reporte-clientes-tabla > thead th:nth-child(2) {
+    width: 25%;
+}
+
+#clientesReporteSobrePedido .reporte-clientes-tabla > tbody > tr[data-articulos] > td {
+    overflow-wrap: anywhere;
+}
+
+#clientesReporteSobrePedido .reporte-articulos-tabla {
+    min-width: 1550px;
 }
 
 .crm-report .card-title {
