@@ -4,7 +4,7 @@
 @section('page-title', 'Detalle de pedidos del cliente')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid crm-report crm-report-detail">
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -171,6 +171,11 @@
 <script src="{{ asset('js/reporte-tabla-detalle.js') }}?v={{ filemtime(public_path('js/reporte-tabla-detalle.js')) }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    function formatearFechaRegistro(fecha) {
+        const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(fecha || '');
+        return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : '-';
+    }
+
     let chartGruposMadre = null;
     let datosPedidos = null;
 
@@ -221,8 +226,7 @@
         document.getElementById('kpiTicketPromedio').textContent = `$${Number(resumen.ticket_promedio).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         
         if (resumen.ultimo_pedido) {
-            const fecha = new Date(resumen.ultimo_pedido);
-            document.getElementById('kpiUltimoPedido').textContent = fecha.toLocaleDateString();
+            document.getElementById('kpiUltimoPedido').textContent = formatearFechaRegistro(resumen.ultimo_pedido);
         } else {
             document.getElementById('kpiUltimoPedido').textContent = '-';
         }
@@ -251,7 +255,7 @@
             html += `
                 <tr>
                     <td><strong>${pedido.folio_pedido}</strong></td>
-                    <td class="text-center" data-valor="${new Date(pedido.fecha_pedido).getTime()}">${new Date(pedido.fecha_pedido).toLocaleDateString()}</td>
+                    <td class="text-center" data-valor="${new Date(pedido.fecha_pedido).getTime()}">${formatearFechaRegistro(pedido.fecha_pedido)}</td>
                     <td class="text-end" data-valor="${Number(pedido.importe_total)}">$${Number(pedido.importe_total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</td>
                     <td class="text-center"><span class="badge bg-${pedido.estado_color || 'secondary'}">${pedido.estado_nombre || 'Desconocido'}</span></td>
                     <td class="text-center">

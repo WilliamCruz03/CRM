@@ -41,6 +41,7 @@ class Cliente extends Model
     protected $keyType = 'int'; // El tipo de la llave
     
     protected $fillable = [
+        'idtarjetaclientefrecuente',
         'sucursal_origen',
         'Nombre',
         'apPaterno',

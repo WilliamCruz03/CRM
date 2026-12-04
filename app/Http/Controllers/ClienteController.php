@@ -16,6 +16,7 @@ use App\Models\Clientes\CatLocalidad;
 use App\Models\Clientes\ClienteContacto;
 use App\Models\Interes;
 use App\Models\ClienteInteres;
+use App\Services\IdTarjeta;
 
 class ClienteController extends Controller
 {
@@ -139,7 +140,7 @@ class ClienteController extends Controller
                 $paisId = $validated['pais_id'];
             }
 
-            $cliente = Cliente::create([
+            $cliente = IdTarjeta::crearCliente([
                 'sucursal_origen' => 0,
                 'Nombre' => $validated['Nombre'],
                 'apPaterno' => $validated['apPaterno'],

@@ -127,6 +127,11 @@
 
 @push('scripts')
 <script>
+    function formatearFechaRegistro(fecha) {
+        const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(fecha || '');
+        return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : '-';
+    }
+
     let timeoutBusqueda = null;
     function obtenerTopReporte() {
         const top = document.getElementById('topSelect').value;
@@ -508,8 +513,8 @@
                             <th class="text-center"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-cotizaciones="3">En proceso <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
                             <th class="text-center"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-cotizaciones="4">Completadas <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
                             <th class="text-center"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-cotizaciones="5">Canceladas <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
-                            <th class="text-right"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-cotizaciones="6">Importe Total <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
-                            <th class="text-right"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-cotizaciones="7">Ticket Promedio <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                            <th class="text-end"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-cotizaciones="6">Importe Total <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                            <th class="text-end"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-cotizaciones="7">Ticket Promedio <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
                             <th class="text-center"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-cotizaciones="8">Última Cotización <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
                             <th>Acciones</th>
                         </tr>
@@ -526,7 +531,7 @@
                 urlDetalle += `&search_cliente=${clienteSeleccionadoId}`;
             }
             
-            const enProcesoBadge = cliente.en_proceso > 0 ? `<span class="badge bg-warning">${cliente.en_proceso}</span>` : '<span class="text-muted">0</span>';
+            const enProcesoBadge = cliente.en_proceso > 0 ? `<span class="badge bg-warning text-dark">${cliente.en_proceso}</span>` : '<span class="text-muted">0</span>';
             const completadasBadge = cliente.completadas > 0 ? `<span class="badge bg-success">${cliente.completadas}</span>` : '<span class="text-muted">0</span>';
             const canceladasBadge = cliente.canceladas > 0 ? `<span class="badge bg-danger">${cliente.canceladas}</span>` : '<span class="text-muted">0</span>';
             
@@ -538,9 +543,9 @@
                     <td class="text-center" data-valor="${Number(cliente.en_proceso || 0)}">${enProcesoBadge}</td>
                     <td class="text-center" data-valor="${Number(cliente.completadas || 0)}">${completadasBadge}</td>
                     <td class="text-center" data-valor="${Number(cliente.canceladas || 0)}">${canceladasBadge}</td>
-                    <td class="text-right" data-valor="${Number(cliente.importe_total || 0)}">$${Number(cliente.importe_total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</td>
-                    <td class="text-right" data-valor="${Number(cliente.ticket_promedio || 0)}">$${Number(cliente.ticket_promedio).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                    <td class="text-center" data-valor="${cliente.ultima_cotizacion ? new Date(cliente.ultima_cotizacion).getTime() : 0}">${cliente.ultima_cotizacion ? new Date(cliente.ultima_cotizacion).toLocaleDateString() : '-'}</td>
+                    <td class="text-end" data-valor="${Number(cliente.importe_total || 0)}">$${Number(cliente.importe_total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</td>
+                    <td class="text-end" data-valor="${Number(cliente.ticket_promedio || 0)}">$${Number(cliente.ticket_promedio).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="text-center" data-valor="${cliente.ultima_cotizacion ? new Date(cliente.ultima_cotizacion).getTime() : 0}">${cliente.ultima_cotizacion ? formatearFechaRegistro(cliente.ultima_cotizacion) : '-'}</td>
                     <td class="text-center">
                         <a href="${urlDetalle}" class="btn btn-info btn-sm">
                             <i class="bi bi-eye"></i> Ver Detalle

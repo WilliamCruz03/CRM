@@ -4,7 +4,7 @@
 @section('page-title', 'Detalle de productos de cotizacion')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid crm-report crm-report-detail">
     <div class="row">
         <div class="col-12">
             <div class="card">

@@ -11,6 +11,7 @@ use App\Models\Pedidos\OrdenPedido;
 use App\Models\Sucursal;
 use App\Services\Ventas\RegistrarPedidoDirecto;
 use App\Services\Ventas\CancelarPedidoDirecto;
+use App\Services\IdTarjeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -126,7 +127,7 @@ class PedidoDirectoController extends Controller
             }
         }
 
-        $cliente = Cliente::create($datos + [
+        $cliente = IdTarjeta::crearCliente($datos + [
             'sucursal_origen' => 0,
             'status' => Cliente::STATUS_PROSPECTO,
             'id_operador' => $request->user()->getKey(),

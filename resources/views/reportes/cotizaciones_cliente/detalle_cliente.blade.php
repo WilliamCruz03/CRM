@@ -4,7 +4,7 @@
 @section('page-title', 'Detalle de cotizaciones de cliente')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid crm-report crm-report-detail">
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -100,10 +100,10 @@
                     <thead>
                         <tr>
                             <th><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-detalle="0">Folio <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
-                            <th><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-detalle="1">Fecha <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
-                            <th><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-detalle="2">Importe <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
-                            <th><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-detalle="3">Estado <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
-                            <th>Acciones</th>
+                            <th class="text-center"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-detalle="1">Fecha <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                            <th class="text-end"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-detalle="2">Importe <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                            <th class="text-center"><button type="button" class="btn btn-sm btn-link text-reset text-decoration-none p-0" data-orden-detalle="3">Estado <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                            <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="cotizacionesBody">
@@ -229,6 +229,11 @@
 <script src="{{ asset('js/reporte-tabla-detalle.js') }}?v={{ filemtime(public_path('js/reporte-tabla-detalle.js')) }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    function formatearFechaRegistro(fecha) {
+        const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(fecha || '');
+        return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : '-';
+    }
+
     let chartGruposMadre = null;
     let datosCotizaciones = null;
 
@@ -288,8 +293,7 @@
         document.getElementById('kpiTicketPromedio').textContent = `$${Number(resumen.ticket_promedio).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         
         if (resumen.ultima_cotizacion) {
-            const fecha = new Date(resumen.ultima_cotizacion);
-            document.getElementById('kpiUltimaCotizacion').textContent = fecha.toLocaleDateString();
+            document.getElementById('kpiUltimaCotizacion').textContent = formatearFechaRegistro(resumen.ultima_cotizacion);
         } else {
             document.getElementById('kpiUltimaCotizacion').textContent = '-';
         }
@@ -315,7 +319,7 @@
                 estadoNombre = cot.estado_nombre;
                 switch(estadoNombre) {
                     case 'En proceso':
-                        estadoClass = 'bg-warning';
+                        estadoClass = 'bg-warning text-dark';
                         break;
                     case 'Completada':
                         estadoClass = 'bg-success';
@@ -330,7 +334,7 @@
                 // Fallback: usar id_fase
                 switch(parseInt(cot.id_fase)) {
                     case 1:
-                        estadoClass = 'bg-warning';
+                        estadoClass = 'bg-warning text-dark';
                         estadoNombre = 'En proceso';
                         break;
                     case 2:
@@ -352,8 +356,8 @@
             html += `
                 <tr>
                     <td><strong>${cot.folio}</strong></td>
-                    <td class="text-center" data-valor="${new Date(cot.fecha_creacion).getTime()}">${new Date(cot.fecha_creacion).toLocaleDateString()}</td>
-                    <td class="text-right" data-valor="${Number(cot.importe_total)}">$${Number(cot.importe_total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</td>
+                    <td class="text-center" data-valor="${new Date(cot.fecha_creacion).getTime()}">${formatearFechaRegistro(cot.fecha_creacion)}</td>
+                    <td class="text-end" data-valor="${Number(cot.importe_total)}">$${Number(cot.importe_total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</td>
                     <td class="text-center"><span class="badge ${estadoClass}">${estadoNombre}</span></td>
                     <td class="text-center">
                         <a href="${urlProductos}" class="btn btn-sm btn-outline-info">
