@@ -152,24 +152,6 @@
                         </div>
                     </div>
 
-                    <!-- Estado de Repartidor (SOLO LECTURA) -->
-                    <div class="row">
-                        <div class="col-md-12 mb-3">
-                            <div class="alert alert-info mb-0">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-truck fs-4 me-3"></i>
-                                    <div>
-                                        <strong class="d-block">Estado de Repartidor</strong>
-                                        <div id="repartidorInfo">
-                                            <span class="badge bg-secondary">
-                                                <i class="bi bi-clock-history"></i> Cargando...
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </form>
             </div>
             <div class="modal-footer">
@@ -263,42 +245,6 @@ function cargarDatosUsuario(id) {
                 document.getElementById('edit_sucursal_asignada').value = sucursalAsignada;
             }
 
-            // Estado de repartidor (solo lectura)
-            const esRepartidor = data.es_repartidor || false;
-            const tieneHorario = data.tiene_horario_repartidor || false;
-            const repartidorInfo = document.getElementById('repartidorInfo');
-
-            if (repartidorInfo) {
-                if (esRepartidor && tieneHorario) {
-                    repartidorInfo.innerHTML = `
-                        <span class="badge bg-success">
-                            <i class="bi bi-check-circle"></i> Usuario tiene horario activo
-                        </span>
-                        <small class="text-muted d-block mt-1">
-                            Puede iniciar recorridos de reparto
-                        </small>
-                    `;
-                } else if (esRepartidor && !tieneHorario) {
-                    repartidorInfo.innerHTML = `
-                        <span class="badge bg-warning">
-                            <i class="bi bi-exclamation-triangle"></i> Usuario es repartidor sin horario
-                        </span>
-                        <small class="text-muted d-block mt-1">
-                            Asigne un horario de reparto para habilitar inicio de recorridos
-                        </small>
-                    `;
-                } else {
-                    repartidorInfo.innerHTML = `
-                        <span class="badge bg-secondary">
-                            <i class="bi bi-x-circle"></i> Sin horario de reparto
-                        </span>
-                        <small class="text-muted d-block mt-1">
-                            Asigne perfil de repartidor y horario de reparto para habilitar como repartidor
-                        </small>
-                    `;
-                }
-            }
-            
         } else {
             console.error('Error en la respuesta:', data);
             if (window.mostrarToast) window.mostrarToast('Error al cargar datos del usuario', 'danger');

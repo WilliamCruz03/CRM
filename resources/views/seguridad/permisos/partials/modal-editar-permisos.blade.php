@@ -941,8 +941,8 @@ function cargarDatosPermisos(id) {
                 estadoRepartidor.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Repartidor (sin horario)';
                 estadoRepartidor.className = 'badge bg-warning';
             } else {
-                estadoRepartidor.innerHTML = '<i class="bi bi-x-circle"></i> No es repartidor';
-                estadoRepartidor.className = 'badge bg-secondary';
+                estadoRepartidor.textContent = '';
+                estadoRepartidor.className = 'd-none';
             }
             
             // Cargar permisos
