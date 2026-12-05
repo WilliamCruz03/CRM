@@ -128,7 +128,7 @@ class PedidoDirectoController extends Controller
         }
 
         $cliente = IdTarjeta::crearCliente($datos + [
-            'sucursal_origen' => 0,
+            'sucursal_origen' => (int) $request->user()->sucursal_asignada,
             'status' => Cliente::STATUS_PROSPECTO,
             'id_operador' => $request->user()->getKey(),
             'fecha_creacion' => now(),

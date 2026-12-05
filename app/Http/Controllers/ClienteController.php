@@ -141,7 +141,7 @@ class ClienteController extends Controller
             }
 
             $cliente = IdTarjeta::crearCliente([
-                'sucursal_origen' => 0,
+                'sucursal_origen' => (int) $request->user()->sucursal_asignada,
                 'Nombre' => $validated['Nombre'],
                 'apPaterno' => $validated['apPaterno'],
                 'apMaterno' => $validated['apMaterno'] ?? null,

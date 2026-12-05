@@ -697,14 +697,16 @@ document.addEventListener('DOMContentLoaded', function() {
     // Modal nuevo cliente - limpiar intereses
     const modalNuevo = document.getElementById('modalNuevoCliente');
     if (modalNuevo) {
-        modalNuevo.addEventListener('shown.bs.modal', function() {
+        const limpiarInteresesNuevoCliente = function() {
             interesesSeleccionados = [];
             renderizarIntereses();
             const buscador = document.getElementById('buscador-intereses');
             if (buscador) buscador.value = '';
             const resultados = document.getElementById('resultados-intereses');
             if (resultados) resultados.style.display = 'none';
-        });
+        };
+        modalNuevo.addEventListener('shown.bs.modal', limpiarInteresesNuevoCliente);
+        modalNuevo.addEventListener('hidden.bs.modal', limpiarInteresesNuevoCliente);
     }
 
     // ============================================

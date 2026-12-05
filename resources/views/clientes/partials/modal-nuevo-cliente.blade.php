@@ -1065,6 +1065,30 @@
         // ============================================
         // GUARDAR NUEVO CLIENTE
         // ============================================
+        function limpiarFormularioNuevoCliente() {
+            const formulario = document.getElementById('formNuevoCliente');
+            formulario.reset();
+            formulario.classList.remove('was-validated');
+            formulario.querySelectorAll('.is-invalid, .is-valid').forEach(campo => {
+                campo.classList.remove('is-invalid', 'is-valid');
+            });
+            window.patologiasNuevoCliente = [];
+            renderizarTablaPatologias();
+            document.getElementById('buscarPatologiaNuevoModal').value = '';
+            document.getElementById('resultadosPatologiaNuevo').style.display = 'none';
+
+            const buscadores = window.buscadoresNuevo;
+            if (buscadores) {
+                buscadores.pais.clear();
+                buscadores.estado.clear();
+                buscadores.municipio.clear();
+                buscadores.localidad.clear();
+                buscadores.estado.setDisabled(true);
+                buscadores.municipio.setDisabled(true);
+                buscadores.localidad.setDisabled(true);
+            }
+        }
+
         window.guardarNuevoCliente = function() {
             const toNull = (valor) => valor === '' ? null : valor;
 
@@ -1120,6 +1144,7 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
+                    limpiarFormularioNuevoCliente();
                     // Cerrar modal de forma segura
                     const modalElement = document.getElementById('modalNuevoCliente');
                     if (modalElement) {
@@ -1158,6 +1183,7 @@
             const modal = document.getElementById('modalNuevoCliente');
             if (modal) {
                 modal.addEventListener('show.bs.modal', async function() {
+                    limpiarFormularioNuevoCliente();
                     // Si ya está inicializando, omitir
                     if (window._modalNuevoInicializando) {
                         return;
@@ -1166,27 +1192,13 @@
                     const versionUbicacion = ++ubicacionPredeterminadaVersion;
                     
                     try {
-                        window.patologiasNuevoCliente = [];
-                        renderizarTablaPatologias();
                         if (todasPatologias.length === 0) await cargarCatalogoPatologias();
-                        document.getElementById('buscarPatologiaNuevoModal').value = '';
-                        document.getElementById('resultadosPatologiaNuevo').style.display = 'none';
                         
                         cargarTiposContacto();
                         
                         // Inicializar buscadores
                         if (!window.buscadoresNuevo) {
                             inicializarBuscadoresNuevo();
-                        } else {
-                            // Resetear buscadores
-                            const b = window.buscadoresNuevo;
-                            b.pais.clear();
-                            b.estado.clear();
-                            b.municipio.clear();
-                            b.localidad.clear();
-                            b.estado.setDisabled(true);
-                            b.municipio.setDisabled(true);
-                            b.localidad.setDisabled(true);
                         }
                         await cargarUbicacionPredeterminada(versionUbicacion);
                     } finally {
@@ -1195,6 +1207,7 @@
                 });
                 modal.addEventListener('hidden.bs.modal', function() {
                     ubicacionPredeterminadaVersion++;
+                    limpiarFormularioNuevoCliente();
                 });
             }
 

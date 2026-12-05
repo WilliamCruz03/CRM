@@ -607,7 +607,6 @@ Estilos para la fecha en el navbar
                             </div>
                         </div>
                     </div>
-                    <span class="badge bg-primary">CRM v1.0</span>
                 </div>
             </div>
 
