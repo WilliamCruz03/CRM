@@ -708,6 +708,157 @@ body {
 }
 
 /* Presentación de reportes; las consultas y gráficas conservan su configuración. */
+#modalEditarPermisos .modal-body {
+    background: #f5f7fa;
+}
+
+#modalEditarPermisos .modal-title {
+    font-size: 1.1rem;
+    line-height: 1.5;
+}
+
+#modalEditarPermisos .crm-permisos-usuario {
+    padding: 16px 20px;
+    border: 1px solid #d7e0e9;
+    border-radius: 10px;
+    background: white;
+    color: #213547;
+}
+
+#modalEditarPermisos .crm-permisos-usuario > .d-flex {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#modalEditarPermisos .card {
+    margin-bottom: 16px !important;
+    border: 1px solid #d7e0e9;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+#modalEditarPermisos .crm-permisos-seccion {
+    padding: 14px 18px !important;
+    background: #edf2f7;
+    color: #213547;
+}
+
+#modalEditarPermisos .crm-permisos-seccion:hover {
+    background: #e4ebf3;
+}
+
+#modalEditarPermisos .crm-permisos-seccion h5 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+#modalEditarPermisos .card-body {
+    padding: 16px 18px !important;
+}
+
+#modalEditarPermisos .card-body > .border-bottom {
+    padding: 12px !important;
+    margin-bottom: 10px !important;
+    border: 1px solid #e0e6ed !important;
+    border-radius: 8px;
+}
+
+#modalEditarPermisos .card-body > .border-bottom:has(input:checked) {
+    background: #f5f9fd;
+    border-color: #bccfe2 !important;
+}
+
+#modalEditarPermisos .form-check {
+    margin-bottom: 0;
+    min-height: 28px;
+}
+
+#modalEditarPermisos .form-check-label {
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+#modalEditarPermisos .form-check-input {
+    cursor: pointer;
+}
+
+#modalEditarPermisos .modal-footer {
+    background: white;
+    gap: 8px;
+}
+
+#modalEditarPermisos .modal-footer .btn {
+    min-height: 44px;
+}
+
+@media (max-width: 575.98px) {
+    #modalEditarPermisos .modal-body {
+        padding: 12px;
+    }
+
+    #modalEditarPermisos .modal-footer .btn {
+        flex: 1;
+    }
+
+    #modalEditarPermisos .card-body > .border-bottom > .d-flex {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+#seccionPerfilesUsuario > summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    list-style: none;
+    cursor: pointer;
+    background: #f3f6fa;
+    color: #213547;
+}
+
+#seccionPerfilesUsuario > summary::-webkit-details-marker {
+    display: none;
+}
+
+#seccionPerfilesUsuario > summary:hover {
+    background: #eaf0f6;
+}
+
+#seccionPerfilesUsuario > summary:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+#seccionPerfilesUsuario > summary small {
+    color: #526477;
+}
+
+#seccionPerfilesUsuario[open] .perfiles-chevron {
+    transform: rotate(180deg);
+}
+
+#seccionPerfilesUsuario .row {
+    row-gap: 16px;
+}
+
+#seccionPerfilesUsuario .form-check {
+    height: 100%;
+    padding: 12px 12px 12px 36px;
+    border: 1px solid #d7e0e9;
+    border-radius: 8px;
+}
+
+#seccionPerfilesUsuario .form-check:has(input:checked) {
+    border-color: var(--primary-color);
+    background: #f0f6fc;
+}
+
+#seccionPerfilesUsuario .form-check-label {
+    width: 100%;
+    cursor: pointer;
+}
+
 .crm-report > .card > .card-header,
 .crm-report-detail .card-header.d-flex {
     flex-wrap: wrap;

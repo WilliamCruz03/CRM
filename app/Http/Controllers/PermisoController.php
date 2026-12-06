@@ -86,6 +86,10 @@ class PermisoController extends Controller
             // Estado de repartidor
             $esRepartidor = $usuario->es_repartidor;
             $tieneHorario = $usuario->tieneHorarioRepartidor();
+            if ($tieneHorario) {
+                $esRepartidor = true;
+                $permisos['perfiles']['es_repartidor'] = true;
+            }
             
             return response()->json([
                 'success' => true,

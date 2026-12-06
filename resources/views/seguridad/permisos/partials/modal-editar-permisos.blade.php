@@ -1,6 +1,6 @@
 <!-- Modal Editar Permisos -->
 <div class="modal fade" id="modalEditarPermisos" tabindex="-1" aria-labelledby="modalEditarPermisosLabel" data-bs-backdrop="static">
-    <div class="modal-dialog modal-xl">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="modalEditarPermisosLabel">
@@ -15,7 +15,7 @@
                     <input type="hidden" id="edit_permisos_usuario_id" name="usuario_id">
                     
                     <!-- Información del usuario -->
-                    <div class="alert alert-info mb-3">
+                    <div class="crm-permisos-usuario mb-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <i class="bi bi-person-circle me-2"></i>
@@ -33,17 +33,17 @@
                     <!-- SECCIÓN DASHBOARD - Cards visibles -->
                     <!-- ============================================ -->
                     <div class="card mb-4">
-                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                        <div class="card-header crm-permisos-seccion d-flex justify-content-between align-items-center" style="cursor: pointer;">
                             <h5 class="mb-0">
-                                <i class="bi bi-speedometer2 me-2"></i> Dashboard - Cards Visibles
+                                <i class="bi bi-speedometer2 me-2"></i> Visualizaciones del dashboard
                             </h5>
                             <i class="bi bi-chevron-down collapse-icon" style="transition: transform 0.3s ease;"></i>
                         </div>
                         <div class="collapse" id="collapseDashboardPermisos">
                             <div class="card-body">
                                 <p class="text-muted small mb-3">
-                                    <i class="bi bi-info-circle"></i> Selecciona qué cards aparecerán en el dashboard del usuario.
-                                    Cada card es independiente y no afecta los permisos de acceso a los módulos.
+                                    <i class="bi bi-info-circle"></i> Selecciona las visualizaciones que aparecerán en el dashboard del usuario.
+                                    Cada visualización es independiente y no afecta los permisos de acceso a los módulos.
                                 </p>
                                 
                                 <div class="row">
@@ -190,7 +190,7 @@
                     <!-- CLIENTES -->
                     <!-- ============================================ -->
                     <div class="card mb-3">
-                        <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                        <div class="card-header crm-permisos-seccion py-2 d-flex justify-content-between align-items-center" style="cursor: pointer;">
                             <span><strong><i class="bi bi-card-checklist"></i> Clientes</strong></span>
                             <i class="bi bi-chevron-down collapse-icon" style="transition: transform 0.3s ease;"></i>
                         </div>
@@ -202,32 +202,32 @@
                                         <strong class="text-primary">Directorio Clientes</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_clientes_directorio_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_clientes_directorio_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_directorio_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_clientes_directorio_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_directorio_crear">
-                                                <label class="form-check-label">Altas</label>
+                                                <label class="form-check-label" for="permiso_clientes_directorio_crear">Altas</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_directorio_editar">
-                                                <label class="form-check-label">Editar</label>
+                                                <label class="form-check-label" for="permiso_clientes_directorio_editar">Editar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_directorio_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_clientes_directorio_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -239,32 +239,32 @@
                                         <strong class="text-primary">Enfermedades</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_clientes_enfermedades_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_clientes_enfermedades_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_enfermedades_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_clientes_enfermedades_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_enfermedades_crear">
-                                                <label class="form-check-label">Altas</label>
+                                                <label class="form-check-label" for="permiso_clientes_enfermedades_crear">Altas</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_enfermedades_editar">
-                                                <label class="form-check-label">Editar</label>
+                                                <label class="form-check-label" for="permiso_clientes_enfermedades_editar">Editar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_enfermedades_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_clientes_enfermedades_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -276,32 +276,32 @@
                                         <strong class="text-primary">Intereses / Preferencias</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_clientes_intereses_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_clientes_intereses_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_intereses_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_clientes_intereses_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_intereses_crear">
-                                                <label class="form-check-label">Altas</label>
+                                                <label class="form-check-label" for="permiso_clientes_intereses_crear">Altas</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_intereses_editar">
-                                                <label class="form-check-label">Editar</label>
+                                                <label class="form-check-label" for="permiso_clientes_intereses_editar">Editar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_clientes_intereses_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_clientes_intereses_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -314,7 +314,7 @@
                     <!-- VENTAS -->
                     <!-- ============================================ -->
                     <div class="card mb-3">
-                        <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                        <div class="card-header crm-permisos-seccion py-2 d-flex justify-content-between align-items-center" style="cursor: pointer;">
                             <span><strong><i class="bi bi-graph-up"></i> Ventas</strong></span>
                             <i class="bi bi-chevron-down collapse-icon" style="transition: transform 0.3s ease;"></i>
                         </div>
@@ -326,32 +326,32 @@
                                         <strong class="text-primary">Cotizaciones</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_ventas_cotizaciones_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_ventas_cotizaciones_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_cotizaciones_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_ventas_cotizaciones_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_cotizaciones_crear">
-                                                <label class="form-check-label">Altas</label>
+                                                <label class="form-check-label" for="permiso_ventas_cotizaciones_crear">Altas</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_cotizaciones_editar">
-                                                <label class="form-check-label">Editar</label>
+                                                <label class="form-check-label" for="permiso_ventas_cotizaciones_editar">Editar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_cotizaciones_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_ventas_cotizaciones_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -363,32 +363,32 @@
                                         <strong class="text-primary">Pedidos Anticipo</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_ventas_pedidos_anticipo_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_ventas_pedidos_anticipo_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_pedidos_anticipo_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_ventas_pedidos_anticipo_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_pedidos_anticipo_crear">
-                                                <label class="form-check-label">Altas</label>
+                                                <label class="form-check-label" for="permiso_ventas_pedidos_anticipo_crear">Altas</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_pedidos_anticipo_editar">
-                                                <label class="form-check-label">Editar</label>
+                                                <label class="form-check-label" for="permiso_ventas_pedidos_anticipo_editar">Editar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_pedidos_anticipo_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_ventas_pedidos_anticipo_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -400,32 +400,32 @@
                                         <strong class="text-primary">Agenda Contactos</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_ventas_agenda_contactos_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_ventas_agenda_contactos_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_agenda_contactos_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_ventas_agenda_contactos_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_agenda_contactos_crear">
-                                                <label class="form-check-label">Altas</label>
+                                                <label class="form-check-label" for="permiso_ventas_agenda_contactos_crear">Altas</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_agenda_contactos_editar">
-                                                <label class="form-check-label">Editar</label>
+                                                <label class="form-check-label" for="permiso_ventas_agenda_contactos_editar">Editar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_ventas_agenda_contactos_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_ventas_agenda_contactos_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -437,11 +437,15 @@
                     <!-- ============================================ -->
                     <!-- PERFILES DEL USUARIO (CRM, SUCURSAL, REPARTIDOR) -->
                     <!-- ============================================ -->
-                    <div class="card mt-3">
-                        <div class="card-header bg-info text-white">
-                            <h6 class="mb-0"><i class="bi bi-person-badge"></i> Perfiles del Usuario</h6>
-                            <small class="text-white-50">Define el perfil principal del usuario para controlar acciones en pedidos</small>
-                        </div>
+                    <details class="card mt-3" id="seccionPerfilesUsuario">
+                        <summary class="card-header">
+                            <i class="bi bi-person-badge fs-5"></i>
+                            <span class="flex-grow-1">
+                                <strong class="d-block">Perfiles del usuario</strong>
+                                <small>Configura las funciones del usuario en Pedidos</small>
+                            </span>
+                            <i class="bi bi-chevron-down perfiles-chevron"></i>
+                        </summary>
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-md-4">
@@ -494,13 +498,13 @@
                             </div>
                             <div id="perfilesInfoPermisos" class="mt-2"></div>
                         </div>
-                    </div>
+                    </details>
                     
                     <!-- ============================================ -->
                     <!-- SEGURIDAD -->
                     <!-- ============================================ -->
                     <div class="card mb-3">
-                        <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                        <div class="card-header crm-permisos-seccion py-2 d-flex justify-content-between align-items-center" style="cursor: pointer;">
                             <span><strong><i class="bi bi-lock"></i> Seguridad</strong></span>
                             <i class="bi bi-chevron-down collapse-icon" style="transition: transform 0.3s ease;"></i>
                         </div>
@@ -512,32 +516,32 @@
                                         <strong class="text-primary">Usuarios</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_seguridad_usuarios_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_seguridad_usuarios_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_usuarios_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_seguridad_usuarios_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_usuarios_crear">
-                                                <label class="form-check-label">Altas</label>
+                                                <label class="form-check-label" for="permiso_seguridad_usuarios_crear">Altas</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_usuarios_editar">
-                                                <label class="form-check-label">Editar</label>
+                                                <label class="form-check-label" for="permiso_seguridad_usuarios_editar">Editar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_usuarios_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_seguridad_usuarios_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -549,32 +553,32 @@
                                         <strong class="text-primary">Permisos</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_seguridad_permisos_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_seguridad_permisos_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_permisos_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_seguridad_permisos_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_permisos_crear">
-                                                <label class="form-check-label">Altas</label>
+                                                <label class="form-check-label" for="permiso_seguridad_permisos_crear">Altas</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_permisos_editar">
-                                                <label class="form-check-label">Editar</label>
+                                                <label class="form-check-label" for="permiso_seguridad_permisos_editar">Editar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_permisos_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_seguridad_permisos_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -586,32 +590,32 @@
                                         <strong class="text-primary">Respaldos</strong>
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="permiso_seguridad_respaldos_mostrar">
-                                            <label class="form-check-label small">Mostrar/Ocultar</label>
+                                            <label class="form-check-label small" for="permiso_seguridad_respaldos_mostrar">Mostrar/Ocultar</label>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_respaldos_ver">
-                                                <label class="form-check-label">Ver</label>
+                                                <label class="form-check-label" for="permiso_seguridad_respaldos_ver">Ver</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_respaldos_crear">
-                                                <label class="form-check-label">Crear (Generar)</label>
+                                                <label class="form-check-label" for="permiso_seguridad_respaldos_crear">Crear (Generar)</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_respaldos_editar">
-                                                <label class="form-check-label">Descargar</label>
+                                                <label class="form-check-label" for="permiso_seguridad_respaldos_editar">Descargar</label>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-6 col-sm-3">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" id="permiso_seguridad_respaldos_eliminar">
-                                                <label class="form-check-label">Eliminar</label>
+                                                <label class="form-check-label" for="permiso_seguridad_respaldos_eliminar">Eliminar</label>
                                             </div>
                                         </div>
                                     </div>
@@ -624,55 +628,55 @@
                     <!-- REPORTES -->
                     <!-- ============================================ -->
                     <div class="card mb-3">
-                        <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                        <div class="card-header crm-permisos-seccion py-2 d-flex justify-content-between align-items-center" style="cursor: pointer;">
                             <span><strong><i class="bi bi-clipboard2-data"></i> Reportes</strong></span>
                             <i class="bi bi-chevron-down collapse-icon" style="transition: transform 0.3s ease;"></i>
                         </div>
                         <div class="collapse show" id="collapseReportesPermisos">
                             <div class="card-body py-2">
                                 <div class="row">
-                                    <div class="col-4 mb-2">
+                                    <div class="col-12 col-md-6 col-lg-4 mb-2">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span>Compras por Cliente</span>
                                             <div class="form-check form-switch">
                                                 <input class="form-check-input" type="checkbox" id="permiso_reportes_compras_cliente_mostrar">
-                                                <label class="form-check-label small">Activo</label>
+                                                <label class="form-check-label small" for="permiso_reportes_compras_cliente_mostrar">Activo</label>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-4 mb-2">
+                                    <div class="col-12 col-md-6 col-lg-4 mb-2">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span>Montos Promedio</span>
                                             <div class="form-check form-switch">
                                                 <input class="form-check-input" type="checkbox" id="permiso_reportes_montos_promedio_mostrar">
-                                                <label class="form-check-label small">Activo</label>
+                                                <label class="form-check-label small" for="permiso_reportes_montos_promedio_mostrar">Activo</label>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-4 mb-2">
+                                    <div class="col-12 col-md-6 col-lg-4 mb-2">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span>Sucursales Preferidas</span>
                                             <div class="form-check form-switch">
                                                 <input class="form-check-input" type="checkbox" id="permiso_reportes_sucursales_preferidas_mostrar">
-                                                <label class="form-check-label small">Activo</label>
+                                                <label class="form-check-label small" for="permiso_reportes_sucursales_preferidas_mostrar">Activo</label>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-4 mb-2">
+                                    <div class="col-12 col-md-6 col-lg-4 mb-2">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span>Cotizaciones por Cliente</span>
                                             <div class="form-check form-switch">
                                                 <input class="form-check-input" type="checkbox" id="permiso_reportes_cotizaciones_cliente_mostrar">
-                                                <label class="form-check-label small">Activo</label>
+                                                <label class="form-check-label small" for="permiso_reportes_cotizaciones_cliente_mostrar">Activo</label>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-4 mb-2">
+                                    <div class="col-12 col-md-6 col-lg-4 mb-2">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span>Pedidos por Cliente</span>
                                             <div class="form-check form-switch">
                                                 <input class="form-check-input" type="checkbox" id="permiso_reportes_pedidos_cliente_mostrar">
-                                                <label class="form-check-label small">Activo</label>
+                                                <label class="form-check-label small" for="permiso_reportes_pedidos_cliente_mostrar">Activo</label>
                                             </div>
                                         </div>
                                     </div>
@@ -1038,6 +1042,8 @@ function cargarDatosPermisos(id) {
             setCheckbox('perfil_crm', perfiles.es_crm);
             setCheckbox('perfil_sucursal', perfiles.es_sucursal);
             setCheckbox('perfil_repartidor', perfiles.es_repartidor);
+            document.getElementById('seccionPerfilesUsuario').open =
+                ['perfil_crm', 'perfil_sucursal', 'perfil_repartidor'].some(id => document.getElementById(id).checked);
             
             actualizarInfoPerfilesPermisos(perfiles);
 
