@@ -116,7 +116,7 @@
                                 </td>
                                 <td style="min-width: 14rem"><input aria-label="Descripción" name="descripcion" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></td>
                                 <td style="min-width: 6rem"><input aria-label="Cantidad" name="cantidad" type="number" value="1" min="1" max="999" step="1" autocomplete="off" class="form-control" required></td>
-                                <td style="min-width: 9rem"><input aria-label="Precio aproximado" name="precio_unitario" type="number" min="0.01" max="99999999.99" step="0.01" class="form-control" required></td>
+                                <td style="min-width: 9rem"><input aria-label="Precio aproximado" name="precio_unitario" type="number" min="0.50" max="99999999.99" step="0.50" class="form-control" required></td>
                                 <td style="min-width: 15rem">
                                     <select aria-label="Categoría de descuento" name="categoria_promocion" class="form-select" required disabled></select>
                                 </td>

@@ -483,7 +483,6 @@
                                             <small class="d-block text-muted">
                                                 <i class="bi bi-truck text-success"></i> Iniciar recorrido<br>
                                                 <i class="bi bi-eye text-success"></i> Ver pedidos asignados<br>
-                                                <i class="bi bi-exclamation-triangle text-warning"></i> <span class="text-danger">Requiere horario en RH</span>
                                             </small>
                                         </label>
                                     </div>
@@ -834,7 +833,7 @@ function actualizarInfoPerfilesPermisos(perfiles) {
         html += '<i class="bi bi-check-circle text-success"></i> Sucursal: Marcar como listo, ver pedidos de su sucursal<br>';
     }
     if (esRepartidor) {
-        html += '<i class="bi bi-check-circle text-success"></i> Repartidor: Iniciar recorrido, ver pedidos asignados <span class="text-danger">(requiere horario en RH)</span><br>';
+        html += '<i class="bi bi-check-circle text-success"></i> Repartidor: Iniciar recorrido, ver pedidos asignados<br>';
     }
     
     html += '</small></div>';
