@@ -23,7 +23,7 @@
                         <div class="search-box">
                             <i class="bi bi-search" aria-hidden="true"></i>
                             <input type="text" id="buscarPedidosDirectos" name="buscar" class="form-control" maxlength="100" autocomplete="off"
-                                value="{{ $busquedaPedidos }}" placeholder="Buscar por folio, cliente, artículo, ticket...">
+                                value="{{ $busquedaPedidos }}" placeholder="{{ $sucursalAsignada === 0 ? 'Buscar por folio, cliente, operador, artículo, ticket...' : 'Buscar por folio, cliente, artículo, ticket...' }}">
                             <button type="button" class="bi bi-x-circle-fill" id="limpiarBuscarPedidosDirectos" data-limpiar-busqueda-pedidos
                                 style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); z-index: 10; color: #6c757d; cursor: pointer; display: {{ $busquedaPedidos !== '' ? 'block' : 'none' }}; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1;"
                                 title="Limpiar búsqueda" aria-label="Limpiar búsqueda"></button>

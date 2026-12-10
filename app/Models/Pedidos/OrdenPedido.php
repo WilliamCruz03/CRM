@@ -106,7 +106,7 @@ class OrdenPedido extends Model
             : $query->whereRaw('1 = 0');
     }
 
-    public function scopeBuscarDirectos(Builder $query, string $busqueda): Builder
+    public function scopeBuscarDirectos(Builder $query, string $busqueda, bool $incluirOperador = false): Builder
     {
         if (mb_strlen($busqueda) < 3) return $query;
         $termino = '%' . $busqueda . '%';
@@ -116,7 +116,7 @@ class OrdenPedido extends Model
         $tablaClientes = $clientes->getConnection()->getDatabaseName() . '.dbo.' . $clientes->getTable();
         $tablaSucursales = $sucursales->getConnection()->getDatabaseName() . '.dbo.' . $sucursales->getTable();
 
-        return $query->where(function (Builder $filtro) use ($termino, $importeBuscado, $tablaClientes, $tablaSucursales) {
+        return $query->where(function (Builder $filtro) use ($termino, $importeBuscado, $tablaClientes, $tablaSucursales, $incluirOperador) {
             $filtro->where('folio_pedido', 'like', $termino)
                 ->orWhereRaw('CONVERT(varchar(20), folio_ticket_entrega) LIKE ?', [$termino])
                 ->orWhereRaw('CONVERT(char(10), COALESCE(fecha_encargo, fecha_pedido), 103) LIKE ?', [$termino])
@@ -135,6 +135,14 @@ class OrdenPedido extends Model
                     });
                 })
                 ->orWhereHas('sucursalOrigen', fn (Builder $sucursal) => $sucursal->from($tablaSucursales)->where('nombre', 'like', $termino));
+            if ($incluirOperador) {
+                $filtro->orWhereHas('creador', function (Builder $operador) use ($termino) {
+                    $modelo = $operador->getModel();
+                    $tabla = $modelo->getConnection()->getDatabaseName().'.dbo.'.$modelo->getTable();
+                    $operador->from($tabla)
+                        ->whereRaw("CONCAT(Nombre, ' ', ApPaterno, ' ', COALESCE(ApMaterno, '')) LIKE ?", [$termino]);
+                });
+            }
             if (preg_match('/^[0-9]+(?:\.[0-9]{1,2})?$/D', $importeBuscado)) {
                 $filtro->orWhereRaw('anticipo_cliente = TRY_CONVERT(decimal(18,2), ?)', [$importeBuscado]);
             }

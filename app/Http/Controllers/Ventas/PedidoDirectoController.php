@@ -56,7 +56,7 @@ class PedidoDirectoController extends Controller
                 'creador:id_personal_empresa,Nombre,ApPaterno,ApMaterno',
             ]))
             ->when($sucursalListado, fn ($query) => $query->where('id_sucursal_origen', $sucursalListado))
-            ->buscarDirectos($busquedaPedidos)
+            ->buscarDirectos($busquedaPedidos, $sucursalAsignada === 0)
             ->ordenarDirectos($ordenPedidos, $direccionPedidos)
             ->paginate($porPagina)->withQueryString();
 
