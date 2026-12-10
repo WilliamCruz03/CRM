@@ -45,6 +45,9 @@
                                     {{ $etiqueta }} <i class="bi {{ $seleccionado ? ($direccionPedidos === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up' }}" aria-hidden="true"></i>
                                 </a>
                             </th>
+                            @if($clave === 'fecha' && $sucursalAsignada === 0)
+                                <th class="py-3 small fw-bold">Creado por:</th>
+                            @endif
                         @endforeach
                         <th class="py-3 small fw-bold">Acciones</th>
                     </tr></thead>
@@ -63,6 +66,9 @@
                                 </td>
                                 <td>${{ number_format($pedido->anticipo_cliente, 2) }}</td>
                                 <td class="text-nowrap">{{ ($pedido->fecha_encargo ?? $pedido->fecha_pedido)?->format('d/m/Y') ?? '—' }}</td>
+                                @if($sucursalAsignada === 0)
+                                    <td>{{ $pedido->creador?->nombre_completo ?: '—' }}</td>
+                                @endif
                                 <td>
                                     <span class="badge crm-status {{ $pedido->status === 3 ? 'text-bg-success' : 'text-bg-warning' }}">
                                         {{ $pedido->status === 3 ? 'Entregado' : $pedido->status_nombre }}
@@ -104,7 +110,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td class="crm-empty-state" colspan="{{ $sucursalAsignada === 0 ? 9 : 8 }}">{{ $busquedaPedidos !== '' ? 'No se encontraron pedidos con esa búsqueda.' : 'Todavía no hay pedidos registrados.' }}</td></tr>
+                            <tr><td class="crm-empty-state" colspan="{{ $sucursalAsignada === 0 ? 10 : 8 }}">{{ $busquedaPedidos !== '' ? 'No se encontraron pedidos con esa búsqueda.' : 'Todavía no hay pedidos registrados.' }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

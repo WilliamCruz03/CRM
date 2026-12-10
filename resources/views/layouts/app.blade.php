@@ -649,16 +649,12 @@ Estilos para la fecha en el navbar
 <script src="{{ asset('js/layout_app.js') }}?v={{ filemtime(public_path('js/layout_app.js')) }}"></script>
 
 <script>
-// ============================================
-// 
-// ============================================
 
 // ============================================
 // SINGLE-FLIGHT PARA VERIFICACIONES DE SESION
 // ============================================
 
 let currentStatusCheck = null;
-let currentCheckId = 0;
 let lastSuccessfulCheck = 0;
 
 // ============================================
@@ -676,92 +672,10 @@ let lastSuccessfulCheck = 0;
     }
 })();
 
-// ============================================
-// MANEJO MEJORADO DE BFCACHE CON NAVIGATION TIMING API V2
-// ============================================
-
-(function() {
-    // Usar Navigation Timing API v2 (reemplaza performance.navigation deprecado)
-    const navEntry = performance.getEntriesByType('navigation')[0];
-    const isBackForward = navEntry?.type === 'back_forward';
-    const isReload = navEntry?.type === 'reload';
-
-    if (isBackForward) {
-        window.location.reload(true);
-        return;
-    }
-
-    // Evento pageshow: se dispara cuando la página se muestra
-    window.addEventListener('pageshow', function(event) {
-        if (event.persisted) {
-            window.location.reload(true);
-        }
-    });
-
-    // Evento beforeunload: ayudar a prevenir BFCache
-    window.addEventListener('beforeunload', function() {
-        // Limpiar cualquier cosa que pueda causar BFCache
-    });
-
-    // Usar checkUserStatus centralizado en lugar de fetch directo
-    setTimeout(() => {
-        checkUserStatus();
-    }, 500);
-})();
-
-let bfcacheHandled = false;
-
-window.addEventListener('pageshow', function(event) {
-    if (event.persisted && !bfcacheHandled) {
-        bfcacheHandled = true;
-
-        setTimeout(() => {
-            // Usar checkUserStatus centralizado
-            checkUserStatus().then(autenticado => {
-                bfcacheHandled = false;
-                if (autenticado === false) {
-                    window.location.href = '/login?expired=1';
-                }
-            });
-        }, 100);
-    }
+// Evita restaurar una página autenticada desde BFCache tras cerrar sesión.
+window.addEventListener('pageshow', event => {
+    if (event.persisted) window.location.reload();
 });
-
-document.addEventListener('visibilitychange', function() {
-    if (document.hidden) {
-        sessionStorage.setItem('bfcache_check_needed', 'true');
-    } else {
-        const checkNeeded = sessionStorage.getItem('bfcache_check_needed');
-        if (checkNeeded === 'true') {
-            sessionStorage.removeItem('bfcache_check_needed');
-            // Usar checkUserStatus centralizado
-            checkUserStatus();
-        }
-    }
-});
-
-// ============================================
-// MANEJO DE REFRESH DE PAGINA CON SESION ACTIVA
-// ============================================
-
-(function() {
-    // Usar Navigation Timing API v2
-    const navEntry = performance.getEntriesByType('navigation')[0];
-    const isReload = navEntry?.type === 'reload';
-
-    if (isReload) {
-        // Verificar si hay sesion activa
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-        if (csrfToken && csrfToken.length > 10) {
-            // Usar checkUserStatus centralizado
-            checkUserStatus().then(autenticado => {
-                if (autenticado === false) {
-                    window.location.href = '/login?expired=1';
-                }
-            });
-        }
-    }
-})();
 
 // ============================================
 // FUNCIONES EXISTENTES
@@ -1095,8 +1009,10 @@ function handleLogoutSubmit(e) {
                 const needsLogin = await requiresLogin(response);
 
                 if (needsLogin) {
-                    // Intentar recuperar CSRF antes de redirigir
-                    const refreshed = await refreshCsrfToken(true);
+                    // Solo un 419 requiere renovar CSRF; un 401 se confirma sin pedir otro token.
+                    const refreshed = response.status === 419
+                        ? await refreshCsrfToken(true)
+                        : response.status === 401;
                     if (refreshed) {
                         options.headers['X-CSRF-TOKEN'] = document
                             .querySelector('meta[name="csrf-token"]')?.getAttribute('content');
@@ -1143,12 +1059,6 @@ function handleLogoutSubmit(e) {
                     if (window.sessionCheckInterval) {
                         clearInterval(window.sessionCheckInterval);
                     }
-                    if (connectionCheckInterval) {
-                        clearInterval(connectionCheckInterval);
-                    }
-                    if (heartbeatInterval) {
-                        clearInterval(heartbeatInterval);
-                    }
 
                     // Redirigir al login con indicador de sesion expirada
                     window.location.href = '/login?expired=1';
@@ -1177,279 +1087,58 @@ function handleLogoutSubmit(e) {
 // VERIFICACION DE SESION - SINGLE FLIGHT
 // ============================================
 
-let checkAttempts = 0;
-const MAX_CHECK_ATTEMPTS = 3;
-
 async function checkUserStatus() {
-    // Si ya hay una verificación en curso, reutilizarla
-    if (currentStatusCheck) {
-        return currentStatusCheck;
-    }
+    if (currentStatusCheck) return currentStatusCheck;
+    if (Date.now() - lastSuccessfulCheck < 10000) return true;
 
-    const myId = ++currentCheckId;
-    const controller = new AbortController();
-
-    currentStatusCheck = fetch('/user/check-status', {
-        method: 'GET',
-        headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-            'Accept': 'application/json',
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-            'Pragma': 'no-cache'
-        },
-        cache: 'no-store',
-        credentials: 'same-origin',
-        signal: controller.signal
-    })
-    .then(async response => {
-        // Si ya hay una verificación más nueva, ignorar esta respuesta
-        if (myId !== currentCheckId) {
-            return;
-        }
-
-        if (!response.ok) {
-            // Si es 401 o 419, intentar refrescar CSRF antes de fallar
-            if (response.status === 401 || response.status === 419) {
-                checkAttempts++;
-
-                const refreshed = await refreshCsrfToken(true);
-                if (refreshed) {
-                    const retry = await fetch('/user/check-status', {
-                        method: 'GET',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-                            'Accept': 'application/json',
-                            'Cache-Control': 'no-cache'
-                        },
-                        cache: 'no-store',
-                        credentials: 'same-origin'
-                    });
-                    if (retry.ok) {
-                        const data = await retry.json();
-                        if (data.active === true) {
-                            lastSuccessfulCheck = Date.now();
-                            checkAttempts = 0;
-                            return true;
-                        }
-                    }
-                    // Solo dos respuestas 401 confirman que falta autenticación.
-                    if (response.status === 401 && retry.status === 401) return false;
+    currentStatusCheck = (async () => {
+        const consultar = () => fetch('/user/check-status', {
+            headers: { Accept: 'application/json' }, cache: 'no-store',
+            credentials: 'same-origin', signal: AbortSignal.timeout(8000)
+        });
+        try {
+            let response = await consultar();
+            // Un 401 se confirma una vez; refrescar CSRF no recupera una sesión cerrada.
+            if (response.status === 401) {
+                response = await consultar();
+                if (response.status === 401) {
+                    clearInterval(window.sessionCheckInterval);
+                    window.location.href = '/login?expired=1';
+                    return false;
                 }
-
-                // Solo mostrar toast despues de varios intentos fallidos
-                if (checkAttempts >= MAX_CHECK_ATTEMPTS) {
-                    if (window.mostrarToast) {
-                        window.mostrarToast('No se pudo verificar la sesión. Intenta de nuevo en unos momentos.', 'warning');
-                    }
-                    checkAttempts = 0;
-                }
-                return;
             }
-            return;
-        }
-
-        const data = await response.json();
-
-        // Si el usuario está inactivo (desactivado)
-        if (data && data.active === false) {
-            if (window.handleInactiveUser) {
+            if (!response.ok) return;
+            const data = await response.json();
+            resetServerDownState();
+            if (data.active === false) {
                 window.handleInactiveUser();
-            } else {
-                showSessionExpiredOverlay('Tu cuenta ha sido desactivada.');
-                setTimeout(() => {
-                    window.location.href = '/login';
-                }, 3000);
+                return false;
             }
-            return;
-        }
-
-        if (data?.active !== true) return;
-
-        // Verificación exitosa
-        lastSuccessfulCheck = Date.now();
-        checkAttempts = 0;
-        return true;
-
-    })
-    .catch(error => {
-        if (error.name === 'AbortError') {
-            return;
-        }
-    })
-    .finally(() => {
-        if (myId === currentCheckId) {
+            if (data.active !== true) return;
+            lastSuccessfulCheck = Date.now();
+            return true;
+        } catch {
+            // Un fallo de red o del servidor no equivale a una sesión expirada.
+        } finally {
             currentStatusCheck = null;
         }
-    });
-
+    })();
     return currentStatusCheck;
-}
-
-// ============================================
-// MONITOREO DE CONEXION AL SERVIDOR
-// ============================================
-
-let connectionCheckInterval = null;
-let connectionAttempts = 0;
-const MAX_CONNECTION_ATTEMPTS = 3;
-let lastKnownServerState = true;
-
-async function checkServerConnection() {
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-        // Usar la ruta existente /user/check-status
-        const response = await fetch('/user/check-status', {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' },
-            cache: 'no-store',
-            signal: controller.signal
-        });
-
-        clearTimeout(timeoutId);
-
-        // Cualquier respuesta (incluso 401 o 403) significa que el servidor esta vivo
-        if (response.status !== 0) {
-            // Si el servidor estaba desconectado y ahora responde
-            if (!lastKnownServerState) {
-                if (window.mostrarToast) {
-                    window.mostrarToast('Servidor reconectado correctamente', 'success');
-                }
-                lastKnownServerState = true;
-            }
-            connectionAttempts = 0;
-            return true;
-        }
-        return false;
-    } catch (error) {
-        const errorMsg = error.message || '';
-
-        // Solo mostrar warning si realmente es un error de conexion
-        if (errorMsg.includes('Failed to fetch') || 
-            errorMsg.includes('NetworkError') || 
-            errorMsg.includes('ERR_CONNECTION') ||
-            errorMsg === 'The user aborted a request') {
-
-            connectionAttempts++;
-
-            // Si el servidor estaba conectado y ahora falla, notificar
-            if (lastKnownServerState) {
-                lastKnownServerState = false;
-                if (window.mostrarToast) {
-                    window.mostrarToast('Problema de conexion con el servidor', 'warning');
-                }
-            }
-
-            if (connectionAttempts >= MAX_CONNECTION_ATTEMPTS) {
-                if (window.mostrarToast) {
-                    window.mostrarToast(
-                        'El servidor no responde. Verifica tu conexion de red.', 
-                        'danger'
-                    );
-                }
-                connectionAttempts = 0;
-            }
-        }
-        return false;
-    }
-}
-
-// ============================================
-// HEARTBEAT CON KEEP-ALIVE
-// ============================================
-
-let heartbeatInterval = null;
-let heartbeatAttempts = 0;
-
-async function sendHeartbeat() {
-    try {
-        // Verificar si estamos autenticados
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-        if (!csrfToken) {
-            return;
-        }
-
-        // Agregar headers de cache
-        const response = await fetch('/keep-alive', {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'Cache-Control': 'no-cache, no-store, must-revalidate'
-            },
-            cache: 'no-store',
-            credentials: 'same-origin'
-        });
-
-        if (response.ok) {
-            // Sesión activa, resetear intentos
-            heartbeatAttempts = 0;
-        } else if (response.status === 401) {
-        }
-    } catch (error) {
-        heartbeatAttempts++;
-        if (heartbeatAttempts >= 3) {
-            heartbeatAttempts = 0;
-        }
-    }
 }
 
 // ============================================
 // INICIALIZACION PRINCIPAL
 // ============================================
 
-// Ejecutar al cargar el DOM
 document.addEventListener('DOMContentLoaded', function() {
-
-    checkRootRedirect();
-
-    setTimeout(checkUserStatus, 1000);
-
-    // Verificar cada 45 segundos (reducido para evitar sobrecarga)
-    window.sessionCheckInterval = setInterval(checkUserStatus, 45000);
-
-    // Verificar cuando la pestaña recupera visibilidad
-    document.addEventListener('visibilitychange', function() {
-        if (!document.hidden) {
-            setTimeout(checkUserStatus, 500);
-        }
+    setTimeout(checkUserStatus, 500);
+    window.sessionCheckInterval = setInterval(() => {
+        if (!document.hidden) checkUserStatus();
+    }, 45000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkUserStatus();
     });
-
-    let csrfRefreshInterval = setInterval(function() {
-        refreshCsrfToken(false);
-    }, 15 * 60 * 1000);
-
-    // Limpiar intervalos cuando la pagina se descarga
-    window.addEventListener('beforeunload', function() {
-        if (window.sessionCheckInterval) clearInterval(window.sessionCheckInterval);
-        if (csrfRefreshInterval) clearInterval(csrfRefreshInterval);
-        if (connectionCheckInterval) clearInterval(connectionCheckInterval);
-        if (heartbeatInterval) clearInterval(heartbeatInterval);
-        if (window.notificacionesInterval) clearInterval(window.notificacionesInterval);
-    });
-
-    setTimeout(function() {
-        checkServerConnection();
-        connectionCheckInterval = setInterval(checkServerConnection, 30000);
-    }, 10000);
-
-    const isAuthenticated = document.querySelector('meta[name="csrf-token"]') !== null;
-    if (isAuthenticated) {
-        // Desfasar 20s respecto a checkUserStatus para que nunca coincidan
-        // en el mismo tick y compitan por escribir la sesión al mismo tiempo
-        setTimeout(() => {
-            heartbeatInterval = setInterval(sendHeartbeat, 45000);
-        }, 20000);
-
-        // RECARGAR NOTIFICACIONES CADA 2 MINUTOS
-        window.notificacionesInterval = setInterval(() => {
-            if (!document.hidden && typeof recargarNotificaciones === 'function') {
-                recargarNotificaciones();
-            }
-        }, 120000); // 2 minutos
-    }
-
+    window.addEventListener('beforeunload', () => clearInterval(window.sessionCheckInterval));
     setTimeout(handleLoginPage, 100);
     setTimeout(setupLogoutInterceptor, 200);
 });
@@ -1463,7 +1152,6 @@ if (document.readyState === 'complete' || document.readyState === 'interactive')
 // Hacer funciones globales
 window.checkUserStatus = checkUserStatus;
 window.refreshCsrfToken = refreshCsrfToken;
-window.checkServerConnection = checkServerConnection;
 window.handleLoginPage = handleLoginPage;
 window.checkRootRedirect = checkRootRedirect;
 window.setupLogoutInterceptor = setupLogoutInterceptor;
@@ -1925,19 +1613,6 @@ function resetServerDownState() {
     }
 }
 
-// Modificar checkServerConnection para resetear estado
-const originalCheckServerConnection = window.checkServerConnection || function(){};
-window.checkServerConnection = async function() {
-    try {
-        const result = await originalCheckServerConnection();
-        if (result) {
-            resetServerDownState();
-        }
-        return result;
-    } catch (error) {
-        return false;
-    }
-};
 </script>
 
 @auth

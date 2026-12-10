@@ -21,7 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // Middlewares personalizados agregados al final del stack 'web'
         // (el stack default de Laravel ya incluye StartSession, CSRF, etc.)
         $middleware->web(append: [
-            \App\Http\Middleware\PreventBackCache::class,
             \App\Http\Middleware\DisableBfCache::class,
             \App\Http\Middleware\DiagnosticoSesionZombie::class,
         ]);
@@ -31,10 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
             ValidateCsrfToken::class => \App\Http\Middleware\CustomVerifyCsrfToken::class,
         ]);
 
-        // NOTA: no se registra ningun alias 'check.activo' porque
-        // CheckUserStatus fue eliminado (era redundante con
-        // HandleSessionExpiration, que ya valida el usuario activo)
-        // y ninguna ruta lo referencia.
+        // Las rutas protegidas usan 'auth' nativo. El cliente verifica Activo
+        // mediante /user/check-status; no se registra AuthenticateSession.
     })
     ->withSchedule(function (Schedule $schedule) {
         // Cancelar cotizaciones vencidas - cada hora entre 7 AM y 9 PM

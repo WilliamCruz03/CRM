@@ -51,7 +51,10 @@ class PedidoDirectoController extends Controller
         abort_if($sucursalListado !== null && !$sucursalesOrigen->contains('id_sucursal', $sucursalListado), 422, 'Selecciona una sucursal del listado.');
         $pedidos = OrdenPedido::pedidosDirectosVisibles($request->user())
             ->with(['clienteDirecto', 'detalles' => fn ($query) => $query->where('se_elimino', false)])
-            ->when($sucursalAsignada === 0, fn ($query) => $query->with('sucursalOrigen:id_sucursal,nombre'))
+            ->when($sucursalAsignada === 0, fn ($query) => $query->with([
+                'sucursalOrigen:id_sucursal,nombre',
+                'creador:id_personal_empresa,Nombre,ApPaterno,ApMaterno',
+            ]))
             ->when($sucursalListado, fn ($query) => $query->where('id_sucursal_origen', $sucursalListado))
             ->buscarDirectos($busquedaPedidos)
             ->ordenarDirectos($ordenPedidos, $direccionPedidos)

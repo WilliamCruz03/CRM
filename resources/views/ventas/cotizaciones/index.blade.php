@@ -1938,23 +1938,6 @@ function cargarPaginaCotizaciones(url) {
     .catch(error => console.error('Error cargando página:', error));
 }
 
-function iniciarPollingCotizaciones() {
-    if (pollingCotizacionesInterval) clearInterval(pollingCotizacionesInterval);
-    
-    pollingCotizacionesInterval = setInterval(() => {
-        if (!document.hidden) {
-            refrescarTablaCotizaciones(false, true);
-        }
-    }, 30000);
-}
-
-// Al volver a la pestaña
-document.addEventListener('visibilitychange', function() {
-    if (!document.hidden) {
-        refrescarTablaCotizaciones(false, true);
-    }
-});
-
 window.guardarNuevaCotizacion = function() {
     const clienteId = document.getElementById('cliente_id').value;
     const faseId = document.getElementById('fase_id').value;
