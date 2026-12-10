@@ -113,13 +113,13 @@
         font-size: 0.7rem;
         padding: 0.2rem 0.4rem;
     }
-    
+
     /* Estilos mejorados para el dropdown de notificaciones */
     .dropdown-menu {
         max-height: 400px;
         overflow-y: auto;
     }
-    
+
     /* Ajustar posición del dropdown de notificaciones */
     #dropdownNotificaciones {
         position: absolute !important;
@@ -130,7 +130,7 @@
         max-width: 400px;
         width: auto !important;
     }
-    
+
     /* Los items del dropdown deben tener texto responsive */
     #dropdownNotificaciones .dropdown-item {
         white-space: normal !important;
@@ -139,7 +139,7 @@
         padding: 12px 16px;
         line-height: 1.4;
     }
-    
+
     /* El contenido debe ocupar todo el ancho disponible */
     #dropdownNotificaciones .flex-grow-1 {
         min-width: 0;
@@ -205,7 +205,7 @@
     #listaHistorialNotificaciones { background: var(--bs-tertiary-bg); }
     #listaHistorialNotificaciones .dropdown-item { border-bottom: 1px solid var(--bs-border-color); }
     #dropdownNotificaciones .dropdown-divider { margin: 10px 0; }
-    
+
     /* Ocultar resaltado de dropdown-items */
     .dropdown-item:active {
         background-color: transparent !important;
@@ -222,7 +222,7 @@
     .dropdown-item:hover {
         background-color: #f8f9fa !important;
     }
-    
+
     /* Para pantallas pequeñas */
     @media (max-width: 768px) {
         #dropdownNotificaciones {
@@ -230,13 +230,13 @@
             min-width: 260px;
             max-width: 300px;
         }
-        
+
         #dropdownNotificaciones .dropdown-item {
             padding: 10px 12px;
             font-size: 0.85rem;
         }
     }
-    
+
     /* Para pantallas muy pequeñas (móviles) */
     @media (max-width: 480px) {
         #dropdownNotificaciones {
@@ -279,13 +279,13 @@
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
-            
+
             <!-- Menú principal -->
             <div class="sidebar-menu">
                 <a href="{{ route('dashboard.index') }}" class="nav-link {{ request()->routeIs('dashboard.*') ? 'active' : '' }}">
                     <i class="bi bi-house"></i> Dashboard
                 </a>
-                
+
                 <!-- Clientes -->
                 @php
                     $submodulosClientes = auth()->user()->submodulosVisibles('clientes') ?? [];
@@ -302,7 +302,7 @@
                         <i class="bi bi-list"></i> Directorio Clientes
                     </a>
                     @endif
-                    
+
                     @if(in_array('enfermedades', $submodulosClientes))
                     <a href="{{ route('enfermedades.index') }}" class="nav-link {{ request()->routeIs('enfermedades.*') ? 'active' : '' }}">
                         <i class="bi bi-heart-pulse"></i> Enfermedades
@@ -334,7 +334,7 @@
                         <i class="bi bi-file-text"></i> Cotizaciones
                     </a>
                     @endif
-                    
+
                     <!--
                     @if(in_array('pedidos_anticipo', $submodulosVentas))
                     <a href="{{ route('ventas.pedidos.index') }}" class="nav-link {{ request()->routeIs('ventas.pedidos.*') || request()->routeIs('recorridos.*') ? 'active' : '' }}">
@@ -342,7 +342,7 @@
                     </a>
                     @endif
                     -->
-                    
+
                     @if($puedeVerSobrePedido)
                     <a href="{{ route('ventas.sobre-pedido.index') }}" class="nav-link {{ request()->routeIs('ventas.sobre-pedido.*') ? 'active' : '' }}">
                         <i class="bi bi-truck"></i> Sobre pedido
@@ -373,13 +373,13 @@
                         <i class="bi bi-person-circle"></i> Usuarios
                     </a>
                     @endif
-                    
+
                     @if(in_array('permisos', $submodulosSeguridad))
                     <a href="{{ route('seguridad.permisos.index') }}" class="nav-link {{ request()->routeIs('seguridad.permisos.*') ? 'active' : '' }}">
                         <i class="bi bi-key"></i> Permisos
                     </a>
                     @endif
-                    
+
                     @if(in_array('respaldos', $submodulosSeguridad))
                         <a href="{{ route('seguridad.respaldos.index') }}" class="nav-link {{ request()->routeIs('seguridad.respaldos.*') ? 'active' : '' }}">
                             <i class="bi bi-database"></i> Respaldos
@@ -407,7 +407,7 @@
                             <i class="bi bi-receipt"></i> Sobre pedido
                         </a>
                     @endif
-                    
+
                     <!-- Submenú Ventas (solo si tiene al menos un submódulo visible) -->
                     @if(count($ventasReportes) > 0)
                     @php
@@ -430,19 +430,19 @@
                             <i class="bi bi-upc-scan"></i> Búsqueda por Artículo
                         </a>
                         @endif
-                        
+
                         @if(in_array('frecuencia_compra', $submodulosReportes))
                         <a href="{{ route('reportes.compras_cliente.frecuencia-compra') }}" class="nav-link {{ request()->routeIs('reportes.compras_cliente.frecuencia-compra*') ? 'active' : '' }}">
                             <i class="bi bi-bar-chart"></i> Frecuencia de compra por Cliente
                         </a>
                         @endif
-                        
+
                         @if(in_array('montos_promedio', $submodulosReportes))
                         <a href="{{ route('reportes.compras_cliente.montos-promedio') }}" class="nav-link {{ request()->routeIs('reportes.compras_cliente.montos-promedio*') ? 'active' : '' }}">
                             <i class="bi bi-calculator"></i> Montos promedios
                         </a>
                         @endif
-                        
+
                         @if(in_array('sucursales_preferidas', $submodulosReportes))
                         <a href="{{ route('reportes.sucursales-preferidas') }}" class="nav-link {{ request()->routeIs('reportes.sucursales-preferidas*') ? 'active' : '' }}">
                             <i class="bi bi-house-heart"></i> Sucursales Preferidas
@@ -450,7 +450,7 @@
                         @endif
                     </div>
                     @endif
-                    
+
                     <!-- Submenú Cotizaciones (solo si tiene al menos un submódulo visible) -->
                     @if(count($cotizacionesReportes) > 0)
                     @php
@@ -466,7 +466,7 @@
                             <i class="bi bi-file-earmark-ruled"></i> Cotizaciones Clientes
                         </a>
                         @endif
-                        
+
                         @if(in_array('pedidos_cliente', $submodulosReportes))
                         <a href="{{ route('reportes.pedidos-cliente.index') }}" class="nav-link {{ request()->routeIs('reportes.pedidos-cliente.*') ? 'active' : '' }}">
                             <i class="bi bi-clipboard2-check"></i> Pedidos Clientes
@@ -474,7 +474,7 @@
                         @endif
                     </div>
                     @endif
-                    
+
                 </div>
                 @endif
             </div>
@@ -508,7 +508,14 @@
                             <span class="user-status-indicator" title="Usuario en línea"></span>
                         </div>
                         <div class="user-info">
-                            <div class="user-name" title="{{ $userName }}">{{ $userName }}</div>
+                            <div class="d-flex align-items-center gap-1">
+                                <div class="user-name" title="{{ $userName }}">{{ $userName }}</div>
+                                @if($puedeVerSobrePedido)
+                                <button type="button" class="btn btn-sm text-white p-1 flex-shrink-0" data-bs-toggle="modal" data-bs-target="#configuracionNotificacionesWindows" title="Configurar notificaciones de Windows">
+                                    <i class="bi bi-gear"></i>
+                                </button>
+                                @endif
+                            </div>
                             <div class="user-role">{{ $userProfile }}</div>
                         </div>
                     </div>
@@ -584,12 +591,12 @@ Estilos para la fecha en el navbar
                                 Notificaciones
                                 <span class="badge bg-primary rounded-pill" id="contadorHistorialNotificaciones" style="display: none; font-size: 0.6rem;">0</span>
                             </h6>
-                            
+
                             <!-- Notificaciones pendientes -->
                             <div id="listaNotificaciones">
                                 <div class="dropdown-item text-muted text-center">Cargando...</div>
                             </div>
-                            
+
                             <!-- Historial (últimas 5) -->
                             <div class="dropdown-divider"></div>
                             <div class="dropdown-header bg-light">
@@ -598,7 +605,7 @@ Estilos para la fecha en el navbar
                             <div id="listaHistorialNotificaciones" style="max-height: 200px; overflow-y: auto;">
                                 <div class="text-center py-2 text-muted small">Cargando historial...</div>
                             </div>
-                            
+
                             <div class="dropdown-divider"></div>
                             <div class="text-center">
                                 <a href="#" class="dropdown-item text-primary small" onclick="cargarHistorialNotificaciones(); return false;">
@@ -621,6 +628,10 @@ Estilos para la fecha en el navbar
     @include('clientes.partials.modal-nuevo-cliente')
     @include('clientes.partials.modal-editar-cliente')
     @include('partials.modal-confirmar-eliminar')
+    @if($puedeVerSobrePedido)
+        @include('partials.modal-notificaciones-windows')
+    @endif
+
 
     <!-- Overlay para bloqueo de pantalla por sesión caducada -->
     <div id="sessionExpiredOverlay" class="session-expired-overlay" style="display: none;">
@@ -674,24 +685,24 @@ let lastSuccessfulCheck = 0;
     const navEntry = performance.getEntriesByType('navigation')[0];
     const isBackForward = navEntry?.type === 'back_forward';
     const isReload = navEntry?.type === 'reload';
-    
+
     if (isBackForward) {
         window.location.reload(true);
         return;
     }
-    
+
     // Evento pageshow: se dispara cuando la página se muestra
     window.addEventListener('pageshow', function(event) {
         if (event.persisted) {
             window.location.reload(true);
         }
     });
-    
+
     // Evento beforeunload: ayudar a prevenir BFCache
     window.addEventListener('beforeunload', function() {
         // Limpiar cualquier cosa que pueda causar BFCache
     });
-    
+
     // Usar checkUserStatus centralizado en lugar de fetch directo
     setTimeout(() => {
         checkUserStatus();
@@ -703,7 +714,7 @@ let bfcacheHandled = false;
 window.addEventListener('pageshow', function(event) {
     if (event.persisted && !bfcacheHandled) {
         bfcacheHandled = true;
-        
+
         setTimeout(() => {
             // Usar checkUserStatus centralizado
             checkUserStatus().then(autenticado => {
@@ -737,7 +748,7 @@ document.addEventListener('visibilitychange', function() {
     // Usar Navigation Timing API v2
     const navEntry = performance.getEntriesByType('navigation')[0];
     const isReload = navEntry?.type === 'reload';
-    
+
     if (isReload) {
         // Verificar si hay sesion activa
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
@@ -759,7 +770,7 @@ document.addEventListener('visibilitychange', function() {
 // Funcion para mostrar overlay de sesion expirada
 function showSessionExpiredOverlay(message) {
     let overlay = document.getElementById('sessionExpiredOverlay');
-    
+
     if (!overlay) {
         overlay = document.createElement('div');
         overlay.id = 'sessionExpiredOverlay';
@@ -775,7 +786,7 @@ function showSessionExpiredOverlay(message) {
             align-items: center;
             z-index: 99999;
         `;
-        
+
         overlay.innerHTML = `
             <div style="
                 background: white;
@@ -797,10 +808,10 @@ function showSessionExpiredOverlay(message) {
                 </p>
             </div>
         `;
-        
+
         document.body.appendChild(overlay);
     }
-    
+
     overlay.style.display = 'flex';
 }
 
@@ -808,16 +819,16 @@ function showSessionExpiredOverlay(message) {
 window.handleInactiveUser = function() {
     if (window._isRedirecting) return;
     window._isRedirecting = true;
-    
+
     if (window.sessionCheckInterval) {
         clearInterval(window.sessionCheckInterval);
     }
-    
+
     showSessionExpiredOverlay('Tu cuenta ha sido desactivada. Contacta al administrador.');
-    
+
     setTimeout(() => {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-        
+
         fetch('/logout', {
             method: 'POST',
             headers: {
@@ -862,7 +873,7 @@ async function refreshCsrfToken(updateInputs = false) {
                 if (metaTag) {
                     metaTag.setAttribute('content', data.csrf_token);
                 }
-                
+
                 if (updateInputs) {
                     document.querySelectorAll('input[name="_token"]').forEach(input => {
                         input.value = data.csrf_token;
@@ -886,7 +897,7 @@ function checkRootRedirect() {
     if (!isRoot) {
         return;
     }
-    
+
     // Usar checkUserStatus centralizado
     checkUserStatus().then(autenticado => {
         if (autenticado === false) {
@@ -904,16 +915,16 @@ function handleLoginPage() {
     const isLoginPage = window.location.pathname === '/login' || 
                         window.location.pathname === '/login/' ||
                         document.querySelector('form[action*="/login"]') !== null;
-    
+
     if (!isLoginPage) {
         return;
     }
-    
+
     // Verificar si venimos de una sesion expirada (por URL o por referencia)
     const urlParams = new URLSearchParams(window.location.search);
     const fromExpired = urlParams.get('expired') === '1';
     const hasLoginForm = document.querySelector('form[action*="/login"]') !== null;
-    
+
     // Siempre refrescar CSRF en la pagina de login, especialmente si hay formulario
     if (hasLoginForm) {
         refreshCsrfToken(true).then((success) => {
@@ -925,7 +936,7 @@ function handleLoginPage() {
             }
         });
     }
-    
+
     // Interceptar el formulario de login para prevenir 419
     const loginForm = document.querySelector('form[action*="/login"]');
     if (loginForm) {
@@ -941,11 +952,11 @@ function handleLoginSubmit(e) {
     if (!tokenInput) {
         return;
     }
-    
+
     // Si el token esta vacio o es muy corto, refrescar
     if (!tokenInput.value || tokenInput.value.length < 10) {
         e.preventDefault();
-        
+
         refreshCsrfToken(true).then(() => {
             const metaTag = document.querySelector('meta[name="csrf-token"]');
             if (tokenInput && metaTag) {
@@ -965,7 +976,7 @@ function setupLogoutInterceptor() {
     if (!logoutForm) {
         return;
     }
-    
+
     logoutForm.removeEventListener('submit', handleLogoutSubmit);
     logoutForm.addEventListener('submit', handleLogoutSubmit);
 }
@@ -975,10 +986,10 @@ function handleLogoutSubmit(e) {
     if (!tokenInput) {
         return;
     }
-    
+
     if (!tokenInput.value || tokenInput.value.length < 10) {
         e.preventDefault();
-        
+
         refreshCsrfToken(true).then(() => {
             const metaTag = document.querySelector('meta[name="csrf-token"]');
             if (tokenInput && metaTag) {
@@ -1108,7 +1119,7 @@ function handleLogoutSubmit(e) {
 
                     // Mostrar mensaje al usuario
                     let message = 'Tu sesion ha expirado. Redirigiendo al login...';
-                    
+
                     // Intentar obtener mensaje mas especifico
                     try {
                         const clonedResponse = response.clone();
@@ -1141,7 +1152,7 @@ function handleLogoutSubmit(e) {
 
                     // Redirigir al login con indicador de sesion expirada
                     window.location.href = '/login?expired=1';
-                    
+
                     throw new Error('Sesion expirada - Redirigiendo al login');
                 }
 
@@ -1153,7 +1164,7 @@ function handleLogoutSubmit(e) {
                 if (error.name === 'AbortError' || error.code === 20) {
                     return;
                 }
-                
+
                 if (error.message && !error.message.includes('Redirigiendo')) {
                     console.error('Error en fetch interceptado:', error);
                 }
@@ -1200,7 +1211,7 @@ async function checkUserStatus() {
             // Si es 401 o 419, intentar refrescar CSRF antes de fallar
             if (response.status === 401 || response.status === 419) {
                 checkAttempts++;
-                
+
                 const refreshed = await refreshCsrfToken(true);
                 if (refreshed) {
                     const retry = await fetch('/user/check-status', {
@@ -1224,7 +1235,7 @@ async function checkUserStatus() {
                     // Solo dos respuestas 401 confirman que falta autenticación.
                     if (response.status === 401 && retry.status === 401) return false;
                 }
-                
+
                 // Solo mostrar toast despues de varios intentos fallidos
                 if (checkAttempts >= MAX_CHECK_ATTEMPTS) {
                     if (window.mostrarToast) {
@@ -1287,7 +1298,7 @@ async function checkServerConnection() {
     try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
-        
+
         // Usar la ruta existente /user/check-status
         const response = await fetch('/user/check-status', {
             method: 'GET',
@@ -1295,9 +1306,9 @@ async function checkServerConnection() {
             cache: 'no-store',
             signal: controller.signal
         });
-        
+
         clearTimeout(timeoutId);
-        
+
         // Cualquier respuesta (incluso 401 o 403) significa que el servidor esta vivo
         if (response.status !== 0) {
             // Si el servidor estaba desconectado y ahora responde
@@ -1313,15 +1324,15 @@ async function checkServerConnection() {
         return false;
     } catch (error) {
         const errorMsg = error.message || '';
-        
+
         // Solo mostrar warning si realmente es un error de conexion
         if (errorMsg.includes('Failed to fetch') || 
             errorMsg.includes('NetworkError') || 
             errorMsg.includes('ERR_CONNECTION') ||
             errorMsg === 'The user aborted a request') {
-            
+
             connectionAttempts++;
-            
+
             // Si el servidor estaba conectado y ahora falla, notificar
             if (lastKnownServerState) {
                 lastKnownServerState = false;
@@ -1329,7 +1340,7 @@ async function checkServerConnection() {
                     window.mostrarToast('Problema de conexion con el servidor', 'warning');
                 }
             }
-            
+
             if (connectionAttempts >= MAX_CONNECTION_ATTEMPTS) {
                 if (window.mostrarToast) {
                     window.mostrarToast(
@@ -1358,7 +1369,7 @@ async function sendHeartbeat() {
         if (!csrfToken) {
             return;
         }
-        
+
         // Agregar headers de cache
         const response = await fetch('/keep-alive', {
             method: 'GET',
@@ -1370,7 +1381,7 @@ async function sendHeartbeat() {
             cache: 'no-store',
             credentials: 'same-origin'
         });
-        
+
         if (response.ok) {
             // Sesión activa, resetear intentos
             heartbeatAttempts = 0;
@@ -1390,9 +1401,9 @@ async function sendHeartbeat() {
 
 // Ejecutar al cargar el DOM
 document.addEventListener('DOMContentLoaded', function() {
-    
+
     checkRootRedirect();
-    
+
     setTimeout(checkUserStatus, 1000);
 
     // Verificar cada 45 segundos (reducido para evitar sobrecarga)
@@ -1417,12 +1428,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (heartbeatInterval) clearInterval(heartbeatInterval);
         if (window.notificacionesInterval) clearInterval(window.notificacionesInterval);
     });
-    
+
     setTimeout(function() {
         checkServerConnection();
         connectionCheckInterval = setInterval(checkServerConnection, 30000);
     }, 10000);
-    
+
     const isAuthenticated = document.querySelector('meta[name="csrf-token"]') !== null;
     if (isAuthenticated) {
         // Desfasar 20s respecto a checkUserStatus para que nunca coincidan
@@ -1430,7 +1441,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(() => {
             heartbeatInterval = setInterval(sendHeartbeat, 45000);
         }, 20000);
-        
+
         // RECARGAR NOTIFICACIONES CADA 2 MINUTOS
         window.notificacionesInterval = setInterval(() => {
             if (!document.hidden && typeof recargarNotificaciones === 'function') {
@@ -1438,7 +1449,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }, 120000); // 2 minutos
     }
-    
+
     setTimeout(handleLoginPage, 100);
     setTimeout(setupLogoutInterceptor, 200);
 });
@@ -1798,7 +1809,7 @@ let isServerDown = false;
 function detectServerDown() {
     isServerDown = true;
     serverDownAttempts++;
-    
+
     if (serverDownAttempts >= MAX_SERVER_DOWN_ATTEMPTS) {
         if (window.mostrarToast) {
             window.mostrarToast(
@@ -1806,7 +1817,7 @@ function detectServerDown() {
                 'danger'
             );
         }
-        
+
         // Mostrar overlay de servidor caído
         showServerDownOverlay();
     }
@@ -1814,7 +1825,7 @@ function detectServerDown() {
 
 function showServerDownOverlay() {
     let overlay = document.getElementById('serverDownOverlay');
-    
+
     if (!overlay) {
         overlay = document.createElement('div');
         overlay.id = 'serverDownOverlay';
@@ -1830,7 +1841,7 @@ function showServerDownOverlay() {
             align-items: center;
             z-index: 99999;
         `;
-        
+
         overlay.innerHTML = `
             <div style="
                 background: white;
@@ -1855,24 +1866,24 @@ function showServerDownOverlay() {
                 </small>
             </div>
         `;
-        
+
         document.body.appendChild(overlay);
     }
-    
+
     overlay.style.display = 'flex';
 }
 
 function manualReconnect() {
     const overlay = document.getElementById('serverDownOverlay');
     if (overlay) overlay.style.display = 'none';
-    
+
     serverDownAttempts = 0;
     isServerDown = false;
-    
+
     if (window.mostrarToast) {
         window.mostrarToast('Intentando reconectar...', 'info');
     }
-    
+
     setTimeout(() => {
         window.location.reload();
     }, 500);
@@ -1881,7 +1892,7 @@ function manualReconnect() {
 // Modificar el interceptor de fetch para detectar caída del servidor
 (function() {
     const originalFetch = window.fetch;
-    
+
     window.fetch = function(url, options = {}) {
         return originalFetch(url, options)
             .catch(error => {
@@ -1904,10 +1915,10 @@ function resetServerDownState() {
     if (isServerDown) {
         isServerDown = false;
         serverDownAttempts = 0;
-        
+
         const overlay = document.getElementById('serverDownOverlay');
         if (overlay) overlay.style.display = 'none';
-        
+
         if (window.mostrarToast) {
             window.mostrarToast('Servidor reconectado correctamente', 'success');
         }
@@ -2005,18 +2016,18 @@ document.addEventListener('DOMContentLoaded', function() {
 function inicializarLimpiarBuscador(inputId, iconId) {
     const input = document.getElementById(inputId);
     const icon = document.getElementById(iconId);
-    
+
     if (!input || !icon) return;
-    
+
     input.addEventListener('input', function() {
         icon.style.display = this.value.length > 0 ? 'block' : 'none';
     });
-    
+
     icon.addEventListener('click', function() {
         input.value = '';
         icon.style.display = 'none';
         input.focus();
-        
+
         // Disparar ambos eventos para cubrir todos los casos
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
@@ -2055,5 +2066,9 @@ document.addEventListener('DOMContentLoaded', function() {
 @endauth
 
 @stack('scripts')
+@if($puedeVerSobrePedido)
+<script src="{{ asset('js/recordatorios-pedidos-windows.js') }}?v={{ filemtime(public_path('js/recordatorios-pedidos-windows.js')) }}"></script>
+@endif
+
 </body>
 </html>

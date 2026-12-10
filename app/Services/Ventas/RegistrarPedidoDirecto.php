@@ -5,6 +5,7 @@ namespace App\Services\Ventas;
 use App\Models\Pedidos\OrdenPedido;
 use App\Models\PersonalEmpresa;
 use App\Models\TmpCatalogo;
+use App\Models\CatalogoMaestro;
 use App\Models\Cotizaciones\MensajeTicketSobrePedido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -44,9 +45,25 @@ class RegistrarPedidoDirecto
             ]);
         }
 
-        return DB::transaction(function () use ($datos, $operador, $sucursal): OrdenPedido {
-            // Mantiene reservada la secuencia T hasta guardar los temporales y sus detalles.
-            DB::select('SELECT TOP (1) id_tmp FROM dbo.tmp_catalogo WITH (TABLOCKX, HOLDLOCK)');
+        $articulos = collect($datos['articulos'])->map(function (array $articulo): array {
+            $articulo['ean_consultado'] = isset($articulo['ean_consultado']) && $articulo['ean_consultado'] !== ''
+                ? str_pad($articulo['ean_consultado'], 13, '0', STR_PAD_LEFT) : null;
+
+            return $articulo;
+        });
+        $codigos = $articulos->pluck('ean_consultado')->filter()->unique()->values();
+        $enCatalogo = $codigos->isEmpty() ? collect() : CatalogoMaestro::query()
+            ->whereIn('EAN', $codigos->all())->pluck('EAN')
+            ->map(fn ($ean) => trim((string) $ean))->flip();
+        $requiereTemporal = $articulos->contains(fn (array $articulo) =>
+            $articulo['ean_consultado'] === null || !$enCatalogo->has($articulo['ean_consultado'])
+        );
+
+        return DB::transaction(function () use ($datos, $operador, $sucursal, $articulos, $enCatalogo, $requiereTemporal): OrdenPedido {
+            // Reserva la secuencia T solo cuando hay artículos sin código real encontrado en catálogo.
+            if ($requiereTemporal) {
+                DB::select('SELECT TOP (1) id_tmp FROM dbo.tmp_catalogo WITH (TABLOCKX, HOLDLOCK)');
+            }
             $fecha = now();
             $pedido = OrdenPedido::create([
                 'folio_pedido' => GenerarFolioPedido::siguiente($fecha),
@@ -61,21 +78,24 @@ class RegistrarPedidoDirecto
                 'activo' => true,
             ]);
 
-            foreach ($datos['articulos'] as $articulo) {
+            foreach ($articulos as $articulo) {
                 $descripcion = mb_strtoupper($articulo['descripcion'], 'UTF-8');
-                $temporal = TmpCatalogo::create([
-                    'ean' => TmpCatalogo::generarEan(),
-                    'descripcion' => $descripcion,
-                    'precio' => $articulo['precio_unitario'],
-                    'creado_por' => $operador->getKey(),
-                    'fecha_creacion' => $fecha,
-                    'activo' => true,
-                ]);
+                $ean = $articulo['ean_consultado'];
+                if ($ean === null || !$enCatalogo->has($ean)) {
+                    $temporal = TmpCatalogo::create([
+                        'ean' => TmpCatalogo::generarEan(),
+                        'descripcion' => $descripcion,
+                        'precio' => $articulo['precio_unitario'],
+                        'creado_por' => $operador->getKey(),
+                        'fecha_creacion' => $fecha,
+                        'activo' => true,
+                    ]);
+                    $ean = $temporal->ean;
+                }
                 $centavos = (int) round($articulo['precio_unitario'] * 100) * $articulo['cantidad'];
                 $pedido->detalles()->create([
-                    'ean' => $temporal->ean,
-                    'ean_consultado' => isset($articulo['ean_consultado'])
-                        ? str_pad($articulo['ean_consultado'], 13, '0', STR_PAD_LEFT) : null,
+                    'ean' => $ean,
+                    'ean_consultado' => $articulo['ean_consultado'],
                     'descripcion_sobre_pedido' => $descripcion,
                     'id_convenio' => $datos['id_convenio'] ?? null,
                     'categoria_promocion' => 'otros',

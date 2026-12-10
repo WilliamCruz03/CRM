@@ -346,6 +346,8 @@ Route::middleware(['auth'])->group(function () {
     // ============================================
     // Pedidos con anticipo
     Route::prefix('ventas/sobre-pedido')->name('ventas.sobre-pedido.')->group(function () {
+        // Deshabilitado temporalmente: consultas de inventario para notificaciones de Windows.
+        Route::get('/recordatorio-pendientes', \App\Http\Controllers\Ventas\RecordatorioPedidoDirectoController::class)->name('recordatorio');
         Route::get('/', [PedidoDirectoController::class, 'index'])->name('index');
         Route::get('/clientes', [PedidoDirectoController::class, 'buscarClientes'])->name('clientes.buscar');
         Route::post('/clientes', [PedidoDirectoController::class, 'guardarCliente'])->name('clientes.store');
