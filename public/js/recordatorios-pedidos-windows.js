@@ -7,7 +7,7 @@
     const activar = panel.querySelector('[data-activar-notificaciones]');
     const probar = panel.querySelector('[data-probar-notificaciones]');
     const desactivar = panel.querySelector('[data-desactivar-notificaciones]');
-    const intervalo = 5 * 60 * 1000;
+    const intervalo = 30 * 60 * 1000;
     let consultando = false;
     let aviso;
 
@@ -23,9 +23,9 @@
             desactivar.disabled = !habilitado();
             estado.textContent = !window.isSecureContext
                 ? 'Para activar los avisos, accede mediante HTTPS con un certificado válido (localhost permite pruebas locales).'
-                : !disponible ? 'Este navegador no admite los recordatorios. Utiliza una versión actual de Chrome o Edge.'
+                : !disponible ? 'Este navegador no admite los recordatorios. Utiliza una versión actual de Chrome, Edge o Brave.'
                 : Notification.permission === 'denied' ? 'Notificaciones bloqueadas. Revisa los permisos de este sitio en tu navegador.'
-                : activo ? 'Avisos activados: consulta de inventario cada 5 minutos en tu sucursal asignada.'
+                : activo ? 'Avisos activados: consulta de inventario cada 30 minutos en tu sucursal.'
                 : 'Recordatorios desactivados. Pulsa Activar notificaciones para permitirlos.';
         } catch {
             activar.disabled = probar.disabled = desactivar.disabled = true;
@@ -109,7 +109,7 @@
     probar.addEventListener('click', () => {
         try {
             if (compatible() && habilitado() && Notification.permission === 'granted') {
-                mostrarAviso('Los recordatorios están activados. Pulsa este aviso para abrir Sobre pedido.', `${clave}_prueba`);
+                mostrarAviso('Los recordatorios están activados. Pulsa este aviso para abrir el modulo Sobre pedido.', `${clave}_prueba`);
             }
         } catch {
             window.mostrarToast?.('No se pudo mostrar el aviso. Revisa la configuración de notificaciones de Windows.', 'warning');

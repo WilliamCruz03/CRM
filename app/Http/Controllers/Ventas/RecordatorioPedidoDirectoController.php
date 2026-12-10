@@ -34,7 +34,7 @@ class RecordatorioPedidoDirectoController extends Controller
 
         if ($datos === false) {
             return response()->json(['message' => 'La consulta de inventario está en curso.'], 503)
-                ->header('Retry-After', '300')->header('Cache-Control', 'no-store');
+                ->header('Retry-After', '1800')->header('Cache-Control', 'no-store');
         }
 
         return response()->json($datos)->header('Cache-Control', 'no-store');

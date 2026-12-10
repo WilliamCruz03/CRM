@@ -37,17 +37,14 @@
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light"><tr>
-                        @foreach(['sucursal' => 'Sucursal', 'folio' => 'Folio', 'cliente' => 'Cliente', 'articulos' => 'Artículos', 'anticipo' => 'Anticipo', 'fecha' => 'Fecha de encargo', 'estado' => 'Estado', 'ticket' => 'Número de ticket'] as $clave => $etiqueta)
-                            @continue($clave === 'sucursal' && $sucursalAsignada !== 0)
+                        @foreach(['sucursal' => 'Sucursal', 'folio' => 'Folio', 'cliente' => 'Cliente', 'articulos' => 'Artículos', 'anticipo' => 'Anticipo', 'fecha' => 'Fecha de encargo', 'operador' => 'Creado por:', 'estado' => 'Estado', 'ticket' => 'Número de ticket'] as $clave => $etiqueta)
+                            @continue(in_array($clave, ['sucursal', 'operador'], true) && $sucursalAsignada !== 0)
                             @php($seleccionado = $ordenPedidos === $clave)
                             <th class="py-3 small fw-bold" @if($seleccionado) aria-sort="{{ $direccionPedidos === 'asc' ? 'ascending' : 'descending' }}" @endif>
                                 <a class="text-reset text-decoration-none" data-orden-pedidos href="{{ request()->fullUrlWithQuery(['orden' => $clave, 'direccion' => $seleccionado && $direccionPedidos === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}">
                                     {{ $etiqueta }} <i class="bi {{ $seleccionado ? ($direccionPedidos === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up' }}" aria-hidden="true"></i>
                                 </a>
                             </th>
-                            @if($clave === 'fecha' && $sucursalAsignada === 0)
-                                <th class="py-3 small fw-bold">Creado por:</th>
-                            @endif
                         @endforeach
                         <th class="py-3 small fw-bold">Acciones</th>
                     </tr></thead>

@@ -11,9 +11,9 @@
                 data-consulta="{{ route('ventas.sobre-pedido.recordatorio', [], false) }}"
                 data-destino="{{ route('ventas.sobre-pedido.index', [], false) }}"
                 data-icono="{{ asset('images/logo-fp-normal.png') }}">
-                <p>Consultamos el inventario de tu sucursal asignada <strong>cada 5 minutos</strong>. Si un pedido con anticipo sigue en proceso y tiene artículos disponibles, recibirás un aviso para realizar la venta.</p>
-                <p class="text-muted small">Solo se consultan códigos de barras reales; los artículos con código temporal se omiten. Si tu sucursal asignada es 0, no se generan avisos de inventario.</p>
-                <p class="text-muted small">Mantén el CRM abierto; puedes minimizarlo. Los avisos pueden retrasarse si el equipo se suspende o el navegador pausa la pestaña. No se agregan a la campana del CRM.</p>
+                <p>Consultamos el inventario de tu sucursal <strong>cada 30 minutos</strong>. Si un pedido con anticipo sigue en proceso y tiene artículos disponibles, recibirás un aviso para realizar la venta.</p>
+                <p class="text-muted small">Solo se consultan códigos de barras reales; los artículos con código temporal se omiten (en caso de haber ingresado solo la descripción al crear el pedido).</p>
+                <p class="text-muted small">Mantén el CRM abierto; puedes minimizarlo. Los avisos pueden retrasarse si el equipo se suspende o el navegador pausa la pestaña.</p>
                 <div class="border rounded p-3 mb-3" role="status" data-estado-notificaciones></div>
                 <div class="d-flex flex-wrap gap-2">
                     <button type="button" class="btn btn-primary" data-activar-notificaciones>Activar notificaciones</button>

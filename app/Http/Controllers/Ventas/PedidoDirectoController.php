@@ -32,7 +32,8 @@ class PedidoDirectoController extends Controller
         $datosListado = $request->validate(['buscar' => 'nullable|string|max:100', 'orden' => 'nullable|string', 'direccion' => 'nullable|in:asc,desc', 'sucursal_listado' => 'nullable|integer|min:1']);
         $busquedaPedidos = trim($datosListado['buscar'] ?? '');
         $ordenPedidos = $datosListado['orden'] ?? '';
-        if (!in_array($ordenPedidos, ['sucursal', 'folio', 'cliente', 'articulos', 'anticipo', 'fecha', 'estado', 'ticket'], true)) {
+        if (!in_array($ordenPedidos, ['sucursal', 'folio', 'cliente', 'articulos', 'anticipo', 'fecha', 'operador', 'estado', 'ticket'], true)
+            || ($ordenPedidos === 'operador' && (int) $request->user()->sucursal_asignada !== 0)) {
             $ordenPedidos = '';
         }
         $direccionPedidos = $datosListado['direccion'] ?? 'asc';

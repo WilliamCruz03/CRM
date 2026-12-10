@@ -162,6 +162,11 @@ class OrdenPedido extends Model
             $query->orderBy(Cliente::from($cliente->getConnection()->getDatabaseName() . '.dbo.' . $cliente->getTable())
                 ->selectRaw("CONCAT(Nombre, ' ', apPaterno, ' ', COALESCE(apMaterno, ''))")
                 ->whereColumn('id_Cliente', 'orden_pedido.id_cliente')->limit(1), $direccion);
+        } elseif ($orden === 'operador') {
+            $operador = new PersonalEmpresa;
+            $query->orderBy(PersonalEmpresa::from($operador->getConnection()->getDatabaseName().'.dbo.'.$operador->getTable())
+                ->selectRaw("CONCAT(Nombre, ' ', ApPaterno, ' ', COALESCE(ApMaterno, ''))")
+                ->whereColumn('id_personal_empresa', 'orden_pedido.creado_por')->limit(1), $direccion);
         } elseif ($orden === 'sucursal') {
             $sucursal = new Sucursal;
             $query->orderBy(Sucursal::from($sucursal->getConnection()->getDatabaseName() . '.dbo.' . $sucursal->getTable())
