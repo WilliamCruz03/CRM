@@ -20,20 +20,14 @@ class IdTarjeta
         $claves = Cliente::query()->lockForUpdate()->pluck('idtarjetaclientefrecuente')
             ->filter(fn ($c) => is_numeric($c))
             ->map(fn ($c) => (int) $c)
-            ->sort();
+            ->filter(fn ($c) => $c >= 500);
 
-        $disponible = $claves->first() ?? 1;
+        $numero = 500;
 
-        foreach ($claves as $clave) {
-            if ($clave > $disponible) {
-                break;
-            }
-
-            if ($clave === $disponible) {
-                $disponible++;
-            }
+        while ($claves->contains($numero)) {
+            $numero++;
         }
 
-        return str_pad((string) $disponible, 13, '0', STR_PAD_LEFT);
+        return str_pad((string) $numero, 13, '0', STR_PAD_LEFT);
     }
 }
