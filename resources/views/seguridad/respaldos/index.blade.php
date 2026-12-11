@@ -4,7 +4,7 @@
 @section('page-title', 'Gestión de Respaldos')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid crm-report">
     <div class="page-header">
         <h3><i class="bi bi-database-check"></i> Gestión de Respaldos</h3>
         <p class="text-muted">Administra las copias de seguridad de las bases de datos del sistema</p>
@@ -25,26 +25,22 @@
                 <i class="bi bi-database"></i> Respaldos de Base de Datos
             </h3>
             @if($puedeCrear)
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalSeleccionBD">
+            <button type="button" id="btnNuevoRespaldo" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalSeleccionBD">
                 <i class="bi bi-plus-circle"></i> Generar Nuevo Respaldo
             </button>
             @endif
         </div>
         <div class="card-body">
-            <div class="alert alert-info">
-                <i class="bi bi-info-circle"></i>
-                Los respaldos se generan en formato .bak y se guardan en el servidor.
-                <!--
-                <br>
-                <small>Al descargar, se abrirá un diálogo para elegir dónde guardar el archivo.</small>
-                -->
+            <div class="border rounded p-3 mb-3 bg-light">
+                <div class="fw-semibold mb-1"><i class="bi bi-download me-1"></i> Descarga directa al equipo</div>
+                <p class="small text-muted mb-0">El progreso se muestra en las descargas del navegador. Si la conexión se interrumpe, utiliza Reanudar para continuar desde el último bloque recibido. Los archivos en generación no aparecen en este listado.</p>
             </div>
 
-            <div id="loadingIndicator" class="text-center my-4" style="display: none;">
+            <div id="loadingIndicator" class="crm-loading-state my-4" style="display: none;">
                 <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Generando respaldo...</span>
                 </div>
-                <p class="mt-2">Generando respaldo, esto puede tomar varios minutos...</p>
+                <p class="mt-2 mb-1">Generando respaldo. Este proceso puede tardar varios minutos.</p><small class="text-muted">Mantén esta página abierta. No vuelvas a iniciar la misma generación mientras esté en curso.</small>
             </div>
 
             <div class="table-responsive">
@@ -62,22 +58,20 @@
                     <tbody>
                         @forelse($backups as $index => $backup)
                         <tr>
-                            <td style="text-align: center">{{ $index + 1 }}</td>
+                            <td class="text-center">{{ $index + 1 }}</td>
                             <td><span class="badge bg-primary">{{ $backup['database'] }}</span></td>
-                            <td>{{ $backup['filename'] }}</td>
-                            <td style="text-align: center">{{ $backup['date'] }}</td>
-                            <td style="text-align: right">{{ $backup['size'] }}</td>
-                            <td style="text-align: center">
+                            <td class="small text-break">{{ $backup['filename'] }}</td>
+                            <td class="text-center">{{ $backup['date'] }}</td>
+                            <td class="text-end text-nowrap">{{ $backup['size'] }}</td>
+                            <td class="text-center">
                                 @if($puedeDescargar)
-                                <button type="button" class="btn btn-outline-success btn-action" 
-                                        onclick="descargarRespaldo('{{ $backup['filename'] }}')" 
-                                        title="Descargar">
-                                    <i class="bi bi-download"></i>
-                                </button>
+                                <a class="btn btn-outline-primary btn-sm" href="{{ route('seguridad.respaldos.download', ['filename' => $backup['filename']]) }}" download data-descargar-respaldo title="Descargar respaldo">
+                                    <i class="bi bi-download"></i> Descargar
+                                </a>
                                 @endif
                                 @if($puedeEliminar)
                                 <button type="button" class="btn btn-outline-danger btn-action" 
-                                        onclick="confirmarEliminar('respaldo', '{{ $backup['filename'] }}', '{{ $backup['filename'] }}')" 
+                                        data-eliminar-respaldo data-filename="{{ $backup['filename'] }}"
                                         title="Eliminar">
                                     <i class="bi bi-trash"></i>
                                 </button>
@@ -86,7 +80,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="text-center">No hay respaldos disponibles.</td>
+                            <td colspan="6" class="crm-empty-state">Todavía no hay respaldos disponibles.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -104,56 +98,19 @@
 
 @push('scripts')
 <script>
-    // Función para descargar respaldo con diálogo "Guardar como" nativo (para navegadores compatibles)
-    async function descargarRespaldo(filename) {
-        // Mostrar toast de preparacion
-        if (window.mostrarToast) {
-            window.mostrarToast('Iniciando descarga...', 'warning');
+    document.addEventListener('click', function(event) {
+        if (event.target.closest('[data-descargar-respaldo]')) {
+            window.mostrarToast?.('Descarga solicitada. Consulta el progreso en las descargas del navegador.', 'info');
         }
-        
-        // Deshabilitar el boton para evitar clicks multiples
-        const buttons = document.querySelectorAll(`[onclick*="descargarRespaldo('${filename}')"]`);
-        buttons.forEach(btn => {
-            btn.disabled = true;
-            const icon = btn.querySelector('i');
-            if (icon) {
-                icon.className = 'bi bi-hourglass-split fa-spin';
-            }
-        });
-        
-        try {
-            // Crear un enlace invisible y hacer clic en él
-            const link = document.createElement('a');
-            link.href = `/seguridad/respaldos/download/${filename}`;
-            link.download = filename;
-            link.style.display = 'none';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            
-            if (window.mostrarToast) {
-                window.mostrarToast('Descarga iniciada', 'success');
-            }
-        } catch (error) {
-            console.error('Error al descargar:', error);
-            if (window.mostrarToast) {
-                window.mostrarToast('Error al iniciar la descarga', 'danger');
-            }
-        } finally {
-            // Restaurar botones
-            buttons.forEach(btn => {
-                btn.disabled = false;
-                const icon = btn.querySelector('i');
-                if (icon) {
-                    icon.className = 'bi bi-download';
-                }
-            });
+        const eliminar = event.target.closest('[data-eliminar-respaldo]');
+        if (eliminar) {
+            confirmarEliminar('respaldo', eliminar.dataset.filename, eliminar.dataset.filename);
         }
-    }
+    });
 
     // Función para eliminar respaldo
     window.ejecutarEliminarRespaldo = function(filename, nombreArchivo) {
-        fetch(`/seguridad/respaldos/${filename}`, {
+        fetch(`/seguridad/respaldos/${encodeURIComponent(filename)}`, {
             method: 'DELETE',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
@@ -188,6 +145,8 @@
         // Rehabilitar botón
         const btnConfirmar = document.getElementById('btnConfirmarRespaldo');
         if (btnConfirmar) btnConfirmar.disabled = false;
+        const btnNuevo = document.getElementById('btnNuevoRespaldo');
+        if (btnNuevo) btnNuevo.disabled = false;
         
         // ============================================
         // LIMPIAR MODAL - SIN ELIMINAR DEL DOM
@@ -230,6 +189,7 @@
         const btnConfirmar = document.getElementById('btnConfirmarRespaldo');
         if (btnConfirmar) {
             btnConfirmar.addEventListener('click', function() {
+                if (btnConfirmar.disabled) return;
                 const selectedDatabases = [];
                 document.querySelectorAll('#listaBasesDatos input[type="checkbox"]:checked').forEach(checkbox => {
                     selectedDatabases.push(checkbox.value);
@@ -258,17 +218,25 @@
                 
                 // Deshabilitar el botón
                 btnConfirmar.disabled = true;
+                document.getElementById('btnNuevoRespaldo').disabled = true;
                 
                 // Enviar petición
                 fetch('{{ route("seguridad.respaldos.store") }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
                     body: JSON.stringify({ databases: selectedDatabases })
                 })
-                .then(response => response.json())
+                .then(async response => {
+                    const tipo = response.headers.get('content-type') || '';
+                    if (!tipo.includes('application/json')) throw new Error('No se recibió confirmación del servidor. Revisa el listado antes de volver a generar el respaldo.');
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.message || 'No se pudo completar el respaldo. Revisa el listado antes de reintentar.');
+                    return data;
+                })
                 .then(data => {
                     if (loadingIndicator) loadingIndicator.style.display = 'none';
                     
@@ -285,7 +253,7 @@
                     console.error('Error:', error);
                     limpiarEstadoRespaldo();
                     if (window.mostrarToast) {
-                        window.mostrarToast('Error de conexión al generar respaldos', 'danger');
+                        window.mostrarToast(error.message || 'No se recibió confirmación. Revisa el listado antes de volver a generar el respaldo.', 'warning');
                     }
                 });
             });

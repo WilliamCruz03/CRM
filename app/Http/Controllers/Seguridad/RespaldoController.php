@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Seguridad;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log; 
-use App\Models\Configuracion;
+use Illuminate\Validation\Rule;
+use Symfony\Component\Process\Process;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class RespaldoController extends Controller
 {
@@ -56,15 +56,15 @@ class RespaldoController extends Controller
      */
     public function create(Request $request)
     {
+        abort_unless($request->user()->puede('seguridad', 'respaldos', 'crear'), 403);
+        $validated = $request->validate([
+            'databases' => 'required|array|min:1',
+            'databases.*' => ['required', 'string', 'distinct', Rule::in($this->getAvailableDatabases())],
+        ], ['databases.required' => 'Selecciona al menos una base de datos.',
+            'databases.*.in' => 'Selecciona una base de datos disponible en el listado.']);
+        set_time_limit(0);
         try {
-            $selectedDatabases = $request->input('databases', []);
-            
-            if (empty($selectedDatabases)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No se seleccionó ninguna base de datos'
-                ], 400);
-            }
+            $selectedDatabases = $validated['databases'];
             
             $backupDir = $this->backupPath; 
             if (!is_dir($backupDir)) {
@@ -83,18 +83,30 @@ class RespaldoController extends Controller
             }
             
             foreach ($selectedDatabases as $database) {
-                $filename = "backup_{$database}_{$fecha}.bak";
+                $filename = "backup_{$database}_{$fecha}_".bin2hex(random_bytes(4)).".bak";
                 $backupPath = $backupDir . DIRECTORY_SEPARATOR . $filename;
                 
-                $cmd = "\"$sqlcmd\" -S {$dbConfig['host']},{$dbConfig['port']} -U {$dbConfig['username']} -P \"{$dbConfig['password']}\" -Q \"BACKUP DATABASE [{$database}] TO DISK = '{$backupPath}'\"";
-                
-                exec($cmd, $output, $returnCode);
-                
-                if ($returnCode === 0 && file_exists($backupPath)) {
+                // El archivo solo se publica como .bak cuando SQL Server termina correctamente.
+                $partialPath = $backupPath.'.partial';
+                $nombreSql = str_replace(']', ']]', $database);
+                $rutaSql = str_replace("'", "''", $partialPath);
+                $sql = "BACKUP DATABASE [{$nombreSql}] TO DISK = N'{$rutaSql}' WITH COPY_ONLY, CHECKSUM";
+                $process = new Process([
+                    $sqlcmd, '-S', $dbConfig['host'].','.$dbConfig['port'],
+                    '-U', $dbConfig['username'], '-b', '-l', '15', '-t', '0', '-Q', $sql,
+                ], null, $this->entornoSqlcmd($dbConfig['password']), null, null);
+                $process->run();
+                clearstatcache(true, $partialPath);
+
+                if ($process->isSuccessful() && is_file($partialPath) && filesize($partialPath) > 0
+                    && rename($partialPath, $backupPath)) {
                     $generados[] = $filename;
                 } else {
                     $errores[] = $database;
-                    \Log::error("Error al respaldar {$database}: " . implode("\n", $output));
+                    Log::error('Error al generar respaldo', [
+                        'database' => $database,
+                        'salida' => $process->getOutput().$process->getErrorOutput(),
+                    ]);
                 }
             }
             
@@ -120,75 +132,70 @@ class RespaldoController extends Controller
             \Log::error('Error en respaldo: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage()
+                'message' => 'No se pudo completar el respaldo. Revisa el listado antes de volver a generarlo.'
             ], 500);
         }
     }
 
-    /**
-     * Descarga un respaldo específico con STREAMING (evita timeout y problemas de memoria)
-     */
-    public function download($filename)
+    private function entornoSqlcmd(string $password): array
     {
-        // Obtener la ruta real del archivo
-        $backupPath = $this->backupPath;
-        $filePath = $backupPath . DIRECTORY_SEPARATOR . $filename;
-        
-        // Verificar que el archivo exista
-        if (!file_exists($filePath)) {
-            abort(404, 'Archivo no encontrado');
-        }
-        
-        // Verificar que sea un archivo .bak (seguridad)
-        if (pathinfo($filename, PATHINFO_EXTENSION) !== 'bak') {
-            abort(403, 'Tipo de archivo no permitido');
-        }
-        
-        // Obtener el tamaño del archivo
-        $fileSize = filesize($filePath);
-        
-        // Desactivar buffer de salida para archivos grandes
-        if (ob_get_level()) {
-            ob_end_clean();
-        }
-        
-        // Usar streamDownload de Laravel para archivos grandes
-        return response()->streamDownload(function() use ($filePath) {
-            $handle = fopen($filePath, 'rb');
-            if ($handle === false) {
-                throw new \RuntimeException('No se pudo abrir el archivo');
+        $environment = ['SQLCMDPASSWORD' => $password];
+
+        // En Windows, Process puede omitir variables que no estén en $_SERVER.
+        // sqlcmd necesita SystemRoot para Winsock y USERPROFILE para su configuración.
+        // Solo se heredan variables del sistema; no se modifica el entorno compartido de PHP.
+        foreach (['SystemRoot', 'WINDIR', 'USERPROFILE', 'TEMP', 'TMP'] as $name) {
+            $value = getenv($name);
+            if ($value !== false && $value !== '') {
+                $environment[$name] = $value;
             }
-            
-            // Configurar el buffer para evitar problemas de memoria
-            $bufferSize = 8192; // 8KB chunks
-            while (!feof($handle)) {
-                echo fread($handle, $bufferSize);
-                // Forzar el envío del buffer
-                if (ob_get_level() > 0) {
-                    ob_flush();
-                }
-                flush();
-            }
-            fclose($handle);
-        }, $filename, [
+        }
+
+        return $environment;
+    }
+
+    /**
+     * Descarga binaria por bloques con soporte de reanudación HTTP.
+     */
+    public function download(Request $request, string $filename): BinaryFileResponse
+    {
+        abort_unless($request->user()->puede('seguridad', 'respaldos', 'editar'), 403);
+        $filePath = $this->resolverArchivo($filename);
+        set_time_limit(0);
+        if (!headers_sent()) {
+            ini_set('zlib.output_compression', '0');
+        }
+        clearstatcache(true, $filePath);
+
+        // BinaryFileResponse procesa Range/If-Range y devuelve 206 o 416 según corresponda.
+        // No se calcula un hash del archivo completo para iniciar la descarga.
+        $response = new BinaryFileResponse($filePath, 200, [
             'Content-Type' => 'application/octet-stream',
-            'Content-Length' => $fileSize,
-            'Cache-Control' => 'no-cache, no-store, must-revalidate',
-            'Pragma' => 'no-cache',
-            'Expires' => '0',
+            'Cache-Control' => 'private, no-store, no-transform',
             'X-Content-Type-Options' => 'nosniff',
-            'Accept-Ranges' => 'bytes',
-        ]);
+            'X-Accel-Buffering' => 'no',
+        ], false);
+        $response->setContentDisposition('attachment', $filename);
+        $response->setEtag(hash('sha256', $filename.'|'.filesize($filePath).'|'.filemtime($filePath)));
+        $response->setChunkSize(1024 * 1024);
+
+        return $response;
+    }
+
+    private function resolverArchivo(string $filename): string
+    {
+        abort_if(str_contains($filename, '/') || str_contains($filename, chr(92))
+            || strtolower(pathinfo($filename, PATHINFO_EXTENSION)) !== 'bak', 404);
+        $base = realpath($this->backupPath);
+        $path = realpath($this->backupPath.DIRECTORY_SEPARATOR.$filename);
+        abort_unless($base && $path && dirname($path) === $base && is_file($path) && is_readable($path), 404);
+
+        return $path;
     }
 
     public function size($filename)
     {
-        $backupPath = $this->backupPath;
-        $filePath = $backupPath . DIRECTORY_SEPARATOR . $filename;
-        
-        if (!file_exists($filePath)) {
-            abort(404);
-        }
+        $filePath = $this->resolverArchivo($filename);
         
         return response('', 200, [
             'Content-Length' => filesize($filePath)
@@ -198,10 +205,11 @@ class RespaldoController extends Controller
     /**
      * Elimina un respaldo
      */
-    public function destroy($filename)
+    public function destroy(Request $request, string $filename)
     {
+        abort_unless($request->user()->puede('seguridad', 'respaldos', 'eliminar'), 403);
+        $path = $this->resolverArchivo($filename);
         try {
-            $path = $this->backupPath . DIRECTORY_SEPARATOR . $filename;
             
             if (!file_exists($path)) {
                 \Log::error('Archivo no encontrado: ' . $path);
@@ -279,7 +287,7 @@ class RespaldoController extends Controller
             
             // Extraer nombre de la base de datos del nombre del archivo
             // Formato: backup_NOMBRE_BD_FECHA.bak
-            preg_match('/backup_(.*?)_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.bak/', $filename, $matches);
+            preg_match('/backup_(.*?)_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:_[a-f0-9]{8})?\.bak$/', $filename, $matches);
             $databaseName = $matches[1] ?? 'desconocida';
             
             $backups[] = [
