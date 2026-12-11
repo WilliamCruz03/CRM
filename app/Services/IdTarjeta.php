@@ -15,7 +15,7 @@ class IdTarjeta
         }, 3);
     }
 
-    public static function ClaveDisponible(): string
+    public static function ClaveDisponible()
     {
         $claves = Cliente::query()->lockForUpdate()->pluck('idtarjetaclientefrecuente')
             ->filter(fn ($c) => is_numeric($c))
@@ -28,6 +28,6 @@ class IdTarjeta
             $numero++;
         }
 
-        return str_pad((string) $numero, 13, '0', STR_PAD_LEFT);
+        return str_pad($numero, 13, '0', STR_PAD_LEFT);
     }
 }
