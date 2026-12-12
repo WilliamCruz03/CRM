@@ -46,7 +46,7 @@
                                 <i class="bi bi-heart-pulse crm-empty-icon"></i>
                                 <p class="text-muted mt-2">{{ request()->filled('q') ? 'No se encontraron patologías con esa búsqueda.' : 'Todavía no hay patologías registradas.' }}</p>
                                 @if($puedeCrear)
-                                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalNuevaPatologia">
+                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalNuevaPatologia">
                                     <i class="bi bi-plus"></i> Agregar primera patología
                                 </button>
                                 @endif

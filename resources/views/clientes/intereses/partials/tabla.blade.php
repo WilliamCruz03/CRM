@@ -46,7 +46,7 @@
                                 <i class="bi bi-star crm-empty-icon"></i>
                                 <p class="text-muted mt-2">{{ request()->filled('q') ? 'No se encontraron intereses con esa búsqueda.' : 'Todavía no hay intereses registrados.' }}</p>
                                 @if($puedeCrear)
-                                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalNuevoInteres">
+                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalNuevoInteres">
                                     <i class="bi bi-plus"></i> Agregar primer interés
                                 </button>
                                 @endif
