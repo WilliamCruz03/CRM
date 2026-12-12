@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\VentasClienteExport;
+use App\Exports\ComprasDetalleExport;
+use App\Exports\ResumenDetalleExport;
 use App\Exports\TopClientesExport;
 use App\Exports\TopProductosExport;
 use App\Exports\MontosPromedioExport;
@@ -1704,7 +1706,10 @@ class VentasController extends Controller
                     $fechaActual = now()->format('Ymd_His');
                     
                     return Excel::download(
-                        new VentasClienteExport($clientes, $fechas, $top, $sortBy, $searchCliente, $indicacionId), 
+                        new ResumenDetalleExport(
+                            new VentasClienteExport($clientes, $fechas, $top, $sortBy, $searchCliente, $indicacionId),
+                            new ComprasDetalleExport($clientes, $fechas, $indicacionId),
+                        ),
                         "reporte_clientes_{$fechaActual}.xlsx"
                     );
                     
@@ -1857,7 +1862,10 @@ class VentasController extends Controller
             $fechaActual = now()->format('Ymd_His');
             
             return Excel::download(
-                new MontosPromedioExport($clientes, $fechas, $sortBy),
+                new ResumenDetalleExport(
+                    new MontosPromedioExport($clientes, $fechas, $sortBy),
+                    new ComprasDetalleExport($clientes, $fechas),
+                ),
                 "montos_promedio_{$fechaActual}.xlsx"
             );
             

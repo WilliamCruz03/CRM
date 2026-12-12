@@ -7,8 +7,10 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Maatwebsite\Excel\Concerns\{WithTitle, WithStyles, WithColumnFormatting};
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class MontosPromedioExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithChunkReading
+class MontosPromedioExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithChunkReading, WithTitle, WithStyles, WithColumnFormatting
 {
     protected $clientes;
     protected $fechas;
@@ -29,6 +31,24 @@ class MontosPromedioExport implements FromCollection, WithHeadings, WithMapping,
     public function chunkSize(): int
     {
         return 500;
+    }
+
+    public function title(): string
+    {
+        return 'Resumen de clientes';
+    }
+
+    public function styles(Worksheet $sheet): array
+    {
+        $sheet->freezePane('A2');
+        $sheet->setAutoFilter('A1:K'.$sheet->getHighestRow());
+
+        return [1 => ['font' => ['bold' => true], 'fill' => ['fillType' => 'solid', 'startColor' => ['argb' => 'FFD9E1F2']]]];
+    }
+
+    public function columnFormats(): array
+    {
+        return ['F' => '"$"#,##0.00', 'G' => '"$"#,##0.00', 'I' => '"$"#,##0.00', 'K' => '"$"#,##0.00'];
     }
 
     public function headings(): array
@@ -58,12 +78,12 @@ class MontosPromedioExport implements FromCollection, WithHeadings, WithMapping,
             $cliente->apPaterno ?? '',
             $cliente->apMaterno ?? '',
             $cliente->total_compras ?? 0,
-            number_format($cliente->monto_total ?? 0, 2),
-            number_format($cliente->monto_promedio ?? 0, 2),
+            (float) ($cliente->monto_total ?? 0),
+            (float) ($cliente->monto_promedio ?? 0),
             $cliente->fecha_primera_compra ?? '-',
-            number_format($cliente->monto_primera_compra ?? 0, 2),
+            (float) ($cliente->monto_primera_compra ?? 0),
             $cliente->fecha_ultima_compra ?? '-',
-            number_format($cliente->monto_ultima_compra ?? 0, 2)
+            (float) ($cliente->monto_ultima_compra ?? 0)
         ];
     }
 }

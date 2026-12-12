@@ -7,8 +7,10 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Maatwebsite\Excel\Concerns\{WithTitle, WithStyles, WithColumnFormatting};
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class VentasClienteExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithChunkReading
+class VentasClienteExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithChunkReading, WithTitle, WithStyles, WithColumnFormatting
 {
     protected $clientes;
     protected $fechas;
@@ -37,6 +39,24 @@ class VentasClienteExport implements FromCollection, WithHeadings, WithMapping, 
         return 500;
     }
 
+    public function title(): string
+    {
+        return 'Resumen de clientes';
+    }
+
+    public function styles(Worksheet $sheet): array
+    {
+        $sheet->freezePane('A2');
+        $sheet->setAutoFilter('A1:H'.$sheet->getHighestRow());
+
+        return [1 => ['font' => ['bold' => true], 'fill' => ['fillType' => 'solid', 'startColor' => ['argb' => 'FFD9E1F2']]]];
+    }
+
+    public function columnFormats(): array
+    {
+        return ['F' => '"$"#,##0.00', 'G' => '"$"#,##0.00'];
+    }
+
     public function headings(): array
     {
         return [
@@ -61,8 +81,8 @@ class VentasClienteExport implements FromCollection, WithHeadings, WithMapping, 
             $cliente->apPaterno ?? '',
             $cliente->apMaterno ?? '',
             $cliente->total_transacciones ?? 0,
-            number_format($cliente->monto_total ?? 0, 2),
-            number_format($cliente->ticket_promedio ?? 0, 2),
+            (float) ($cliente->monto_total ?? 0),
+            (float) ($cliente->ticket_promedio ?? 0),
             $cliente->ultima_compra ?? '-'
         ];
     }
