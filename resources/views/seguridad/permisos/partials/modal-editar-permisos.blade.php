@@ -121,6 +121,30 @@
                                         </div>
                                     </div>
                                     
+                                    <div class="col-12 mb-3">
+                                        <h6 class="border-bottom pb-2"><i class="bi bi-graph-up"></i> KPI - Operación comercial</h6>
+                                        <p class="text-muted small">Requieren perfil CRM y acceso a Cotizaciones, además de esta preferencia.</p>
+                                        <div class="row">
+                                            @foreach([
+                                                ['kpi_pedidos_sucursal', 'Pedidos por Sucursal', 'building', 'Distribución de pedidos por sucursal'],
+                                                ['kpi_ventas_vendedor', 'Ventas por Vendedor', 'person-badge', 'Importes y clasificación de vendedores'],
+                                                ['kpi_tasa_conversion', 'Tasa de Conversión', 'arrow-left-right', 'Cotizaciones convertidas en pedidos'],
+                                                ['kpi_tiempos_promedio', 'Tiempos Promedio', 'clock-history', 'Tiempo de cotización a pedido y de pedido a entrega'],
+                                            ] as [$cardKey, $cardNombre, $cardIcono, $cardDescripcion])
+                                            <div class="col-md-4 mb-2">
+                                                <div class="form-check">
+                                                    <input type="checkbox" class="form-check-input" name="dashboard_cards[]" value="{{ $cardKey }}" id="card_{{ $cardKey }}">
+                                                    <label class="form-check-label" for="card_{{ $cardKey }}">
+                                                        <i class="bi bi-{{ $cardIcono }} text-primary me-1"></i>
+                                                        <strong>{{ $cardNombre }}</strong>
+                                                        <br><small class="text-muted">{{ $cardDescripcion }}</small>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
                                     <!-- Cards Gráficos -->
                                     <div class="col-12 mb-3">
                                         <h6 class="border-bottom pb-2"><i class="bi bi-pie-chart"></i> Gráficos</h6>

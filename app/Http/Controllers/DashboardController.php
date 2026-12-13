@@ -44,6 +44,7 @@ class DashboardController extends Controller
         ['key' => 'kpi_tasa_conversion', 'nombre' => 'Tasa de Conversión', 'tipo' => 'kpi', 'modulo' => 'ventas'],
         ['key' => 'kpi_pedidos_sucursal', 'nombre' => 'Pedidos por Sucursal', 'tipo' => 'kpi', 'modulo' => 'ventas'],
         ['key' => 'kpi_ventas_vendedor', 'nombre' => 'Ventas por Vendedor', 'tipo' => 'kpi', 'modulo' => 'ventas'],
+        ['key' => 'kpi_tiempos_promedio', 'nombre' => 'Tiempos Promedio', 'tipo' => 'kpi', 'modulo' => 'ventas'],
     ];
 
     // Cards que se basan en permisos (no en preferencias)
@@ -222,7 +223,7 @@ class DashboardController extends Controller
 
         // Verificar cards de ventas habilitados
         if ($tienePermisoVentas) {
-            $cardsVentas = ['kpi_total_cotizaciones', 'kpi_cotizaciones_pendientes', 'kpi_monto_total_mes', 'grafico_estados_cotizaciones', 'tabla_ultimas_cotizaciones', 'resumen_ventas_mensual'];
+            $cardsVentas = ['kpi_total_cotizaciones', 'kpi_cotizaciones_pendientes', 'kpi_monto_total_mes', 'grafico_estados_cotizaciones', 'tabla_ultimas_cotizaciones', 'resumen_ventas_mensual', 'kpi_tasa_conversion', 'kpi_pedidos_sucursal', 'kpi_ventas_vendedor', 'kpi_tiempos_promedio'];
             foreach ($cardsVentas as $cardKey) {
                 if (in_array($cardKey, $preferencias)) {
                     $hayCardsVentas = true;
@@ -481,6 +482,7 @@ class DashboardController extends Controller
         $mostrarKpiTasaConversion = false;
         $mostrarKpiPedidosSucursal = false;
         $mostrarKpiVentasVendedor = false;
+        $mostrarKpiTiemposPromedio = false;
 
         // Indicadores de tiempo
         $tiempoPromedioCotizacionAPedido = 0;
@@ -490,20 +492,26 @@ class DashboardController extends Controller
         $esCrm = $user->es_crm ?? false;
 
         if ($tienePermisoVentas && $esCrm) {
-            // Mostrar siempre estos KPI a usuarios CRM con permisos de ventas
-            $mostrarKpiTasaConversion = true;
-            $tasaConversionData = $this->getTasaConversionGeneral();
-            $tasaConversion = $tasaConversionData->tasa;
-            
-            $mostrarKpiPedidosSucursal = true;
-            $pedidosSucursal = $this->getPedidosPorSucursal();
-            
-            $mostrarKpiVentasVendedor = true;
-            $ventasVendedor = $this->getVentasPorVendedor();
-            
-            // Calcular tiempos promedio
-            $tiempoPromedioCotizacionAPedido = $this->getTiempoPromedioCotizacionAPedido();
-            $tiempoPromedioPedidoAEntrega = $this->getTiempoPromedioPedidoAEntrega();
+            // Conservar el acceso existente y consultar solo los indicadores habilitados.
+            $mostrarKpiTasaConversion = isset($datosCards['kpi_tasa_conversion']);
+            $mostrarKpiPedidosSucursal = isset($datosCards['kpi_pedidos_sucursal']);
+            $mostrarKpiVentasVendedor = isset($datosCards['kpi_ventas_vendedor']);
+            $mostrarKpiTiemposPromedio = isset($datosCards['kpi_tiempos_promedio']);
+
+            if ($mostrarKpiTasaConversion) {
+                $tasaConversionData = $this->getTasaConversionGeneral();
+                $tasaConversion = $tasaConversionData->tasa;
+            }
+            if ($mostrarKpiPedidosSucursal) {
+                $pedidosSucursal = $this->getPedidosPorSucursal();
+            }
+            if ($mostrarKpiVentasVendedor) {
+                $ventasVendedor = $this->getVentasPorVendedor();
+            }
+            if ($mostrarKpiTiemposPromedio) {
+                $tiempoPromedioCotizacionAPedido = $this->getTiempoPromedioCotizacionAPedido();
+                $tiempoPromedioPedidoAEntrega = $this->getTiempoPromedioPedidoAEntrega();
+            }
         }
                 
         // ==============================================
@@ -549,6 +557,7 @@ class DashboardController extends Controller
             "mostrarKpiTasaConversion",
             "mostrarKpiPedidosSucursal",
             "mostrarKpiVentasVendedor",
+            "mostrarKpiTiemposPromedio",
             "tiempoPromedioCotizacionAPedido",
             "tiempoPromedioPedidoAEntrega",
             "tienePermisoVentas",

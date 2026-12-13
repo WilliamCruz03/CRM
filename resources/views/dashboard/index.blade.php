@@ -4,7 +4,7 @@
 @section('page-title', 'Dashboard')
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid crm-dashboard">
     <!-- Header Ejecutivo del Dashboard -->
     <div class="page-header">
         <h3><i class="bi bi-speedometer2"></i> Dashboard</h3>
@@ -43,14 +43,13 @@
         if ($mostrarKpiContactosProximos) $kpiCardsCount++;
         if ($mostrarKpiTotalCotizaciones) $kpiCardsCount++;
         if ($mostrarKpiCotizacionesPendientes) $kpiCardsCount++;
-        if ($mostrarKpiTasaConversion) $kpiCardsCount++;
-        if ($mostrarKpiPedidosSucursal) $kpiCardsCount++;
-        if ($mostrarKpiVentasVendedor) $kpiCardsCount++;
-        
-        $kpiColClass = $kpiCardsCount > 0 ? 'col-lg-' . (12 / $kpiCardsCount) : 'col-lg-3';
+        $comercialesCount = (int) $mostrarGraficoEstados + (int) $mostrarKpiMontoTotalMes + (int) $mostrarResumenVentasMensual;
+        $operativasCount = (int) $mostrarKpiTasaConversion + (int) $mostrarKpiPedidosSucursal + (int) $mostrarKpiVentasVendedor + (int) $mostrarKpiTiemposPromedio;
     @endphp
 
     @if(!$kpiCardsCount && !$mostrarGraficoEstados && !$mostrarKpiMontoTotalMes
+        && !$mostrarKpiTasaConversion && !$mostrarKpiPedidosSucursal && !$mostrarKpiVentasVendedor
+        && !$mostrarKpiTiemposPromedio
         && !$mostrarResumenVentasMensual && !$mostrarResumenRapido
         && !$mostrarTablaUltimosContactos && !$mostrarTablaUltimasCotizaciones)
     <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
@@ -71,11 +70,11 @@
 
     <!-- KPI Cards Row -->
     @if($kpiCardsCount > 0)
-    <div class="row mb-4">
+    <div class="row row-cols-1 row-cols-md-{{ max(1, min(2, $kpiCardsCount)) }} row-cols-xl-{{ max(1, $kpiCardsCount) }} g-3 mb-4 dashboard-kpis">
         <!-- Total Clientes -->
         @if($mostrarKpiTotalClientes)
-        <div class="{{ $kpiColClass }} col-md-6 mb-3">
-            <div class="card border-left-primary h-100">
+        <div class="col">
+            <div class="card dashboard-panel h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -94,8 +93,8 @@
 
         <!-- Contactos Próximos -->
         @if($mostrarKpiContactosProximos)
-        <div class="{{ $kpiColClass }} col-md-6 mb-3">
-            <div class="card border-left-info h-100">
+        <div class="col">
+            <div class="card dashboard-panel h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -114,8 +113,8 @@
 
         <!-- Total Cotizaciones -->
         @if($mostrarKpiTotalCotizaciones)
-        <div class="{{ $kpiColClass }} col-md-6 mb-3">
-            <div class="card border-left-success h-100">
+        <div class="col">
+            <div class="card dashboard-panel h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -140,8 +139,8 @@
 
         <!-- Cotizaciones Pendientes -->
         @if($mostrarKpiCotizacionesPendientes)
-        <div class="{{ $kpiColClass }} col-md-6 mb-3">
-            <div class="card border-left-warning h-100">
+        <div class="col">
+            <div class="card dashboard-panel h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -162,16 +161,16 @@
 
     <!-- Fila de Gráficos y Métricas Comerciales del Mes -->
     @if($mostrarGraficoEstados || $mostrarKpiMontoTotalMes || $mostrarResumenVentasMensual)
-    <div class="row mb-4">
+    <div class="row row-cols-1 row-cols-lg-{{ max(1, $comercialesCount) }} g-3 mb-4 dashboard-commercial">
         <!-- Estados de Cotizaciones -->
         @if($mostrarGraficoEstados)
-        <div class="col-lg-4 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4">
-                <div class="card-header bg-primary border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+        <div class="col">
+            <div class="card h-100 dashboard-panel">
+                <div class="card-header dashboard-panel-header border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
-                        <h6 class="mb-0 fw-bold text-white">Estados de Cotizaciones</h6>
+                        <h6 class="mb-0 fw-bold text-dark">Estados de Cotizaciones</h6>
                     </div>
-                    <span class="px-2 py-1 rounded-pill small fw-semibold text-white">{{ number_format($totalCotizaciones) }} total</span>
+                    <span class="px-2 py-1 rounded-pill small fw-semibold text-dark">{{ number_format($totalCotizaciones) }} total</span>
                 </div>
                 <div class="card-body p-4 d-flex flex-column justify-content-around">
                     @php
@@ -234,14 +233,14 @@
 
         <!-- Monto Total del Mes -->
         @if($mostrarKpiMontoTotalMes)
-        <div class="col-lg-4 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4">
-                <div class="card-header bg-success border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+        <div class="col">
+            <div class="card h-100 dashboard-panel">
+                <div class="card-header dashboard-panel-header border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
                         <div class="section-icon-dot bg-success"></div>
-                        <h6 class="mb-0 fw-bold text-white">Monto Total del Mes (CRM)</h6>
+                        <h6 class="mb-0 fw-bold text-dark">Monto Total del Mes (CRM)</h6>
                     </div>
-                    <span class="px-2 py-1 rounded-pill small fw-semibold text-white">{{ now()->locale('es')->isoFormat('MMMM YYYY') }}</span>
+                    <span class="px-2 py-1 rounded-pill small fw-semibold text-dark">{{ now()->locale('es')->isoFormat('MMMM YYYY') }}</span>
                 </div>
                 <div class="card-body p-4 d-flex flex-column justify-content-around">
                     <div class="row g-3">
@@ -296,14 +295,14 @@
 
         <!-- Resumen de Ventas Mensual -->
         @if($mostrarResumenVentasMensual)
-        <div class="col-lg-4 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4">
-                <div class="card-header bg-info border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+        <div class="col">
+            <div class="card h-100 dashboard-panel">
+                <div class="card-header dashboard-panel-header border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
                         <div class="section-icon-dot bg-info"></div>
-                        <h6 class="mb-0 fw-bold text-white">Resumen de Ventas General</h6>
+                        <h6 class="mb-0 fw-bold text-dark">Resumen de Ventas General</h6>
                     </div>
-                    <span class="px-2 py-1 rounded-pill small fw-semibold text-white">Global</span>
+                    <span class="px-2 py-1 rounded-pill small fw-semibold text-dark">Global</span>
                 </div>
                 <div class="card-body p-4">
                     <div class="text-center mb-3">
@@ -349,12 +348,12 @@
     @endif
 
     <!-- Fila de Métricas Operativas -->
-    @if($mostrarKpiTasaConversion || $mostrarKpiPedidosSucursal || $mostrarKpiVentasVendedor)
-    <div class="row mb-4">
+    @if($operativasCount > 0)
+    <div class="row row-cols-1 row-cols-md-{{ min(2, $operativasCount) }} row-cols-xl-{{ $operativasCount }} g-3 mb-4 dashboard-operational">
         <!-- Pedidos por Sucursal -->
         @if($mostrarKpiPedidosSucursal)
-        <div class="col-lg-6 col-xl-3 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4 border-left-primary">
+        <div class="col">
+            <div class="card h-100 dashboard-panel">
                 <div class="card-body p-4 d-flex flex-column justify-content-between">
                     <div>
                         <div class="d-flex justify-content-between align-items-start mb-3">
@@ -397,8 +396,8 @@
 
         <!-- Ventas por Vendedor -->
         @if($mostrarKpiVentasVendedor)
-        <div class="col-lg-6 col-xl-3 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4 border-left-info">
+        <div class="col">
+            <div class="card h-100 dashboard-panel">
                 <div class="card-body p-4 d-flex flex-column justify-content-between">
                     <div>
                         <div class="d-flex justify-content-between align-items-start mb-3">
@@ -437,8 +436,8 @@
 
         <!-- Tasa de Conversión -->
         @if($mostrarKpiTasaConversion)
-        <div class="col-lg-6 col-xl-3 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4 border-left-success">
+        <div class="col">
+            <div class="card h-100 dashboard-panel">
                 <div class="card-body p-4 d-flex flex-column justify-content-between">
                     <div>
                         <div class="d-flex justify-content-between align-items-start mb-3">
@@ -464,8 +463,9 @@
         @endif
 
         <!-- Tiempos Promedio -->
-        <div class="col-lg-6 col-xl-3 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4 border-left-primary">
+        @if($mostrarKpiTiemposPromedio)
+        <div class="col">
+            <div class="card h-100 dashboard-panel">
                 <div class="card-body p-4 d-flex flex-column justify-content-between">
                     <div>
                         <div class="d-flex justify-content-between align-items-start mb-3">
@@ -500,12 +500,13 @@
                 </div>
             </div>
         </div>
+        @endif
     </div>
     @endif
 
     <!-- Resumen Rápido - Cliente Destacado del Mes -->
     @if($mostrarResumenRapido)
-    <div class="card shadow-sm border-0 rounded-4 mb-4 vip-client-card">
+    <div class="card dashboard-panel mb-4 vip-client-card">
         <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2">
                 <div class="kpi-icon-box bg-white bg-opacity-20 text-warning" style="width: 34px; height: 34px; font-size: 1rem;">
@@ -575,7 +576,7 @@
         <!-- Últimos Contactos Agendados -->
         @if($mostrarTablaUltimosContactos)
         <div class="col-lg-6 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4">
+            <div class="card h-100 dashboard-panel">
                 <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center gap-2">
                         <div class="section-icon-dot bg-primary"></div>
@@ -636,7 +637,7 @@
         <!-- Últimas Cotizaciones -->
         @if($mostrarTablaUltimasCotizaciones)
         <div class="col-lg-6 mb-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4">
+            <div class="card h-100 dashboard-panel">
                 <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center gap-2">
                         <div class="section-icon-dot bg-success"></div>
@@ -711,6 +712,99 @@
 </div>
 
 <style>
+.crm-dashboard .dashboard-panel {
+    border: 1px solid #dce3e9;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.crm-dashboard .card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.crm-dashboard .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crm-dashboard .card {
+        transition: none;
+    }
+
+    .crm-dashboard .card:hover {
+        transform: none;
+    }
+}
+
+.crm-dashboard .dashboard-panel-header {
+    background: #f8fafc;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.crm-dashboard .dashboard-panel .card-header {
+    border-radius: 12px 12px 0 0;
+}
+
+.crm-dashboard .dashboard-kpis .card-body {
+    padding: 20px;
+}
+
+.crm-dashboard .dashboard-kpis h6 {
+    min-height: 2.5em;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    font-weight: 600;
+}
+
+.crm-dashboard .dashboard-kpis h2 {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.crm-dashboard .kpi-icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    font-size: 1.25rem !important;
+    background: #edf3f8 !important;
+    color: #005697 !important;
+}
+
+.crm-dashboard .dashboard-kpis .text-info {
+    color: #365d75 !important;
+}
+
+.crm-dashboard .dashboard-kpis .text-warning {
+    color: #806000 !important;
+}
+
+.crm-dashboard h2,
+.crm-dashboard h3,
+.crm-dashboard h4,
+.crm-dashboard h5 {
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.crm-dashboard .dashboard-commercial .card-body > .row > .col-6 {
+    flex: 0 0 100%;
+    width: 100%;
+}
+
+@media (min-width: 1400px) {
+    .crm-dashboard .dashboard-commercial .card-body > .row > .col-6 {
+        flex: 0 0 50%;
+        width: 50%;
+    }
+}
+
 .section-icon-dot {
     width: 8px;
     height: 8px;
@@ -742,8 +836,7 @@
 
 /* Tarjeta VIP */
 .vip-client-card {
-    background: linear-gradient(135deg, #ffffff 0%, #fffcf5 100%);
-    border: 1px solid rgba(245, 158, 11, 0.25) !important;
+    background: #ffffff;
 }
 
 /* Progreso */
@@ -773,13 +866,6 @@
     font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 }
 
-.card {
-    transition: transform 0.2s ease;
-}
-.card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
-}
 </style>
 
 <script>

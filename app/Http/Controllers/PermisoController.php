@@ -130,7 +130,7 @@ class PermisoController extends Controller
             
             $validated = $request->validate([
                 'dashboard_cards' => 'nullable|array',
-                'dashboard_cards.*' => 'string|in:kpi_total_clientes,kpi_contactos_proximos,kpi_total_cotizaciones,kpi_cotizaciones_pendientes,kpi_monto_total_mes,grafico_estados_cotizaciones,tabla_ultimos_contactos,tabla_ultimas_cotizaciones,resumen_rapido,resumen_ventas_mensual',
+                'dashboard_cards.*' => 'string|in:kpi_total_clientes,kpi_contactos_proximos,kpi_total_cotizaciones,kpi_cotizaciones_pendientes,kpi_monto_total_mes,grafico_estados_cotizaciones,tabla_ultimos_contactos,tabla_ultimas_cotizaciones,resumen_rapido,resumen_ventas_mensual,kpi_tasa_conversion,kpi_pedidos_sucursal,kpi_ventas_vendedor,kpi_tiempos_promedio',
                 'permisos_modulos' => 'nullable|array',
             ]);
 
