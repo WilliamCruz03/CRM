@@ -15,14 +15,16 @@ class IdTarjeta
         }, 3);
     }
 
-    public static function ClaveDisponible()
+  public static function ClaveDisponible()
     {
-        $claves = Cliente::query()->lockForUpdate()->pluck('idtarjetaclientefrecuente')
+        $inicio = 23000; // Despues se cambiara por 1000
+
+        $claves = Cliente::pluck('idtarjetaclientefrecuente')
             ->filter(fn ($c) => is_numeric($c))
             ->map(fn ($c) => (int) $c)
-            ->filter(fn ($c) => $c >= 500);
+            ->filter(fn ($c) => $c >= $inicio);
 
-        $numero = 500;
+        $numero = $inicio;
 
         while ($claves->contains($numero)) {
             $numero++;

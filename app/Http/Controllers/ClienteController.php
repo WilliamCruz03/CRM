@@ -48,7 +48,7 @@ class ClienteController extends Controller
         // Solo obtener clientes si tiene permiso de VER
         $clientes = collect();
         if ($puedeVer) {
-            $clientes = Cliente::where('status', '!=', 'BLOQUEADO')
+            $clientes = Cliente::activos()
                 ->orderBy('id_Cliente', 'asc')
                 ->paginate($perPage);
 
@@ -721,9 +721,9 @@ class ClienteController extends Controller
         try {
             $term = $request->input('q', '');
 
-            // Excluir clientes BLOQUEADOS e INACTIVOS de la búsqueda
+            // Mostrar únicamente CLIENTE y PROSPECTO, igual que en el listado.
             $clientes = Cliente::with('patologiasAsociadas')
-                            ->whereNotIn('status', ['BLOQUEADO', 'INACTIVO']) // Excluir ambos
+                            ->activos()
                             ->where(function($query) use ($term) {
                                 $query->where('id_Cliente', 'LIKE', "%{$term}%")
                                     ->orWhere('Nombre', 'LIKE', "%{$term}%")
