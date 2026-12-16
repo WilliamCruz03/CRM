@@ -8,8 +8,8 @@
     const formPedido = document.getElementById('formSobrePedido');
     const articulos = document.getElementById('articulosSobrePedido');
     const plantilla = document.getElementById('filaArticuloSobrePedido');
-    const tipoVenta = formPedido.elements.tipo_venta;
-    const convenio = formPedido.elements.id_convenio;
+    const tipoVenta = formPedido?.elements.tipo_venta;
+    const convenio = formPedido?.elements.id_convenio;
     const altaCliente = document.getElementById('altaClienteDirecto');
     const vistaPrevia = document.getElementById('vistaPreviaPedidoDirecto');
     const confirmacion = document.getElementById('confirmacionPedidoDirecto');
@@ -22,10 +22,11 @@
 
     function estadoConsultaListado(cargando, fallo = false) {
         document.getElementById('cargandoListadoPedidos')?.classList.toggle('d-none', !cargando);
-        tablaPedidos.querySelector('[data-reintentar-listado-pedidos]')?.classList.toggle('d-none', !fallo);
+        tablaPedidos?.querySelector('[data-reintentar-listado-pedidos]')?.classList.toggle('d-none', !fallo);
     }
 
     async function refrescarPedidosDirectos(url = paginaPedidos) {
+        if (!tablaPedidos) return;
         const version = ++versionListado;
         tablaPedidos.setAttribute('aria-busy', 'true');
         estadoConsultaListado(true);
@@ -66,7 +67,7 @@
         }
     }
 
-    tablaPedidos.addEventListener('click', evento => {
+    tablaPedidos?.addEventListener('click', evento => {
         if (evento.target.closest('[data-limpiar-busqueda-pedidos]')) {
             const campo = document.getElementById('buscarPedidosDirectos');
             campo.value = '';
@@ -98,7 +99,7 @@
         url.searchParams.delete('page');
         refrescarPedidosDirectos(url);
     }
-    tablaPedidos.addEventListener('input', evento => {
+    tablaPedidos?.addEventListener('input', evento => {
         if (evento.target.id !== 'buscarPedidosDirectos') return;
         document.getElementById('limpiarBuscarPedidosDirectos').style.display = evento.target.value ? 'block' : 'none';
         clearTimeout(demoraListado);
@@ -108,13 +109,13 @@
         if (evento.target.value.trim() === '') buscarListadoPedidos();
         else demoraListado = setTimeout(buscarListadoPedidos, 300);
     });
-    tablaPedidos.addEventListener('submit', evento => {
+    tablaPedidos?.addEventListener('submit', evento => {
         if (!evento.target.matches('[data-buscar-pedidos]')) return;
         evento.preventDefault();
         clearTimeout(demoraListado);
         buscarListadoPedidos();
     });
-    tablaPedidos.addEventListener('change', evento => {
+    tablaPedidos?.addEventListener('change', evento => {
         if (evento.target.id === 'sucursalListadoPedidos') {
             clearTimeout(demoraListado);
             buscarListadoPedidos(true);
@@ -126,7 +127,7 @@
         url.searchParams.delete('page');
         refrescarPedidosDirectos(url);
     });
-    const anticipo = formPedido.elements.anticipo_cliente;
+    const anticipo = formPedido?.elements.anticipo_cliente;
     const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
     const categorias = JSON.parse(modulo.dataset.categorias || 'null') ?? {};
     const consultasArticulo = new WeakMap();
@@ -217,13 +218,13 @@
         resultados.replaceChildren();
     }
 
-    document.getElementById('quitarClienteDirecto').addEventListener('click', () => {
+    document.getElementById('quitarClienteDirecto')?.addEventListener('click', () => {
         buscador.value = '';
         buscador.dispatchEvent(new Event('input'));
         buscador.focus();
     });
 
-    buscador.addEventListener('input', () => {
+    buscador?.addEventListener('input', () => {
         clearTimeout(demoraBusqueda);
         busqueda?.abort();
         resultados.replaceChildren();
@@ -258,12 +259,12 @@
         }, 300);
     });
 
-    document.getElementById('cancelarClienteDirecto').addEventListener('click', () => {
+    document.getElementById('cancelarClienteDirecto')?.addEventListener('click', () => {
         formCliente.reset();
         bootstrap.Collapse.getOrCreateInstance(altaCliente, { toggle: false }).hide();
     });
 
-    formCliente.addEventListener('submit', async (evento) => {
+    formCliente?.addEventListener('submit', async (evento) => {
         evento.preventDefault();
         if (!validarFormulario(formCliente)) return;
         const boton = evento.submitter;
@@ -311,7 +312,7 @@
         actualizarTotales();
     }
 
-    document.getElementById('agregarArticuloSobrePedido').addEventListener('click', agregarArticulo);
+    document.getElementById('agregarArticuloSobrePedido')?.addEventListener('click', agregarArticulo);
     function actualizarCategoria(fila) {
         const categoria = fila.querySelector('[name="categoria_promocion"]');
         categoria.required = false;
@@ -319,7 +320,7 @@
         categoria.replaceChildren(new Option('Otros | 0%', 'otros', true, true));
     }
 
-    tipoVenta.addEventListener('change', () => {
+    tipoVenta?.addEventListener('change', () => {
         convenio.disabled = tipoVenta.value !== 'convenio';
         convenio.required = !convenio.disabled;
         if (convenio.disabled) convenio.value = '';
@@ -373,7 +374,7 @@
         }
     }
 
-    articulos.addEventListener('input', (evento) => {
+    articulos?.addEventListener('input', (evento) => {
         const campo = evento.target;
         if (campo.name === 'ean_consultado') {
             const fila = campo.closest('[data-articulo]');
@@ -391,18 +392,18 @@
         }
         actualizarTotales();
     });
-    articulos.addEventListener('focusout', (evento) => {
+    articulos?.addEventListener('focusout', (evento) => {
         if (evento.target.name === 'ean_consultado') buscarArticulo(evento.target);
         if (evento.target.name === 'cantidad' && Number.isInteger(evento.target.valueAsNumber)) {
             evento.target.value = String(evento.target.valueAsNumber);
         }
     });
-    articulos.addEventListener('keydown', (evento) => {
+    articulos?.addEventListener('keydown', (evento) => {
         if (evento.key !== 'Enter' || evento.target.name !== 'ean_consultado') return;
         evento.preventDefault();
         buscarArticulo(evento.target);
     });
-    articulos.addEventListener('click', async (evento) => {
+    articulos?.addEventListener('click', async (evento) => {
         const boton = evento.target.closest('[data-quitar]');
         if (!boton) return;
         if (articulos.childElementCount === 1) {
@@ -413,9 +414,9 @@
         boton.closest('[data-articulo]').remove();
         actualizarTotales();
     });
-    agregarArticulo();
+    if (formPedido) agregarArticulo();
 
-    document.getElementById('limpiarPedidoDirecto').addEventListener('click', async (evento) => {
+    document.getElementById('limpiarPedidoDirecto')?.addEventListener('click', async (evento) => {
         if (!await confirmar('Limpiar captura', '¿Quieres borrar los datos capturados de este pedido?', evento.currentTarget)) return;
         clearTimeout(demoraBusqueda);
         busqueda?.abort();
@@ -508,7 +509,7 @@
         vistaPrevia.querySelector('[data-anticipo-previo]').textContent = moneda.format(anticipo.value);
     }
 
-    formPedido.addEventListener('submit', (evento) => {
+    formPedido?.addEventListener('submit', (evento) => {
         evento.preventDefault();
         if (!formPedido.elements.id_cliente.value) {
             avisar('Selecciona un cliente.', 'warning');
@@ -621,7 +622,7 @@
     let origenCancelacion;
     let rutaCancelacion;
 
-    tablaPedidos.addEventListener('click', evento => {
+    tablaPedidos?.addEventListener('click', evento => {
         const boton = evento.target.closest('[data-cancelar-pedido-directo]');
         if (!boton || confirmarCancelacion.disabled) return;
         origenCancelacion = boton;
@@ -707,12 +708,6 @@
         });
     }
 
-    const estadoCarga = document.getElementById('estadoCargaSobrePedido');
-    if (categorias.convenio && categorias.publico) {
-        estadoCarga?.remove();
-    } else if (estadoCarga) {
-        estadoCarga.textContent = 'Las categorías de descuento no están disponibles en la configuración del servidor.';
-    }
     const aviso = sessionStorage.getItem('crm.sobre-pedido.aviso');
     if (aviso) {
         sessionStorage.removeItem('crm.sobre-pedido.aviso');

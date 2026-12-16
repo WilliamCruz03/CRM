@@ -1,4 +1,8 @@
-    @php($puedeCancelarPedido = auth()->user()->puede('ventas', 'pedidos_anticipo', 'eliminar'))
+    @php
+        $puedeCancelarPedido = auth()->user()->puede('ventas', 'sobre_pedido', 'eliminar');
+        $puedeEditarPedido = auth()->user()->puede('ventas', 'sobre_pedido', 'editar');
+        $puedeVerPedido = auth()->user()->puede('ventas', 'sobre_pedido', 'ver');
+    @endphp
     <div class="card">
         <div class="card-body">
             <h2 class="h5">Pedidos registrados</h2>
@@ -82,7 +86,9 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @include('ventas.pedidos-directos.ticket-link')
+                                    @if($puedeVerPedido)
+                                        @include('ventas.pedidos-directos.ticket-link')
+                                    @endif
                                     @if($pedido->status === 2 && $puedeCancelarPedido)
                                         <button type="button" class="btn btn-sm btn-outline-danger" title="Cancelar pedido" aria-label="Cancelar pedido"
                                             data-cancelar-pedido-directo="{{ route('ventas.sobre-pedido.destroy', $pedido->getKey(), false) }}"
@@ -91,7 +97,7 @@
                                             <i class="bi bi-trash" aria-hidden="true"></i>
                                         </button>
                                     @endif
-                                    @if(auth()->user()->es_crm)
+                                    @if($puedeEditarPedido)
                                         <button type="button" class="btn btn-sm btn-outline-primary" title="Editar pedido" aria-label="Editar pedido"
                                             data-editar-pedido="{{ route('ventas.sobre-pedido.actualizar', $pedido->getKey(), false) }}"
                                             data-folio="{{ $pedido->folio_pedido }}" data-estado="{{ $pedido->status }}"
@@ -100,7 +106,7 @@
                                             <i class="bi bi-pencil" aria-hidden="true"></i>
                                         </button>
                                     @endif
-                                    @if($pedido->status === 2 && ($sucursalAsignada !== 0 || auth()->user()->es_crm))
+                                    @if($puedeVerPedido && $pedido->status === 2)
                                         <button type="button" class="btn btn-sm btn-outline-success"
                                             data-finalizar="{{ route('ventas.sobre-pedido.finalizar', $pedido->id_pedido) }}">Entregado</button>
                                     @endif

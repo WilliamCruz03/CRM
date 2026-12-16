@@ -21,7 +21,7 @@ class PedidosDirectosReporteController
     public function __invoke(Request $request)
     {
         $usuario = $request->user();
-        abort_unless($usuario->puede('ventas', 'pedidos_anticipo', 'ver'), 403);
+        abort_unless($usuario->puede('reportes', 'sobre_pedido', 'ver'), 403);
 
         $datos = $request->validate([
             'inicio' => 'nullable|required_with:fin|date_format:Y-m-d',

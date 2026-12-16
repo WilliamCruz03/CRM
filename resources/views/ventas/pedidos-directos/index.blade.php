@@ -11,13 +11,11 @@
     data-categorias="{{ json_encode($categorias, JSON_THROW_ON_ERROR) }}"
     data-umbral-publico="{{ \App\Services\Ventas\RegistrarPedidoDirecto::UMBRAL_PROMOCION_PUBLICO_CENTAVOS }}"
     data-csrf="{{ csrf_token() }}">
-    <div id="estadoCargaSobrePedido" class="alert alert-warning" role="status">
-        Si los controles no se activan, recarga la página. Si el problema continúa, verifica que el servidor publique js/pedidos-directos.js.
-    </div>
         <div class="page-header">
             <h3><i class="bi bi-truck"></i> Pedidos con Anticipo</h3>
             <p class="text-muted">Registra pedidos con anticipo y monitorea su estado</p>
         </div>
+    @if(auth()->user()->puede('ventas', 'sobre_pedido', 'crear'))
     <div class="card mb-4">
         <div class="card-body">
             <label for="buscarClienteDirecto" class="form-label">Buscar cliente por nombre o teléfono</label>
@@ -144,7 +142,10 @@
         </div>
     </div>
 
-    <div id="tabla-pedidos-directos">@include('ventas.pedidos-directos.partials.tabla')</div>
+    @endif
+    @if(auth()->user()->puede('ventas', 'sobre_pedido', 'ver'))
+        <div id="tabla-pedidos-directos">@include('ventas.pedidos-directos.partials.tabla')</div>
+    @endif
 </div>
 @include('ventas.pedidos.partials.modal-cancelar-pedido')
 <div class="modal fade" id="vistaPreviaPedidoDirecto" tabindex="-1" aria-labelledby="tituloVistaPreviaPedido">
@@ -198,7 +199,7 @@
         </div>
     </div>
 </div>
-@if(auth()->user()->es_crm)
+@if(auth()->user()->puede('ventas', 'sobre_pedido', 'editar'))
     <div class="modal fade" id="editarPedidoDirecto" tabindex="-1" aria-labelledby="tituloEditarPedidoDirecto">
         <div class="modal-dialog modal-dialog-centered">
             <form class="modal-content" method="post" novalidate>

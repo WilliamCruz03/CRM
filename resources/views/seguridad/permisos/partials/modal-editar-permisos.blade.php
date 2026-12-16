@@ -16,10 +16,14 @@
                     
                     <!-- Información del usuario -->
                     <div class="crm-permisos-usuario mb-3">
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
                             <div>
                                 <i class="bi bi-person-circle me-2"></i>
                                 <strong id="modalPermisosUsuarioInfo">Cargando...</strong>
+                                <div class="small text-muted mt-1">
+                                    <i class="bi bi-building me-1"></i>
+                                    Sucursal asignada: <span id="modalPermisosSucursal">Cargando...</span>
+                                </div>
                             </div>
                             <div>
                                 <span class="badge bg-secondary" id="modalPermisosEstadoRepartidor">
@@ -418,6 +422,43 @@
                                     </div>
                                 </div>
                                 
+                                <!-- Sobre pedido -->
+                                <div class="border-bottom pb-2 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong class="text-primary">Sobre pedido</strong>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="permiso_ventas_sobre_pedido_mostrar">
+                                            <label class="form-check-label small" for="permiso_ventas_sobre_pedido_mostrar">Mostrar/Ocultar</label>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6 col-sm-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="permiso_ventas_sobre_pedido_ver">
+                                                <label class="form-check-label" for="permiso_ventas_sobre_pedido_ver">Ver</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="permiso_ventas_sobre_pedido_crear">
+                                                <label class="form-check-label" for="permiso_ventas_sobre_pedido_crear">Altas</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="permiso_ventas_sobre_pedido_editar">
+                                                <label class="form-check-label" for="permiso_ventas_sobre_pedido_editar">Editar</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="permiso_ventas_sobre_pedido_eliminar">
+                                                <label class="form-check-label" for="permiso_ventas_sobre_pedido_eliminar">Eliminar</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <!-- Agenda Contactos -->
                                 <div>
                                     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -703,6 +744,15 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="col-12 col-md-6 col-lg-4 mb-2">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>Sobre pedido</span>
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="permiso_reportes_sobre_pedido_mostrar">
+                                                <label class="form-check-label small" for="permiso_reportes_sobre_pedido_mostrar">Activo</label>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -939,6 +989,7 @@ function cargarDatosPermisos(id) {
     }
     
     loadingPermisos = true;
+    document.getElementById('modalPermisosSucursal').textContent = 'Cargando...';
     
     fetch(`/seguridad/permisos/${id}/edit`, {
         headers: { 
@@ -958,6 +1009,12 @@ function cargarDatosPermisos(id) {
             // Información del usuario
             document.getElementById('modalPermisosUsuarioNombre').textContent = data.data.nombre;
             document.getElementById('modalPermisosUsuarioInfo').textContent = `${data.data.nombre} (${data.data.usuario})`;
+            const sucursalId = data.data.sucursal_asignada;
+            document.getElementById('modalPermisosSucursal').textContent = sucursalId == null
+                ? 'Sin sucursal asignada'
+                : Number(sucursalId) === 0
+                    ? 'Todas las sucursales (0)'
+                    : `${data.data.sucursal_nombre || 'Sucursal'} (${sucursalId})`;
             
             // Estado de repartidor
             const estadoRepartidor = document.getElementById('modalPermisosEstadoRepartidor');
@@ -1014,10 +1071,15 @@ function cargarDatosPermisos(id) {
             setCheckbox('permiso_ventas_cotizaciones_eliminar', permisos.ventas?.cotizaciones?.eliminar);
             
             setCheckbox('permiso_ventas_pedidos_anticipo_mostrar', permisos.ventas?.pedidos_anticipo?.mostrar);
+            setCheckbox('permiso_ventas_sobre_pedido_mostrar', permisos.ventas?.sobre_pedido?.mostrar);
             setCheckbox('permiso_ventas_pedidos_anticipo_ver', permisos.ventas?.pedidos_anticipo?.ver);
+            setCheckbox('permiso_ventas_sobre_pedido_ver', permisos.ventas?.sobre_pedido?.ver);
             setCheckbox('permiso_ventas_pedidos_anticipo_crear', permisos.ventas?.pedidos_anticipo?.crear);
+            setCheckbox('permiso_ventas_sobre_pedido_crear', permisos.ventas?.sobre_pedido?.crear);
             setCheckbox('permiso_ventas_pedidos_anticipo_editar', permisos.ventas?.pedidos_anticipo?.editar);
+            setCheckbox('permiso_ventas_sobre_pedido_editar', permisos.ventas?.sobre_pedido?.editar);
             setCheckbox('permiso_ventas_pedidos_anticipo_eliminar', permisos.ventas?.pedidos_anticipo?.eliminar);
+            setCheckbox('permiso_ventas_sobre_pedido_eliminar', permisos.ventas?.sobre_pedido?.eliminar);
             
             setCheckbox('permiso_ventas_agenda_contactos_mostrar', permisos.ventas?.agenda_contactos?.mostrar);
             setCheckbox('permiso_ventas_agenda_contactos_ver', permisos.ventas?.agenda_contactos?.ver);
@@ -1057,6 +1119,7 @@ function cargarDatosPermisos(id) {
             setCheckbox('permiso_reportes_sucursales_preferidas_mostrar', permisos.reportes?.sucursales_preferidas?.mostrar);
             setCheckbox('permiso_reportes_cotizaciones_cliente_mostrar', permisos.reportes?.cotizaciones_cliente?.mostrar);
             setCheckbox('permiso_reportes_pedidos_cliente_mostrar', permisos.reportes?.pedidos_cliente?.mostrar);
+            setCheckbox('permiso_reportes_sobre_pedido_mostrar', permisos.reportes?.sobre_pedido?.mostrar);
 
             // ============================================
             // PERFILES
@@ -1205,6 +1268,13 @@ window.guardarEdicionPermisos = function() {
                 editar: document.getElementById('permiso_ventas_pedidos_anticipo_editar')?.checked || false,
                 eliminar: document.getElementById('permiso_ventas_pedidos_anticipo_eliminar')?.checked || false
             },
+            sobre_pedido: {
+                mostrar: document.getElementById('permiso_ventas_sobre_pedido_mostrar')?.checked || false,
+                ver: document.getElementById('permiso_ventas_sobre_pedido_ver')?.checked || false,
+                crear: document.getElementById('permiso_ventas_sobre_pedido_crear')?.checked || false,
+                editar: document.getElementById('permiso_ventas_sobre_pedido_editar')?.checked || false,
+                eliminar: document.getElementById('permiso_ventas_sobre_pedido_eliminar')?.checked || false
+            },
             agenda_contactos: {
                 mostrar: document.getElementById('permiso_ventas_agenda_contactos_mostrar')?.checked || false,
                 ver: document.getElementById('permiso_ventas_agenda_contactos_ver')?.checked || false,
@@ -1256,6 +1326,10 @@ window.guardarEdicionPermisos = function() {
             pedidos_cliente: {
                 mostrar: document.getElementById('permiso_reportes_pedidos_cliente_mostrar')?.checked || false,
                 ver: document.getElementById('permiso_reportes_pedidos_cliente_mostrar')?.checked || false
+            },
+            sobre_pedido: {
+                mostrar: document.getElementById('permiso_reportes_sobre_pedido_mostrar')?.checked || false,
+                ver: document.getElementById('permiso_reportes_sobre_pedido_mostrar')?.checked || false
             }
         }
     };
@@ -1344,12 +1418,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 setupPermisoDependencia('ventas', 'cotizaciones');
                 setupPermisoDependencia('ventas', 'pedidos_anticipo');
+                setupPermisoDependencia('ventas', 'sobre_pedido');
                 setupPermisoDependencia('ventas', 'agenda_contactos');
                 setupDependenciaInversa('ventas', 'cotizaciones');
                 setupDependenciaInversa('ventas', 'pedidos_anticipo');
+                setupDependenciaInversa('ventas', 'sobre_pedido');
                 setupDependenciaInversa('ventas', 'agenda_contactos');
                 setupMostrarDependencia('ventas', 'cotizaciones');
                 setupMostrarDependencia('ventas', 'pedidos_anticipo');
+                setupMostrarDependencia('ventas', 'sobre_pedido');
                 setupMostrarDependencia('ventas', 'agenda_contactos');
 
                 setupPermisoDependencia('seguridad', 'usuarios');

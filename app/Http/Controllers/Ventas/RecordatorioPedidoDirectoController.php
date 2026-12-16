@@ -17,7 +17,7 @@ class RecordatorioPedidoDirectoController extends Controller
 
     public function __invoke(Request $request): JsonResponse
     {
-        abort_unless($request->user()->puede('ventas', 'pedidos_anticipo', 'ver'), 403);
+        abort_unless($request->user()->puede('ventas', 'sobre_pedido', 'ver'), 403);
         $sucursal = (int) $request->user()->sucursal_asignada;
         if ($sucursal <= 0) {
             return response()->json(self::RESUMEN_VACIO)->header('Cache-Control', 'no-store');

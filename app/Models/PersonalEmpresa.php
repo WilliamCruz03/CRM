@@ -162,6 +162,7 @@ class PersonalEmpresa extends Authenticatable
             'ventas' => [
                 'cotizaciones' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false],
                 'pedidos_anticipo' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false],
+                'sobre_pedido' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false],
                 'agenda_contactos' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false]
             ],
             'seguridad' => [
@@ -174,7 +175,8 @@ class PersonalEmpresa extends Authenticatable
                 'montos_promedio' => ['mostrar' => false, 'ver' => false],
                 'sucursales_preferidas' => ['mostrar' => false, 'ver' => false],
                 'cotizaciones_cliente' => ['mostrar' => false, 'ver' => false],
-                'pedidos_cliente' => ['mostrar' => false, 'ver' => false]
+                'pedidos_cliente' => ['mostrar' => false, 'ver' => false],
+                'sobre_pedido' => ['mostrar' => false, 'ver' => false]
             ]
         ];
 
@@ -510,6 +512,7 @@ class PersonalEmpresa extends Authenticatable
                 'ventas' => [
                     'cotizaciones' => ['mostrar', 'ver', 'crear', 'editar', 'eliminar'],
                     'pedidos_anticipo' => ['mostrar', 'ver', 'crear', 'editar', 'eliminar'],
+                    'sobre_pedido' => ['mostrar', 'ver', 'crear', 'editar', 'eliminar'],
                     'agenda_contactos' => ['mostrar', 'ver', 'crear', 'editar', 'eliminar']
                 ],
                 'seguridad' => [
@@ -522,7 +525,8 @@ class PersonalEmpresa extends Authenticatable
                     'montos_promedio' => ['mostrar', 'ver'],
                     'sucursales_preferidas' => ['mostrar', 'ver'],
                     'cotizaciones_cliente' => ['mostrar', 'ver'],
-                    'pedidos_cliente' => ['mostrar', 'ver']
+                    'pedidos_cliente' => ['mostrar', 'ver'],
+                    'sobre_pedido' => ['mostrar', 'ver']
                 ]
             ];
             

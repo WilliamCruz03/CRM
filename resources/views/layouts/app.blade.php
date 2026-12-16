@@ -320,7 +320,7 @@
                 <!-- Ventas -->
                 @php
                     $submodulosVentas = auth()->user()->submodulosVisibles('ventas') ?? [];
-                    $puedeVerSobrePedido = auth()->user()->puede('ventas', 'pedidos_anticipo', 'ver');
+                    $puedeVerSobrePedido = auth()->user()->puede('ventas', 'sobre_pedido', 'ver');
                     $isVentasActive = request()->routeIs('ventas.*') || request()->routeIs('recorridos.*');
                 @endphp
                 @if(count($submodulosVentas) > 0 || $puedeVerSobrePedido)
@@ -335,15 +335,13 @@
                     </a>
                     @endif
 
-                    <!--
                     @if(in_array('pedidos_anticipo', $submodulosVentas))
                     <a href="{{ route('ventas.pedidos.index') }}" class="nav-link {{ request()->routeIs('ventas.pedidos.*') || request()->routeIs('recorridos.*') ? 'active' : '' }}">
                         <i class="bi bi-receipt"></i> Pedidos
                     </a>
                     @endif
-                    -->
 
-                    @if($puedeVerSobrePedido)
+                    @if(auth()->user()->puede('ventas', 'sobre_pedido', 'mostrar'))
                     <a href="{{ route('ventas.sobre-pedido.index') }}" class="nav-link {{ request()->routeIs('ventas.sobre-pedido.*') ? 'active' : '' }}">
                         <i class="bi bi-truck"></i> Sobre pedido
                     </a>
@@ -396,13 +394,13 @@
                     $isReportesActive = request()->routeIs('reportes.*');
                 @endphp
 
-                @if(count($submodulosReportes) > 0 || $puedeVerSobrePedido)
+                @if(count($submodulosReportes) > 0)
                 <button type="button" class="nav-collapse-toggle {{ $isReportesActive ? 'active' : '' }}" data-target="reportes-menu">
                     <span><i class="bi bi-bar-chart"></i> Reportes</span>
                     <i class="bi bi-chevron-down collapse-icon {{ $isReportesActive ? 'rotated' : '' }}"></i>
                 </button>
                 <div class="submenu {{ $isReportesActive ? 'show' : '' }}" id="reportes-menu">
-                    @if($puedeVerSobrePedido)
+                    @if(in_array('sobre_pedido', $submodulosReportes))
                         <a href="{{ route('reportes.sobre-pedido.index') }}" class="nav-link {{ request()->routeIs('reportes.sobre-pedido.*') ? 'active' : '' }}">
                             <i class="bi bi-receipt"></i> Sobre pedido
                         </a>

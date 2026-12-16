@@ -21,7 +21,22 @@ class PedidoDirectoController extends Controller
     public function __construct()
     {
         $this->middleware(function (Request $request, \Closure $next) {
-            abort_unless($request->user()->puede('ventas', 'pedidos_anticipo', 'ver'), 403);
+            $accion = match ($request->route()->getActionMethod()) {
+                'index' => null,
+                'store', 'guardarCliente', 'buscarClientes', 'buscarArticulo' => 'crear',
+                'actualizar' => 'editar',
+                'destroy' => 'eliminar',
+                default => 'ver',
+            };
+            if ($accion === null) {
+                abort_unless($request->user()->puede('ventas', 'sobre_pedido', 'ver')
+                    || $request->user()->puede('ventas', 'sobre_pedido', 'crear'), 403);
+            } else {
+                abort_unless($request->user()->puede('ventas', 'sobre_pedido', $accion), 403);
+                if (in_array($accion, ['editar', 'eliminar'], true)) {
+                    abort_unless($request->user()->puede('ventas', 'sobre_pedido', 'ver'), 403);
+                }
+            }
 
             return $next($request);
         });
@@ -29,6 +44,8 @@ class PedidoDirectoController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
+        $puedeVer = $request->user()->puede('ventas', 'sobre_pedido', 'ver');
+        abort_if($request->ajax() && !$puedeVer, 403);
         $datosListado = $request->validate(['buscar' => 'nullable|string|max:100', 'orden' => 'nullable|string', 'direccion' => 'nullable|in:asc,desc', 'sucursal_listado' => 'nullable|integer|min:1']);
         $busquedaPedidos = trim($datosListado['buscar'] ?? '');
         $ordenPedidos = $datosListado['orden'] ?? '';
@@ -50,7 +67,9 @@ class PedidoDirectoController extends Controller
         $sucursalListado = isset($datosListado['sucursal_listado']) ? (int) $datosListado['sucursal_listado'] : null;
         abort_if($sucursalAsignada !== 0 && $sucursalListado !== null && $sucursalListado !== $sucursalAsignada, 403);
         abort_if($sucursalListado !== null && !$sucursalesOrigen->contains('id_sucursal', $sucursalListado), 422, 'Selecciona una sucursal del listado.');
-        $pedidos = OrdenPedido::pedidosDirectosVisibles($request->user())
+        $pedidos = collect();
+        if ($puedeVer) {
+            $pedidos = OrdenPedido::pedidosDirectosVisibles($request->user())
             ->with(['clienteDirecto', 'detalles' => fn ($query) => $query->where('se_elimino', false)])
             ->when($sucursalAsignada === 0, fn ($query) => $query->with([
                 'sucursalOrigen:id_sucursal,nombre',
@@ -60,6 +79,7 @@ class PedidoDirectoController extends Controller
             ->buscarDirectos($busquedaPedidos, $sucursalAsignada === 0)
             ->ordenarDirectos($ordenPedidos, $direccionPedidos)
             ->paginate($porPagina)->withQueryString();
+        }
 
         if ($request->ajax()) {
             return response()->json(['html' => view('ventas.pedidos-directos.partials.tabla', compact(
@@ -158,7 +178,6 @@ class PedidoDirectoController extends Controller
     public function actualizar(Request $request, int $id): JsonResponse
     {
         $usuario = $request->user();
-        abort_unless($usuario->es_crm, 403);
 
         $datos = $request->validate([
             'fecha_encargo' => 'nullable|date_format:Y-m-d|before_or_equal:' . today()->toDateString(),
@@ -202,7 +221,6 @@ class PedidoDirectoController extends Controller
 
     public function destroy(Request $request, int $id, CancelarPedidoDirecto $cancelacion): JsonResponse
     {
-        abort_unless($request->user()->puede('ventas', 'pedidos_anticipo', 'eliminar'), 403, 'No tienes permiso para cancelar pedidos.');
         $datos = $request->validate(['motivo' => 'required|string'], [
             'motivo.required' => 'Debe ingresar un motivo de cancelación.',
             'motivo.string' => 'Ingresa un motivo de cancelación válido.',
@@ -220,7 +238,6 @@ class PedidoDirectoController extends Controller
         );
         $usuario = $request->user();
         $pedido = OrdenPedido::pedidosDirectosVisibles($usuario)
-            ->when(!$usuario->es_crm, fn ($query) => $query->deOrigenVisible($usuario))
             ->findOrFail($id);
         $cambios = [
             'status' => 3,

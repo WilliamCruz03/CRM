@@ -73,6 +73,8 @@ class PermisoController extends Controller
         try {
             $usuario = PersonalEmpresa::findOrFail($id);
             
+            $usuario->load('sucursalAsignada:id_sucursal,nombre');
+
             // Obtener permisos formateados
             $permisos = $usuario->permisos_formateados;
             
@@ -97,6 +99,8 @@ class PermisoController extends Controller
                     'id' => $usuario->id_personal_empresa,
                     'nombre' => $usuario->nombre_completo,
                     'usuario' => $usuario->usuario,
+                    'sucursal_asignada' => $usuario->sucursal_asignada,
+                    'sucursal_nombre' => $usuario->sucursalAsignada?->nombre,
                     'es_repartidor' => $esRepartidor,
                     'tiene_horario' => $tieneHorario,
                 ],

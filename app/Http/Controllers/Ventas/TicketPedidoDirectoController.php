@@ -13,9 +13,13 @@ class TicketPedidoDirectoController
 {
     public function __invoke(Request $request, int $id): Response
     {
-        abort_unless(auth()->user()->puede('ventas', 'pedidos_anticipo', 'ver'), 403);
+        $usuario = $request->user();
+        $puedeVer = $usuario->puede('ventas', 'sobre_pedido', 'ver');
+        abort_unless($puedeVer || $usuario->puede('ventas', 'sobre_pedido', 'crear'), 403);
 
         $pedido = OrdenPedido::pedidosDirectosVisibles($request->user())
+            // Altas sin Ver permite imprimir el comprobante propio, no consultar pedidos ajenos.
+            ->when(!$puedeVer, fn ($query) => $query->where('creado_por', $usuario->getKey()))
             ->with(['clienteDirecto', 'creador', 'sucursalOrigen', 'detalles' => fn ($query) => $query->where('se_elimino', false)])
             ->findOrFail($id);
 
