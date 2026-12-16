@@ -27,15 +27,15 @@
     <!-- ============================================ -->
     @php
         // Verificar qué cards mostrar según preferencias
-        $mostrarKpiTotalClientes = isset($datosCards['kpi_total_clientes']) && $permisosClientes['ver'];
-        $mostrarKpiContactosProximos = isset($datosCards['kpi_contactos_proximos']) && $permisosClientes['ver'];
-        $mostrarKpiTotalCotizaciones = isset($datosCards['kpi_total_cotizaciones']) && $permisosCotizaciones['ver'];
-        $mostrarKpiCotizacionesPendientes = isset($datosCards['kpi_cotizaciones_pendientes']) && $permisosCotizaciones['ver'];
-        $mostrarGraficoEstados = isset($datosCards['grafico_estados_cotizaciones']) && $permisosCotizaciones['ver'];
-        $mostrarKpiMontoTotalMes = isset($datosCards['kpi_monto_total_mes']) && $permisosCotizaciones['ver'];
+        $mostrarKpiTotalClientes = isset($datosCards['kpi_total_clientes']);
+        $mostrarKpiContactosProximos = isset($datosCards['kpi_contactos_proximos']);
+        $mostrarKpiTotalCotizaciones = isset($datosCards['kpi_total_cotizaciones']);
+        $mostrarKpiCotizacionesPendientes = isset($datosCards['kpi_cotizaciones_pendientes']);
+        $mostrarGraficoEstados = isset($datosCards['grafico_estados_cotizaciones']);
+        $mostrarKpiMontoTotalMes = isset($datosCards['kpi_monto_total_mes']);
         $mostrarTablaUltimosContactos = isset($datosCards['tabla_ultimos_contactos']);
         $mostrarTablaUltimasCotizaciones = isset($datosCards['tabla_ultimas_cotizaciones']);
-        $mostrarResumenRapido = isset($datosCards['resumen_rapido']) && $permisosClientes['ver'];
+        $mostrarResumenRapido = isset($datosCards['resumen_rapido']);
 
         // Contar cuántos KPI cards se mostrarán
         $kpiCardsCount = 0;

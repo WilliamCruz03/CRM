@@ -127,7 +127,7 @@
                                     
                                     <div class="col-12 mb-3">
                                         <h6 class="border-bottom pb-2"><i class="bi bi-graph-up"></i> KPI - Operación comercial</h6>
-                                        <p class="text-muted small">Requieren perfil CRM y acceso a Cotizaciones, además de esta preferencia.</p>
+                                        <p class="text-muted small">Se muestran según estas preferencias, independientemente del perfil y del acceso a los módulos.</p>
                                         <div class="row">
                                             @foreach([
                                                 ['kpi_pedidos_sucursal', 'Pedidos por Sucursal', 'building', 'Distribución de pedidos por sucursal'],

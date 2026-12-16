@@ -57,6 +57,10 @@ class DashboardController extends Controller
         }
 
         $user = auth()->user();
+        $preferencias = DashboardPreferencia::where('id_personal_empresa', $user->id_personal_empresa)
+            ->where('mostrar', true)
+            ->pluck('card_key')
+            ->toArray();
         
         // Verificar si tiene algún permiso en el sistema
         $tieneAlgunPermiso = $user->permisosGranulares()
@@ -69,7 +73,7 @@ class DashboardController extends Controller
             })
             ->exists();
         
-        if (!$tieneAlgunPermiso) {
+        if (!$tieneAlgunPermiso && empty($preferencias)) {
             return view('dashboard.sin-acceso', ['usuario' => $user->nombre_completo]);
         }
         
@@ -86,12 +90,6 @@ class DashboardController extends Controller
         
         $tienePermisoClientes = $permisoDirectorio && $permisoDirectorio->mostrar && ($permisoDirectorio->ver || $permisoDirectorio->crear || $permisoDirectorio->editar);
         $tienePermisoVentas = $permisoCotizaciones && $permisoCotizaciones->mostrar && ($permisoCotizaciones->ver || $permisoCotizaciones->crear || $permisoCotizaciones->editar);
-        
-        // Obtener preferencias del dashboard (solo para cards que no son de acceso)
-        $preferencias = DashboardPreferencia::where('id_personal_empresa', $user->id_personal_empresa)
-            ->where('mostrar', true)
-            ->pluck('card_key')
-            ->toArray();
         
         // Preparar datos para cada card
         $datosCards = [];
@@ -115,14 +113,6 @@ class DashboardController extends Controller
             
             // Verificar si el usuario tiene este card en sus preferencias
             if (!in_array($cardKey, $preferencias)) {
-                continue;
-            }
-            
-            // Verificar permisos del módulo asociado
-            if ($card['modulo'] === 'clientes' && !$tienePermisoClientes) {
-                continue;
-            }
-            if ($card['modulo'] === 'ventas' && !$tienePermisoVentas) {
                 continue;
             }
             
@@ -182,7 +172,7 @@ class DashboardController extends Controller
         $ultimasCotizaciones = [];
         
         // Variables para KPI de clientes
-        $totalClientes = $tienePermisoClientes ? Cliente::where('status', 'CLIENTE')->count() : 0;
+        $totalClientes = isset($datosCards['kpi_total_clientes']) ? Cliente::where('status', 'CLIENTE')->count() : 0;
         $contactosProximos = 0;
         $ultimosContactos = [];
         
@@ -195,51 +185,25 @@ class DashboardController extends Controller
         // VERIFICAR PREFERENCIAS
         // ==============================================
         // Verificar si el KPI de monto total del mes está en preferencias
-        if ($tienePermisoVentas && in_array('kpi_monto_total_mes', $preferencias)) {
+        if (isset($datosCards['kpi_monto_total_mes'])) {
             $mostrarKpiMontoTotalMes = true;
         }
 
         // Verificar si el card de resumen de ventas mensual está en preferencias
         // INDEPENDIENTE de $mostrarKpiMontoTotalMes
-        if ($tienePermisoVentas && in_array('resumen_ventas_mensual', $preferencias)) {
+        if (isset($datosCards['resumen_ventas_mensual'])) {
             $mostrarResumenVentasMensual = true;
             $resumenVentasMensual = $this->getResumenVentasMensual();
         }
 
-        // Variables para saber si hay cards habilitados
-        $hayCardsClientes = false;
-        $hayCardsVentas = false;
-
-        // Verificar cards de clientes habilitados
-        if ($tienePermisoClientes) {
-            $cardsClientes = ['kpi_total_clientes', 'kpi_contactos_proximos', 'tabla_ultimos_contactos', 'resumen_rapido'];
-            foreach ($cardsClientes as $cardKey) {
-                if (in_array($cardKey, $preferencias)) {
-                    $hayCardsClientes = true;
-                    break;
-                }
-            }
-        }
-
-        // Verificar cards de ventas habilitados
-        if ($tienePermisoVentas) {
-            $cardsVentas = ['kpi_total_cotizaciones', 'kpi_cotizaciones_pendientes', 'kpi_monto_total_mes', 'grafico_estados_cotizaciones', 'tabla_ultimas_cotizaciones', 'resumen_ventas_mensual', 'kpi_tasa_conversion', 'kpi_pedidos_sucursal', 'kpi_ventas_vendedor', 'kpi_tiempos_promedio'];
-            foreach ($cardsVentas as $cardKey) {
-                if (in_array($cardKey, $preferencias)) {
-                    $hayCardsVentas = true;
-                    break;
-                }
-            }
-        }
-
-        $hayCardsHabilitados = $hayCardsClientes || $hayCardsVentas;
+        $hayCardsHabilitados = count(array_diff(array_keys($datosCards), $this->cardsBasadosEnPermisos)) > 0;
         $tieneAccesoAModulos = $tienePermisoClientes || $tienePermisoVentas;
         $mostrarMensajeSinCards = $tieneAccesoAModulos && !$hayCardsHabilitados;
 
         // ==============================================
         // DATOS DE CONTACTOS PRÓXIMOS
         // ==============================================
-        if ($tienePermisoClientes && in_array('kpi_contactos_proximos', $preferencias)) {
+        if (isset($datosCards['kpi_contactos_proximos'])) {
             try {
                 $minutosNotificacion = DB::connection('sqlsrv')
                     ->table('crm_configuraciones')
@@ -276,7 +240,7 @@ class DashboardController extends Controller
         // ==============================================
         // DATOS DE CONTACTOS - ÚLTIMOS CONTACTOS
         // ==============================================
-        if ($tienePermisoClientes && in_array('tabla_ultimos_contactos', $preferencias)) {
+        if (isset($datosCards['tabla_ultimos_contactos'])) {
             $ultimosContactos = AgendaContacto::where('activo', 1)
                 ->whereBetween('fecha', [$fechaInicio, $fechaFin])
                 ->orderBy('fecha', 'desc')
@@ -306,7 +270,7 @@ class DashboardController extends Controller
         // ==============================================
         // DATOS DE COTIZACIONES - MENSUALES
         // ==============================================
-        if ($tienePermisoVentas) {
+        if (array_intersect(['kpi_total_cotizaciones', 'kpi_cotizaciones_pendientes', 'grafico_estados_cotizaciones', 'kpi_monto_total_mes', 'tabla_ultimas_cotizaciones'], array_keys($datosCards))) {
             // TOTAL COTIZACIONES DEL MES (excluyendo canceladas)
             $totalCotizaciones = Cotizacion::where('activo', 1)
                 ->where('id_fase', '!=', 3) // Excluir canceladas
@@ -463,14 +427,22 @@ class DashboardController extends Controller
         // ==============================================
         // DATOS PARA RESUMEN RÁPIDO
         // ==============================================
-        $clienteTopData = $this->getClienteTopCRM();
-        $clienteTop = $clienteTopData->nombre;
-        $clienteTopId = $clienteTopData->id;
-        $clienteTopGastado = $clienteTopData->total_gastado;
-        $clienteTopPedidos = $clienteTopData->total_pedidos;
-        $tasaConversionClienteTop = $this->getTasaConversionCRM($clienteTopId);
-        $ticketPromedio = $this->getTicketPromedioCRM();
-        $frecuenciaPromedio = $this->getFrecuenciaPromedioCRM($clienteTopId);
+        $clienteTop = 'Sin datos';
+        $clienteTopGastado = 0;
+        $clienteTopPedidos = 0;
+        $tasaConversionClienteTop = 0;
+        $ticketPromedio = 0;
+        $frecuenciaPromedio = 0;
+        if (isset($datosCards['resumen_rapido'])) {
+            $clienteTopData = $this->getClienteTopCRM();
+            $clienteTop = $clienteTopData->nombre;
+            $clienteTopId = $clienteTopData->id;
+            $clienteTopGastado = $clienteTopData->total_gastado;
+            $clienteTopPedidos = $clienteTopData->total_pedidos;
+            $tasaConversionClienteTop = $this->getTasaConversionCRM($clienteTopId);
+            $ticketPromedio = $this->getTicketPromedioCRM();
+            $frecuenciaPromedio = $this->getFrecuenciaPromedioCRM($clienteTopId);
+        }
 
         // ==============================================
         // KPI - TASA DE CONVERSION, PEDIDOS POR SUCURSAL, VENTAS POR VENDEDOR
@@ -488,32 +460,27 @@ class DashboardController extends Controller
         $tiempoPromedioCotizacionAPedido = 0;
         $tiempoPromedioPedidoAEntrega = 0;
 
-        // Verificar si el usuario es CRM (tiene el perfil CRM activo)
-        $esCrm = $user->es_crm ?? false;
+        // La visibilidad y carga dependen únicamente de dashboard_preferencias.
+        $mostrarKpiTasaConversion = isset($datosCards['kpi_tasa_conversion']);
+        $mostrarKpiPedidosSucursal = isset($datosCards['kpi_pedidos_sucursal']);
+        $mostrarKpiVentasVendedor = isset($datosCards['kpi_ventas_vendedor']);
+        $mostrarKpiTiemposPromedio = isset($datosCards['kpi_tiempos_promedio']);
 
-        if ($tienePermisoVentas && $esCrm) {
-            // Conservar el acceso existente y consultar solo los indicadores habilitados.
-            $mostrarKpiTasaConversion = isset($datosCards['kpi_tasa_conversion']);
-            $mostrarKpiPedidosSucursal = isset($datosCards['kpi_pedidos_sucursal']);
-            $mostrarKpiVentasVendedor = isset($datosCards['kpi_ventas_vendedor']);
-            $mostrarKpiTiemposPromedio = isset($datosCards['kpi_tiempos_promedio']);
-
-            if ($mostrarKpiTasaConversion) {
-                $tasaConversionData = $this->getTasaConversionGeneral();
-                $tasaConversion = $tasaConversionData->tasa;
-            }
-            if ($mostrarKpiPedidosSucursal) {
-                $pedidosSucursal = $this->getPedidosPorSucursal();
-            }
-            if ($mostrarKpiVentasVendedor) {
-                $ventasVendedor = $this->getVentasPorVendedor();
-            }
-            if ($mostrarKpiTiemposPromedio) {
-                $tiempoPromedioCotizacionAPedido = $this->getTiempoPromedioCotizacionAPedido();
-                $tiempoPromedioPedidoAEntrega = $this->getTiempoPromedioPedidoAEntrega();
-            }
+        if ($mostrarKpiTasaConversion) {
+            $tasaConversionData = $this->getTasaConversionGeneral();
+            $tasaConversion = $tasaConversionData->tasa;
         }
-                
+        if ($mostrarKpiPedidosSucursal) {
+            $pedidosSucursal = $this->getPedidosPorSucursal();
+        }
+        if ($mostrarKpiVentasVendedor) {
+            $ventasVendedor = $this->getVentasPorVendedor();
+        }
+        if ($mostrarKpiTiemposPromedio) {
+            $tiempoPromedioCotizacionAPedido = $this->getTiempoPromedioCotizacionAPedido();
+            $tiempoPromedioPedidoAEntrega = $this->getTiempoPromedioPedidoAEntrega();
+        }
+
         // ==============================================
         // RETORNAR VISTA CON TODAS LAS VARIABLES
         // ==============================================
