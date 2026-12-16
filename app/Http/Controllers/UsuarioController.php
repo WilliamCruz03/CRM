@@ -271,9 +271,10 @@ class UsuarioController extends Controller
             'fecha_nacimiento' => 'nullable|date',
             'usuario' => 'required|string|max:15|unique:sqlsrvM.personal_empresa,usuario,' . $id . ',id_personal_empresa',
             'password' => 'nullable|string|max:30',
-            'passw' => 'nullable|string|min:3',
+            'passw' => 'nullable|string|min:3|max:30',
         ], [
             'passw.min' => 'La contraseña debe tener al menos 3 caracteres',
+            'passw.max' => 'La contraseña no debe exceder los 30 caracteres',
             'usuario.unique' => 'Este nombre de usuario ya está registrado',
             'Nombre.required' => 'El nombre es obligatorio',
             'ApPaterno.required' => 'El apellido paterno es obligatorio',
@@ -307,7 +308,9 @@ class UsuarioController extends Controller
 
         // Si se envió nueva contraseña
         if (!empty($validated['passw'])) {
+            // El mutador del modelo genera el hash de passw; ambas columnas se guardan juntas.
             $datosActualizar['passw'] = $validated['passw'];
+            $datosActualizar['password'] = $validated['passw'];
         }
 
         try {
@@ -321,11 +324,55 @@ class UsuarioController extends Controller
             ]);
             
         } catch (\Exception $e) {
-            \Log::error('Error al actualizar usuario: ' . $e->getMessage());
+            // Una excepción SQL puede incluir la contraseña en sus parámetros.
+            \Log::error('Error al actualizar usuario', ['id_usuario' => $id, 'tipo' => get_class($e)]);
             return response()->json([
                 'success' => false,
-                'message' => 'Error al actualizar usuario: ' . $e->getMessage()
+                'message' => 'No se pudo actualizar el usuario. Intenta nuevamente.'
             ], 500);
+        }
+    }
+
+    public function editPassword(int $id): JsonResponse
+    {
+        abort_unless(auth()->user()->puede('seguridad', 'usuarios', 'editar'), 403);
+
+        $usuario = PersonalEmpresa::findOrFail($id);
+
+        // Consulta exclusiva del modal autorizado; el listado y la edición general ocultan credenciales.
+        return response()->json([
+            'nombre' => $usuario->nombre_completo,
+            'usuario' => $usuario->usuario,
+            'password' => $usuario->getRawOriginal('password'),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function updatePassword(Request $request, int $id): JsonResponse
+    {
+        abort_unless(auth()->user()->puede('seguridad', 'usuarios', 'editar'), 403);
+
+        $datos = $request->validate([
+            'passw' => 'required|string|min:3|max:30|confirmed',
+            'passw_confirmation' => 'required|string|max:30',
+        ], [
+            'passw.required' => 'Ingresa una contraseña.',
+            'passw.min' => 'La contraseña debe tener al menos 3 caracteres.',
+            'passw.max' => 'La contraseña no debe exceder los 30 caracteres.',
+            'passw.confirmed' => 'Las contraseñas no coinciden.',
+            'passw_confirmation.required' => 'Confirma la contraseña.',
+            'passw_confirmation.max' => 'La confirmación no debe exceder los 30 caracteres.',
+        ]);
+        $usuario = PersonalEmpresa::findOrFail($id);
+
+        try {
+            // El mutador genera el hash; ambos valores se guardan en una sola actualización.
+            $usuario->update(['password' => $datos['passw'], 'passw' => $datos['passw']]);
+
+            return response()->json(['message' => 'Contraseña actualizada correctamente.']);
+        } catch (\Exception $e) {
+            \Log::error('Error al cambiar contraseña de usuario', ['id_usuario' => $id, 'tipo' => get_class($e)]);
+
+            return response()->json(['message' => 'No se pudo cambiar la contraseña. Revisa el usuario antes de reintentar.'], 500);
         }
     }
 

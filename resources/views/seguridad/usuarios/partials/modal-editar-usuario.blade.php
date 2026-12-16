@@ -47,7 +47,7 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nueva Contraseña</label>
                             <div style="position: relative;">
-                                <input type="password" class="form-control" id="edit_passw" name="passw" placeholder="Dejar vacío para no cambiar" autocomplete="new-password" style="padding-right: 45px;">
+                                <input type="password" class="form-control" id="edit_passw" name="passw" minlength="3" maxlength="30" placeholder="Dejar vacío para no cambiar" autocomplete="new-password" style="padding-right: 45px;">
                                 <button type="button" id="toggleEditPasswBtn" style="
                                     position: absolute;
                                     right: 0;
@@ -68,7 +68,7 @@
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
-                            <small class="text-muted">********</small>
+                            <small class="text-muted">De 3 a 30 caracteres. Déjala vacía para conservar la contraseña actual.</small>
                         </div>
                     </div>
 
@@ -193,6 +193,7 @@ function cargarDatosUsuario(id) {
     }
     
     loadingUsuarioEdit = true;
+    document.getElementById('edit_passw').value = '';
     
     fetch(`/seguridad/usuarios/${id}/edit`, {
         headers: { 
@@ -315,6 +316,10 @@ window.guardarEdicionUsuario = function() {
     // Validar contraseña solo si se está cambiando
     if (formData.passw && formData.passw.length < 3) {
         if (window.mostrarToast) window.mostrarToast('La contraseña debe tener al menos 3 caracteres', 'warning');
+        return;
+    }
+    if (formData.passw && formData.passw.length > 30) {
+        if (window.mostrarToast) window.mostrarToast('La contraseña no debe exceder los 30 caracteres', 'warning');
         return;
     }
 

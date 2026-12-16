@@ -65,6 +65,9 @@
 <!-- Modals -->
 @include('seguridad.usuarios.partials.modal-nuevo-usuario')
 @include('seguridad.usuarios.partials.modal-editar-usuario')
+@if($permisos['editar'])
+    @include('seguridad.usuarios.partials.modal-password-usuario')
+@endif
 @endsection
 
 @push('scripts')
@@ -243,8 +246,13 @@ function mostrarResultadosUsuarios(usuarios) {
                     <span class="badge ${estadoBadge}">${estado}</span>
                 </td>
                 <td>
-                    <div class="btn-group" role="group">
+                    <div class="d-inline-flex flex-wrap align-items-center gap-1" role="group">
                         ${puedeEditar ? `
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-action text-nowrap flex-shrink-0"
+                                data-bs-toggle="modal" data-bs-target="#modalCambiarPasswordUsuario"
+                                data-usuario-id="${usuario.id_personal_empresa}" title="Cambiar contraseña">
+                            <i class="bi bi-key"></i> Cambiar Contraseña
+                        </button>
                         <button type="button" class="btn btn-sm btn-outline-primary btn-action"
                                 data-bs-toggle="modal"
                                 data-bs-target="#modalEditarUsuario"

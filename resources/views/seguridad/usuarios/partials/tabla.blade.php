@@ -31,8 +31,13 @@
                                 @endif
                             </td>
                             <td>
-                                <div class="btn-group" role="group">
+                                <div class="d-inline-flex flex-wrap align-items-center gap-1" role="group">
                                     @if($puedeEditar)
+                                    <button type="button" class="btn btn-sm btn-outline-secondary btn-action text-nowrap flex-shrink-0"
+                                            data-bs-toggle="modal" data-bs-target="#modalCambiarPasswordUsuario"
+                                            data-usuario-id="{{ $usuario->id_personal_empresa }}" title="Cambiar contraseña">
+                                        <i class="bi bi-key"></i> Cambiar Contraseña
+                                    </button>
                                     <button type="button" class="btn btn-sm btn-outline-primary btn-action"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modalEditarUsuario"

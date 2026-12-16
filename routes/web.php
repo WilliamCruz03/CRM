@@ -433,6 +433,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/repartidores', [UsuarioController::class, 'repartidoresLista'])->name('repartidores');
         Route::post('/', [UsuarioController::class, 'store'])->name('store');
         Route::get('/{id}/edit', [UsuarioController::class, 'edit'])->name('edit');
+        Route::get('/{id}/password', [UsuarioController::class, 'editPassword'])->name('password.edit');
+        Route::patch('/{id}/password', [UsuarioController::class, 'updatePassword'])->name('password.update');
         Route::put('/{id}', [UsuarioController::class, 'update'])->name('update');
         Route::delete('/{id}', [UsuarioController::class, 'destroy'])->name('destroy');
     });
