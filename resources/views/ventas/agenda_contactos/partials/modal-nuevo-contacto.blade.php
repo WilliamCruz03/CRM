@@ -1,5 +1,5 @@
 <!-- Modal Nuevo Contacto -->
-<div class="modal fade" id="modalNuevoContacto" tabindex="-1" data-bs-backdrop="static">
+<div class="modal fade crm-agenda-formulario" id="modalNuevoContacto" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
@@ -26,9 +26,12 @@
                     </div>
                     
                     <!-- Cliente seleccionado -->
-                    <div id="clienteSeleccionadoNuevo" class="alert alert-info mt-2" style="display: none;">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div id="clienteInfoNuevo"></div>
+                    <div id="clienteSeleccionadoNuevo" class="agenda-cliente mt-2" style="display: none;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                            <div class="d-flex align-items-start gap-3 agenda-cliente-seleccionado">
+                                <i class="bi bi-person-circle agenda-cliente-icono"></i>
+                                <div id="clienteInfoNuevo" class="agenda-cliente-datos"></div>
+                            </div>
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limpiarClienteNuevo()">
                                 <i class="bi bi-x-circle"></i> Cambiar
                             </button>
@@ -45,13 +48,13 @@
                         <input type="text" class="form-control" id="asunto_nuevo" placeholder="Ingrese el asunto" required>
                     </div>
                     
-                    <div class="row">
+                    <div class="row agenda-programacion">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Fecha <span class="text-danger">*</span></label>
+                            <label class="form-label"><i class="bi bi-calendar3 me-1"></i> Fecha <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="fecha_nuevo" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Hora <span class="text-danger">*</span></label>
+                            <label class="form-label"><i class="bi bi-clock me-1"></i> Hora <span class="text-danger">*</span></label>
                             <input type="time" class="form-control" id="hora_nuevo" required>
                         </div>
                     </div>

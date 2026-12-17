@@ -29,24 +29,46 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container-fluid">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <div class="d-flex justify-content-between align-items-center">
+    <style>
+        .asignacion-repartidores .asignacion-marco { border: 0; background: transparent; box-shadow: none; }
+        .asignacion-repartidores .asignacion-encabezado { padding: 0 0 24px; border: 0; background: transparent; }
+        .asignacion-repartidores .asignacion-encabezado h5 { font-size: 1.35rem; font-weight: 600; color: #243449; }
+        .asignacion-repartidores .asignacion-encabezado h5 .bi { color: #005b9f; margin-right: 8px; }
+        .asignacion-repartidores .asignacion-contenido { padding: 0; }
+        .asignacion-repartidores .asignacion-contenido > .card { border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: none; }
+        .asignacion-repartidores .asignacion-contenido > .card > .card-header { padding: 18px 24px; gap: 12px; border-bottom: 1px solid #e2e8f0; border-radius: 12px 12px 0 0; }
+        .asignacion-repartidores .card-header h6 { line-height: 1.5; color: #243449; }
+        .asignacion-repartidores .card-header h6 .bi { color: #005b9f; margin-right: 8px; }
+        .asignacion-repartidores .table > :not(caption) > * > * { padding: 16px 20px !important; }
+        .asignacion-repartidores .table thead th { background: #f7f9fc; color: #596579; font-size: .8125rem; font-weight: 600 !important; white-space: nowrap; }
+        .asignacion-repartidores .table tbody td { color: #243449; }
+        .asignacion-repartidores #tablaPedidosCRM :is(th, td):nth-child(6),
+        .asignacion-repartidores #tablaPedidosPendientes :is(th, td):nth-child(6) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .asignacion-repartidores .asignacion-acciones { border-top: 1px solid #e2e8f0; padding-top: 24px; }
+        @media (max-width: 575.98px) {
+            .asignacion-repartidores .asignacion-contenido > .card > .card-header { padding: 16px; }
+            .asignacion-repartidores .table > :not(caption) > * > * { padding: 12px 16px !important; }
+            .asignacion-repartidores .asignacion-acciones > .btn { width: 100%; }
+        }
+    </style>
+    <div class="container-fluid asignacion-repartidores">
+        <div class="card asignacion-marco">
+            <div class="card-header asignacion-encabezado">
+                <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center">
                     <h5 class="mb-0">
                         <i class="bi bi-person-badge"></i> {{ $titulo }}
                     </h5>
-                    <div>
-                        <button type="button" class="btn btn-sm btn-outline-light me-2" id="btnRefrescarAsignacion">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnRefrescarAsignacion">
                             <i class="bi bi-arrow-repeat"></i> Refrescar
                         </button>
-                        <a href="{{ route('ventas.pedidos.index') }}" class="btn btn-light btn-sm">
+                        <a href="{{ route('ventas.pedidos.index') }}" class="btn btn-outline-secondary btn-sm">
                             <i class="bi bi-arrow-left"></i> Volver
                         </a>
                     </div>
                 </div>
             </div>
-            <div class="card-body">
+            <div class="card-body asignacion-contenido">
 
                 <!-- REPARTIDORES DISPONIBLES -->
                 <div class="card mb-4">
@@ -204,7 +226,7 @@
                 </div>
 
                 <!-- BOTONES DE ACCIÓN -->
-                <div class="d-flex flex-wrap justify-content-end gap-2 mb-4">
+                <div class="d-flex flex-wrap justify-content-end gap-2 mb-4 asignacion-acciones">
                     @if($esCRM)
                         <button type="button" class="btn btn-primary" id="btnAsignar" disabled>
                             <i class="bi bi-person-badge"></i> Asignar repartidor a pedidos seleccionados

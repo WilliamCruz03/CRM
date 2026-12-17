@@ -1,5 +1,5 @@
 <!-- Modal Editar Contacto -->
-<div class="modal fade" id="modalEditarContacto" tabindex="-1" data-bs-backdrop="static">
+<div class="modal fade crm-agenda-formulario" id="modalEditarContacto" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
@@ -17,10 +17,15 @@
                     
                     <div class="mb-3">
                         <label class="form-label">Cliente <span class="text-danger">*</span></label>
-                        <div class="alert alert-info">
-                            <strong id="cliente_nombre_edit"></strong>
-                            <br><small id="cliente_contacto_edit" class="text-muted"></small>
-                            <br><small id="cliente_direccion_edit" class="text-muted"></small>
+                        <div class="agenda-cliente">
+                            <div class="d-flex align-items-start gap-3">
+                                <i class="bi bi-person-circle agenda-cliente-icono"></i>
+                                <div class="flex-grow-1 agenda-cliente-datos">
+                                    <strong id="cliente_nombre_edit" class="d-block"></strong>
+                                    <small id="cliente_contacto_edit" class="text-muted d-block mt-1"></small>
+                                    <small id="cliente_direccion_edit" class="text-muted d-block mt-1"></small>
+                                </div>
+                            </div>
                         </div>
                         <small class="text-muted">El cliente no se puede modificar en edición. Si necesita cambiar el cliente, cree una nueva agenda.</small>
                     </div>
@@ -30,13 +35,13 @@
                         <input type="text" class="form-control" id="asunto_edit" placeholder="Ingrese el asunto" required>
                     </div>
                     
-                    <div class="row">
+                    <div class="row agenda-programacion">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Fecha <span class="text-danger">*</span></label>
+                            <label class="form-label"><i class="bi bi-calendar3 me-1"></i> Fecha <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="fecha_edit" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Hora <span class="text-danger">*</span></label>
+                            <label class="form-label"><i class="bi bi-clock me-1"></i> Hora <span class="text-danger">*</span></label>
                             <input type="time" class="form-control" id="hora_edit" required>
                         </div>
                     </div>

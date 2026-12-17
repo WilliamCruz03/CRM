@@ -2173,3 +2173,200 @@ body {
     font-size: 1.35rem;
     flex-shrink: 0;
 }
+
+/* Detalles de reportes: compras, tickets, cotizaciones y pedidos. */
+.crm-report-detail > .row:first-child > .col-12 > .card {
+    margin-bottom: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: none;
+}
+.crm-report-detail > .row:first-child .card-header {
+    background: #fff;
+    border-bottom: 0;
+    border-radius: 12px;
+    gap: 16px;
+}
+.crm-report-detail > .row:first-child .card-title {
+    flex: 1 1 320px;
+    min-width: 0;
+    font-size: 1.125rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+.crm-report-detail > .row:first-child .card-title strong {
+    font-weight: 600;
+    color: #243449;
+}
+.crm-report-detail > .row:first-child .card-title small {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: .875rem;
+    color: #596579;
+}
+.crm-report-detail > .row:first-child .card-title > .bi { color: #005b9f; }
+.crm-report-detail > .row:first-child .card-header > div { flex-shrink: 0; }
+.crm-report-detail > .row:first-child .btn { padding: 8px 14px; }
+.crm-report-detail > .row > [class*="col-"] > .alert-info {
+    background: #f7f9fc;
+    border: 1px solid #e2e8f0;
+    color: #344256;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    line-height: 1.8;
+}
+.crm-report-detail > .row > [class*="col-"] > .alert-info > .bi { color: #005b9f; margin-right: 6px; }
+.crm-report-detail .small-box {
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    height: calc(100% - 24px);
+}
+.crm-report-detail .small-box .inner h3 { line-height: 1.5; margin-bottom: 10px; }
+.crm-report-detail .small-box .inner p { line-height: 1.5; }
+.crm-report-detail .small-box .inner > small { display: block; margin-top: 8px; }
+.crm-report-detail .nav-tabs-custom {
+    gap: 8px;
+    margin-top: 4px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #d7e0e9;
+}
+.crm-report-detail .nav-tabs-custom .nav-link {
+    padding: 12px 18px;
+    color: #526477;
+    font-weight: 500;
+    border-radius: 8px 8px 0 0;
+}
+.crm-report-detail .nav-tabs-custom .nav-link.active { color: #005b9f; background: #edf4fa; }
+.crm-report-detail .nav-tabs-custom .nav-link:hover { color: #005b9f; background: #f7f9fc; }
+.crm-report-detail .table-responsive { margin-bottom: 8px; }
+.crm-report-detail .table > :not(caption) > * > * { padding: 14px 16px; vertical-align: middle; }
+.crm-report-detail .table > thead > tr > th {
+    background: #f7f9fc;
+    color: #526477;
+    font-size: .8125rem;
+    font-weight: 600;
+    border-bottom-color: #d7e0e9;
+}
+.crm-report-detail .table > thead .btn-link {
+    font-size: inherit;
+    font-weight: 600;
+    text-align: inherit;
+    line-height: 1.5;
+}
+.crm-report-detail .table > thead :is(a, button):focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 3px;
+}
+.crm-report-detail .table > thead .bi { margin-left: 4px; }
+.crm-report-detail .table :is(.text-end, .text-center, [data-valor]) { font-variant-numeric: tabular-nums; }
+.crm-report-detail .table tfoot { font-weight: 600; background: #f7f9fc; }
+.crm-report-detail .card > .card-body { padding: 24px; }
+@media (max-width: 575.98px) {
+    .crm-report-detail > .row:first-child .card-header,
+    .crm-report-detail .card > .card-body { padding: 16px; }
+    .crm-report-detail > .row:first-child .card-title { flex-basis: 100%; }
+    .crm-report-detail .small-box { padding: 18px; }
+    .crm-report-detail .nav-tabs-custom .nav-link { padding: 10px 12px; }
+    .crm-report-detail .table > :not(caption) > * > * { padding: 12px; }
+}
+
+/* Agenda: presentación compartida por los formularios de alta y edición. */
+.crm-agenda-formulario .modal-content { border-radius: 12px; overflow: hidden; }
+.crm-agenda-formulario .modal-header,
+.crm-agenda-formulario .modal-body { padding: 20px 24px; }
+.crm-agenda-formulario .modal-title { font-weight: 600; }
+.crm-agenda-formulario .modal-footer { padding: 16px 24px; gap: 8px; }
+.crm-agenda-formulario .form-label { font-size: .875rem; font-weight: 600; color: #344256; }
+.crm-agenda-formulario form > .mb-3 { margin-bottom: 24px !important; }
+.crm-agenda-formulario .agenda-cliente {
+    background: #f7f9fc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 10px;
+}
+.crm-agenda-formulario .agenda-cliente-icono { color: #005b9f; font-size: 1.75rem; line-height: 1.2; flex-shrink: 0; }
+.crm-agenda-formulario .agenda-cliente-datos { min-width: 0; overflow-wrap: anywhere; }
+.crm-agenda-formulario .agenda-cliente-datos strong { color: #243449; font-size: 1.0625rem; }
+.crm-agenda-formulario .agenda-cliente-seleccionado { flex: 1 1 220px; min-width: 0; }
+.crm-agenda-formulario .agenda-programacion { padding-top: 20px; border-top: 1px solid #e2e8f0; margin-top: 0; }
+.crm-agenda-formulario .agenda-programacion .form-label .bi { color: #005b9f; }
+.crm-agenda-formulario .agenda-programacion .form-control { font-variant-numeric: tabular-nums; }
+.crm-agenda-formulario .list-group-item { padding: 14px 16px; }
+@media (max-width: 575.98px) {
+    .crm-agenda-formulario .modal-header,
+    .crm-agenda-formulario .modal-body,
+    .crm-agenda-formulario .modal-footer { padding: 16px; }
+    .crm-agenda-formulario .agenda-cliente { padding: 14px; }
+}
+
+/* Detalles de cotizaciones y pedidos: estilos limitados a estos modales. */
+.crm-detalle-documento .modal-content {
+    border-radius: 12px;
+    overflow: hidden;
+}
+.crm-detalle-documento .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.crm-detalle-documento .modal-header:not(.bg-info) { background: #fff; color: #243449; }
+.crm-detalle-documento .modal-header.text-white .modal-title .bi { color: inherit; }
+.crm-detalle-documento .modal-title { font-weight: 600; }
+.crm-detalle-documento .modal-title .bi,
+.crm-detalle-documento h6 .bi { color: #005b9f; margin-right: 8px; }
+.crm-detalle-documento .modal-body { padding: 24px; }
+.crm-detalle-documento .modal-body label { display: block; margin-bottom: 6px; }
+.crm-detalle-documento .modal-body p { margin-bottom: 0; overflow-wrap: anywhere; }
+.crm-detalle-documento .documento-resumen {
+    background: #f7f9fc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 4px 8px 20px;
+}
+.crm-detalle-documento .documento-resumen p { font-variant-numeric: tabular-nums; }
+.crm-detalle-documento .documento-cliente,
+.crm-detalle-documento .documento-entrega {
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.crm-detalle-documento .documento-cliente [id="ver_cliente"] {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: #243449;
+}
+.crm-detalle-documento .documento-auditoria { font-size: .875rem; }
+.crm-detalle-documento .nav-tabs { gap: 8px; margin-bottom: 24px !important; }
+.crm-detalle-documento .nav-tabs .nav-link { padding: 12px 16px; }
+.crm-detalle-documento .table-responsive {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+.crm-detalle-documento .table > :not(caption) > * > * { padding: 12px 14px; }
+.crm-detalle-documento .table thead th {
+    background: #f7f9fc;
+    color: #596579;
+    font-size: .8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.crm-detalle-documento .table tfoot td { background: #f7f9fc; border-bottom: 0; }
+.crm-detalle-documento .table [id="ver_total"] {
+    color: #005b9f;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.crm-detalle-documento .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+@media (max-width: 575.98px) {
+    .crm-detalle-documento .modal-header,
+    .crm-detalle-documento .modal-body,
+    .crm-detalle-documento .modal-footer { padding: 16px; }
+    .crm-detalle-documento .nav-tabs .nav-link { padding: 10px; }
+}

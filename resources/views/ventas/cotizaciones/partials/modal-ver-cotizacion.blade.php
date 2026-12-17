@@ -6,7 +6,7 @@
 @endphp
 
 <!-- Modal Ver Cotización -->
-<div class="modal fade" id="modalVerCotizacion" tabindex="-1" data-bs-backdrop="static">
+<div class="modal fade crm-detalle-documento" id="modalVerCotizacion" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
@@ -33,7 +33,7 @@
                 <div class="tab-content">
                     <!-- Tab Información (incluye productos) -->
                     <div class="tab-pane fade show active" id="info" role="tabpanel">
-                        <div class="row mb-4">
+                        <div class="row g-3 mb-4 documento-resumen">
                             <div class="col-md-3">
                                 <label class="text-muted small">Folio</label>
                                 <p class="fw-bold" id="ver_folio">-</p>
@@ -46,11 +46,15 @@
                                 <label class="text-muted small">Fecha creación</label>
                                 <p id="ver_fecha_creacion">-</p>
                             </div>
+                            <div class="col-md-3">
+                                <label class="text-muted small">Sucursal asignada</label>
+                                <p id="ver_sucursal">-</p>
+                            </div>
                         </div>
                         
                         <!-- Quien creo o modifico la cotización (solo CRM) -->
                         @if($esCRM)
-                        <div class="row mb-4">
+                        <div class="row g-3 mb-4 documento-auditoria">
                             <div class="col-md-4">
                                 <small class="text-muted">Creado por:</small>
                                 <p class="mb-0 fw-bold" id="detalle_creado_por">-</p>
@@ -64,17 +68,9 @@
                         </div>
                         @endif
 
-                        <!-- Sucursal asignada (visible para todos) -->
-                        <div class="row mb-4">
-                            <div class="col-md-12">
-                                <label class="text-muted small">Sucursal asignada</label>
-                                <p id="ver_sucursal">-</p>
-                            </div>
-                        </div>
-
                         <!-- Datos del cliente -->
-                        <div class="row mb-4">
-                        <label class="text-muted"><b>Datos del Cliente</b></label>
+                        <div class="row g-3 mb-4 documento-cliente">
+                            <div class="col-12"><h6 class="mb-0"><i class="bi bi-person"></i> Datos del Cliente</h6></div>
                             <div class="col-md-4">
                                 <label class="text-muted small">Nombre</label>
                                 <p class="fw-bold" id="ver_cliente">-</p>
@@ -90,7 +86,7 @@
                             </div>
                         </div>
 
-                        <div class="row mb-4">
+                        <div class="row g-3 mb-4">
                             <div class="col-md-4">
                                 <label class="text-muted small">Fase</label>
                                 <p><span id="ver_fase_badge" class="badge">-</span></p>
@@ -114,7 +110,7 @@
                         <div class="mt-4">
                             <h6 class="mb-3">Productos</h6>
                             <div class="table-responsive">
-                                <table class="table table-bordered table-sm">
+                                <table class="table table-hover align-middle mb-0">
                                     <thead class="table-light">
                                         <tr>
                                             <th>#</th>
@@ -125,7 +121,8 @@
                                             <th class="text-end">Descuento</th>
                                             <th class="text-end">Importe</th>
                                             <th>Convenio</th>
-                                        </thead>
+                                        </tr>
+                                    </thead>
                                     <tbody id="ver_articulos_body">
                                         <tr><td colspan="9" class="text-center py-4">Cargando...</td></tr>
                                     </tbody>
@@ -154,7 +151,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
@@ -162,24 +159,24 @@
 
 <style>
     /* Estilos para el acordeón de versiones */
-    .accordion-button:not(.collapsed) {
+    #modalVerCotizacion .accordion-button:not(.collapsed) {
         background-color: #e8f4f8;
         color: #2c3e50;
     }
     
-    .accordion-button:focus {
+    #modalVerCotizacion .accordion-button:focus {
         box-shadow: none;
         border-color: rgba(0,0,0,.125);
     }
     
-    .accordion-item {
+    #modalVerCotizacion .accordion-item {
         margin-bottom: 8px;
         border: 1px solid rgba(0,0,0,.125);
         border-radius: 6px;
         overflow: hidden;
     }
     
-    .accordion-button .badge {
+    #modalVerCotizacion .accordion-button .badge {
         font-size: 11px;
     }
 </style>

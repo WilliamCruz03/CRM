@@ -4,19 +4,37 @@
 @section('page-title', 'Datos del Cliente')
 
 @section('content')
-<div class="container-fluid">
+<style>
+    .cliente-detalle > .card { border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: none; margin-bottom: 24px; }
+    .cliente-detalle > .card > .card-header { padding: 18px 24px; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; border-radius: 12px 12px 0 0; font-weight: 600; }
+    .cliente-detalle .card-header > span > .bi { color: #005b9f; margin-right: 8px; }
+    .cliente-detalle .cliente-ficha { padding: 24px; }
+    .cliente-detalle .cliente-ficha > .row { --bs-gutter-y: 20px; }
+    .cliente-detalle .cliente-ficha > .row + .row { margin-top: 24px !important; }
+    .cliente-detalle .cliente-contacto, .cliente-detalle .cliente-ubicacion { border-top: 1px solid #e2e8f0; padding-top: 4px; }
+    .cliente-detalle .info-label { color: #596579; font-size: .8125rem; margin-bottom: 6px; }
+    .cliente-detalle .info-value { color: #243449; overflow-wrap: anywhere; }
+    .cliente-detalle .cliente-nombre { font-size: 1.35rem; line-height: 1.4; font-weight: 600; margin-bottom: 0; }
+    .cliente-detalle .table > :not(caption) > * > * { padding: 15px 24px; vertical-align: middle; }
+    .cliente-detalle .table thead th { background: #f7f9fc; color: #596579; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+    @media (max-width: 575.98px) {
+        .cliente-detalle .cliente-ficha, .cliente-detalle > .card > .card-header { padding: 18px; }
+        .cliente-detalle .table > :not(caption) > * > * { padding: 12px 16px; }
+        .cliente-detalle .cliente-nombre { font-size: 1.15rem; }
+    }
+</style>
+<div class="container-fluid cliente-detalle">
     <!-- Botones de navegación -->
-    <div class="mt-4">
-        <a href="{{ route('clientes.index') }}" class="btn btn-secondary">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="page-header mb-0">
+            <h3><i class="bi bi-person-vcard"></i> Datos del Cliente</h3>
+            <p class="text-muted mb-0">Gestiona el historial médico y datos del cliente</p>
+        </div>
+        <a href="{{ route('clientes.index') }}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> Volver al listado
         </a>
     </div>
     
-    <div class="page-header">
-        <br>
-        <h3><i class="bi bi-person-vcard"></i> Datos del Cliente</h3>
-        <p class="text-muted">Gestiona el historial médico y datos del cliente</p>
-    </div>
 
     @php
         $puedeEditar = auth()->user()->puede('clientes', 'directorio', 'editar');
@@ -26,9 +44,9 @@
     <!-- Información básica del cliente -->
     <div class="card mb-4">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-info-circle text-warning"></i> Información del Cliente</span>
+            <span><i class="bi bi-info-circle"></i> Información del Cliente</span>
             @if($puedeEditar)
-            <button type="button" class="btn btn-warning" id="btnEditarCliente"
+            <button type="button" class="btn btn-primary" id="btnEditarCliente"
                     data-bs-toggle="modal"
                     data-bs-target="#modalEditarCliente"
                     data-cliente-id="{{ $cliente->id_Cliente }}"
@@ -37,17 +55,17 @@
             </button>
             @endif
         </div>
-        <div class="card-body">
+        <div class="card-body cliente-ficha">
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-3 order-md-2">
                     <div class="info-label">Título</div>
                     <div class="info-value">{{ $cliente->titulo ?? 'No especificado' }}</div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6 order-first">
                     <div class="info-label">Nombre completo</div>
-                    <div class="info-value h5 mb-3">{{ $cliente->nombre_completo }}</div>
+                    <div class="info-value cliente-nombre">{{ $cliente->nombre_completo }}</div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3 order-md-3">
                     <div class="info-label">Status</div>
                     <div class="info-value">
                         @php
@@ -64,7 +82,7 @@
                 </div>
             </div>
             
-            <div class="row mt-3">
+            <div class="row mt-3 cliente-contacto">
                 <div class="col-md-4">
                     <div class="info-label">Teléfono principal</div>
                     <div class="info-value">
@@ -109,7 +127,7 @@
                 </div>
             </div>
 
-            <div class="row mt-3">
+            <div class="row mt-3 cliente-ubicacion">
                 <div class="col-md-3">
                     <div class="info-label">País</div>
                     <div class="info-value">{{ $cliente->pais->pais ?? '-' }}</div>

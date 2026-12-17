@@ -1,4 +1,4 @@
-<div class="modal fade" id="modalVerPedido" tabindex="-1" data-bs-backdrop="static">
+<div class="modal fade crm-detalle-documento" id="modalVerPedido" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
@@ -8,7 +8,7 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="row mb-4">
+                <div class="row g-3 mb-4 documento-resumen">
                     <div class="col-md-3">
                         <label class="text-muted small">Folio Pedido</label>
                         <p class="fw-bold" id="ver_folio_pedido">-</p>
@@ -27,7 +27,7 @@
                     </div>
                 </div>
 
-                <div class="row mb-4">
+                <div class="row g-3 mb-4 documento-cliente">
                     <div class="col-md-4">
                         <label class="text-muted small">Cliente</label>
                         <p class="fw-bold" id="ver_cliente">-</p>
@@ -42,14 +42,14 @@
                     </div>
                 </div>
 
-                <div class="row mb-4">
+                <div class="documento-entrega mb-4">
                     {{-- 
                     <div class="col-md-6">
                         <label class="text-muted small">Sucursal asignada (CRM)</label>
                         <p id="ver_sucursal_asignada">-</p>
                     </div>
                     --}}
-                    <div class="row mb-4">
+                    <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="text-muted small">Fecha de entrega sugerida</label>
                             <p id="ver_fecha_entrega_sugerida">-</p>
@@ -59,7 +59,7 @@
                             <p id="ver_fecha_entrega_real">-</p>
                         </div>
                     </div>
-                    <div class="row mb-4">
+                    <div class="row g-3">
                         <div class="col-md-6">
                             <label class="text-muted small">Folio Ticket</label>
                             <p id="ver_folio_ticket">-</p>
@@ -82,7 +82,7 @@
                 <div class="mt-4">
                     <h6 class="mb-3">Productos</h6>
                     <div class="table-responsive">
-                        <table class="table table-bordered table-sm">
+                        <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
                                     <th>#</th>
@@ -109,7 +109,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
