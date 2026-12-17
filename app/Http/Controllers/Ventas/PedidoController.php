@@ -1041,6 +1041,12 @@ class PedidoController extends Controller
                     'message' => 'El repartidor seleccionado no existe'
                 ], 400);
             }
+            if (!$repartidor->Activo) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'El repartidor seleccionado está inactivo y no puede recibir pedidos'
+                ], 400);
+            }
             
             // Verificar que la persona seleccionada sea repartidor
             if (!$repartidor->es_repartidor) {
@@ -1651,11 +1657,15 @@ class PedidoController extends Controller
             
             $hoy = now()->format('Y-m-d');
             
-            // CONSULTA DE REPARTIDORES CON HORARIO
-            $repartidoresQuery = PersonalEmpresa::whereIn('id_personal_empresa', function($q) use ($hoy) {
+            // Incluir los activos con horario esta semana (lunes a domingo), aunque hoy descansen.
+            $semana = now()->startOfWeek(\Carbon\Carbon::MONDAY);
+            $inicioSemana = $semana->toDateString();
+            $finSemana = $semana->copy()->addWeek()->toDateString();
+            $repartidoresQuery = PersonalEmpresa::activos()->whereIn('id_personal_empresa', function($q) use ($inicioSemana, $finSemana) {
                 $q->select('id_personal')
                     ->from('rh_personal_servicios_domicilio')
-                    ->where('fecha', $hoy);
+                    ->where('fecha', '>=', $inicioSemana)
+                    ->where('fecha', '<', $finSemana);
             });
             
             // FILTROS SEGÚN PERFIL DEL USUARIO ACTUAL
@@ -1695,7 +1705,7 @@ class PedidoController extends Controller
                 if ($recorridoActivo) {
                     $status = 'En recorrido';
                 } elseif (!$horario) {
-                    $status = 'Horario no asignado';
+                    $status = 'Descanso';
                 } elseif ($horaActual >= $horario->hora_entrada && $horaActual <= $horario->hora_salida) {
                     $status = 'Disponible';
                 } else {

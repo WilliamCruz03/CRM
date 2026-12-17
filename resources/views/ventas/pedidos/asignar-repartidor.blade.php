@@ -504,7 +504,8 @@
             const statusMap = {
                 'Disponible': { color: 'success', icon: 'bi-check-circle' },
                 'En recorrido': { color: 'warning', icon: 'bi-truck' },
-                'Fuera de horario': { color: 'secondary', icon: 'bi-clock' }
+                'Fuera de horario': { color: 'secondary', icon: 'bi-clock' },
+                'Descanso': { color: 'secondary', icon: 'bi-calendar-minus' }
             };
 
             let html = '';
