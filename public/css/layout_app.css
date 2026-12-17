@@ -2174,6 +2174,53 @@ body {
     flex-shrink: 0;
 }
 
+/* Sobre pedido: captura de artículos, sin alterar controles ni su posición. */
+#moduloSobrePedido :is(#formSobrePedido, #formClienteDirecto) :is(.form-control, .form-select),
+#moduloSobrePedido #buscarClienteDirecto {
+    min-height: 44px;
+    border-color: #b8c4d1;
+    border-radius: 8px;
+}
+#moduloSobrePedido :is(#formSobrePedido, #formClienteDirecto) :is(.form-control, .form-select):focus,
+#moduloSobrePedido #buscarClienteDirecto:focus {
+    border-color: var(--primary-color);
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+#moduloSobrePedido .input-group > #buscarClienteDirecto { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#formSobrePedido > .crm-form-section { margin-top: 24px; margin-bottom: 12px; }
+#formSobrePedido .captura-articulos-contenedor { border-radius: 12px !important; }
+#formSobrePedido .captura-articulos-tabla { min-width: 1020px; }
+#formSobrePedido .captura-articulos-tabla > :not(caption) > * > * { padding: 16px 14px; }
+#formSobrePedido .captura-articulos-tabla > thead th {
+    background: #f7f9fc;
+    color: #526477;
+    font-size: .8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom-color: #d7e0e9;
+}
+#formSobrePedido .captura-articulos-tabla > tbody > tr:focus-within > td {
+    background-color: #edf4fa;
+    --bs-table-bg-state: #edf4fa;
+    --bs-table-accent-bg: #edf4fa;
+}
+#formSobrePedido .captura-articulos-tabla td:nth-child(2) { width: 34%; min-width: 18rem !important; }
+#formSobrePedido .captura-articulos-tabla [name="cantidad"] { text-align: center; font-variant-numeric: tabular-nums; }
+#formSobrePedido .captura-articulos-tabla [name="precio_unitario"],
+#formSobrePedido #anticipoPedidoDirecto { text-align: right; font-variant-numeric: tabular-nums; }
+#formSobrePedido .captura-articulos-tabla .form-select:disabled {
+    background-color: #f1f3f5;
+    color: #596579;
+    border-color: #d7e0e9;
+    opacity: 1;
+}
+#formSobrePedido #totalesPedidoDirecto { line-height: 1.8; font-variant-numeric: tabular-nums; }
+@media (max-width: 575.98px) {
+    #formSobrePedido .captura-articulos-tabla > :not(caption) > * > * { padding: 14px 12px; }
+}
+
 /* Detalles de reportes: compras, tickets, cotizaciones y pedidos. */
 .crm-report-detail > .row:first-child > .col-12 > .card {
     margin-bottom: 8px;

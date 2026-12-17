@@ -100,9 +100,9 @@
                 </div>
                 <h6 class="crm-form-section">Artículos y anticipo</h6>
                 <p class="form-text mb-3">Busca el código de barras o captura la descripción si el artículo no está en catálogo. Indica la cantidad y el precio aproximado de cada artículo.</p>
-                <div class="table-responsive border rounded mb-2">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light"><tr><th>Código de barras</th><th>Descripción</th><th>Cantidad</th><th>Precio aproximado</th><th class="table-warning">
+                <div class="table-responsive border rounded mb-2 captura-articulos-contenedor">
+                    <table class="table table-hover align-middle mb-0 captura-articulos-tabla">
+                        <thead class="table-light"><tr><th>Código de barras</th><th>Descripción</th><th>Cantidad</th><th>Precio aproximado</th><th>
                             Categoría de descuento
                         </th><th>Acciones</th></tr></thead>
                         <tbody id="articulosSobrePedido"></tbody>
