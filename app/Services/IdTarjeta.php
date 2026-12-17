@@ -19,7 +19,7 @@ class IdTarjeta
     {
         $inicio = 23000; // Despues se cambiara por 1000
 
-        $claves = Cliente::pluck('idtarjetaclientefrecuente')
+        $claves = Cliente::query()->lockForUpdate()->pluck('idtarjetaclientefrecuente')
             ->filter(fn ($c) => is_numeric($c))
             ->map(fn ($c) => (int) $c)
             ->filter(fn ($c) => $c >= $inicio);
