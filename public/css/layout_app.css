@@ -2417,3 +2417,59 @@ body {
     .crm-detalle-documento .modal-footer { padding: 16px; }
     .crm-detalle-documento .nav-tabs .nav-link { padding: 10px; }
 }
+/* Atajo optativo para buscadores principales; no afecta búsquedas de detalles. */
+.search-box.crm-buscador-atajo {
+    --crm-atajo-ancho: 82px;
+    position: relative;
+}
+.search-box.crm-buscador-atajo .form-control {
+    padding-right: calc(var(--crm-atajo-ancho) + 48px);
+}
+.search-box.crm-buscador-atajo .crm-buscador-limpiar {
+    right: calc(var(--crm-atajo-ancho) + 20px);
+}
+.input-group > .search-box.crm-buscador-atajo {
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+    max-width: none;
+}
+.input-group > .search-box.crm-buscador-atajo .form-control {
+    padding-left: .75rem;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.crm-buscador-atajo .crm-buscador-tecla {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: var(--crm-atajo-ancho);
+    color: #6c757d;
+    font-size: .8125rem;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.crm-buscador-tecla kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    background: #f8f9fa;
+    color: #526477;
+    font-size: .8125rem;
+    box-shadow: none;
+}
+@media (max-width: 575.98px) {
+    .search-box.crm-buscador-atajo { --crm-atajo-ancho: 24px; }
+    .crm-buscador-atajo .crm-buscador-tecla > span { display: none; }
+}

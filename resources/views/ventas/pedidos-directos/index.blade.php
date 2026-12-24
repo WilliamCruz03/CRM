@@ -20,7 +20,13 @@
         <div class="card-body">
             <label for="buscarClienteDirecto" class="form-label">Buscar cliente por nombre o teléfono</label>
             <div class="input-group">
-                <input id="buscarClienteDirecto" type="search" class="form-control" autocomplete="off">
+                <div class="search-box crm-buscador-atajo">
+                    <input id="buscarClienteDirecto" type="text" class="form-control" autocomplete="off">
+                    <button type="button" class="bi bi-x-circle-fill crm-buscador-limpiar" id="limpiarBuscarClienteDirecto"
+                        style="position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; color: #6c757d; cursor: pointer; display: none; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1;"
+                        title="Limpiar búsqueda"></button>
+                    <span class="crm-buscador-tecla"><kbd>/</kbd><span>Buscar</span></span>
+                </div>
                 <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse"
                     data-bs-target="#altaClienteDirecto" aria-controls="altaClienteDirecto" aria-expanded="false">Nuevo cliente</button>
             </div>

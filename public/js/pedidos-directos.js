@@ -1,6 +1,7 @@
 (() => {
     const modulo = document.getElementById('moduloSobrePedido');
     const buscador = document.getElementById('buscarClienteDirecto');
+    const limpiarBuscadorCliente = document.getElementById('limpiarBuscarClienteDirecto');
     const resultados = document.getElementById('resultadosClienteDirecto');
     const seleccionado = document.getElementById('clienteDirectoSeleccionado');
     const tarjetaCliente = document.getElementById('tarjetaClienteDirecto');
@@ -220,11 +221,22 @@
 
     document.getElementById('quitarClienteDirecto')?.addEventListener('click', () => {
         buscador.value = '';
+
+        if (limpiarBuscadorCliente) limpiarBuscadorCliente.style.display = 'none';
+        buscador.dispatchEvent(new Event('input'));
+        buscador.focus();
+    });
+
+    limpiarBuscadorCliente?.addEventListener('click', () => {
+        buscador.value = '';
+
+        if (limpiarBuscadorCliente) limpiarBuscadorCliente.style.display = 'none';
         buscador.dispatchEvent(new Event('input'));
         buscador.focus();
     });
 
     buscador?.addEventListener('input', () => {
+        if (limpiarBuscadorCliente) limpiarBuscadorCliente.style.display = buscador.value.length ? '' : 'none';
         clearTimeout(demoraBusqueda);
         busqueda?.abort();
         resultados.replaceChildren();
@@ -278,6 +290,8 @@
             busqueda?.abort();
             elegirCliente(cliente);
             buscador.value = '';
+
+            if (limpiarBuscadorCliente) limpiarBuscadorCliente.style.display = 'none';
             formCliente.reset();
             bootstrap.Collapse.getOrCreateInstance(altaCliente, { toggle: false }).hide();
             avisar('Cliente registrado.', 'success');
@@ -421,6 +435,8 @@
         clearTimeout(demoraBusqueda);
         busqueda?.abort();
         buscador.value = '';
+
+        if (limpiarBuscadorCliente) limpiarBuscadorCliente.style.display = 'none';
         resultados.replaceChildren();
         seleccionado.textContent = '';
         tarjetaCliente.hidden = true;
@@ -594,6 +610,8 @@
         formPedido.reset();
         formPedido.elements.id_cliente.value = '';
         buscador.value = '';
+
+        if (limpiarBuscadorCliente) limpiarBuscadorCliente.style.display = 'none';
         seleccionado.textContent = '';
         tarjetaCliente.hidden = true;
         resultados.replaceChildren();

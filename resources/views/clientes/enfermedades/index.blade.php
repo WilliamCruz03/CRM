@@ -21,12 +21,13 @@
     <div class="row mb-4 crm-toolbar">
         <div class="col-md-6">
             @if($puedeVer)
-            <div class="search-box">
+            <div class="search-box crm-buscador-atajo">
                 <i class="bi bi-search"></i>
                 <input type="text" class="form-control" id="buscarPatologia" placeholder="Buscar patología..." autocomplete="off">
-                <button type="button" class="bi bi-x-circle-fill" id="limpiarBuscarPatologia" 
-                style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); z-index: 10; color: #6c757d; cursor: pointer; display: none; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1;"
+                <button type="button" class="bi bi-x-circle-fill crm-buscador-limpiar" id="limpiarBuscarPatologia"
+                style="position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; color: #6c757d; cursor: pointer; display: none; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1;"
                 title="Limpiar búsqueda"></button>
+                <span class="crm-buscador-tecla"><kbd>/</kbd><span>Buscar</span></span>
             </div>
             @endif
         </div>

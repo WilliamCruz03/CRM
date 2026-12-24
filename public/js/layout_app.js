@@ -388,6 +388,46 @@ document.addEventListener("DOMContentLoaded", function () {
 // SELECTOR DE RESULTADOS POR PÁGINA - GLOBAL
 // ============================================
 
+// Atajo reutilizable: solo los buscadores principales marcados con esta clase.
+(() => {
+    document.addEventListener('keydown', evento => {
+        if (!['/', 'Escape'].includes(evento.key) || evento.ctrlKey || evento.metaKey || evento.altKey
+            || evento.isComposing || evento.repeat || evento.defaultPrevented) return;
+
+        const destino = evento.target;
+        const activo = document.activeElement;
+        if (document.querySelector('.modal.show, .modal.showing, dialog[open]')) return;
+        if (evento.key === 'Escape') {
+            if (activo?.matches?.('.crm-buscador-atajo input') && !activo.matches(':disabled') && !activo.readOnly) {
+                evento.preventDefault();
+                if (activo.value.length) {
+                    activo.value = '';
+                    // Reutilizar la búsqueda y la limpieza de cada módulo:
+                    // también llega a listeners delegados de parciales AJAX.
+                    activo.dispatchEvent(new Event('input', {bubbles: true}));
+                } else {
+                    activo.blur();
+                }
+            }
+            return;
+        }
+        const estaEditando = elemento => elemento?.isContentEditable
+            || elemento?.closest?.('input, textarea, select, [role="textbox"]');
+        if (estaEditando(destino) || estaEditando(activo)) return;
+
+        const buscador = [...document.querySelectorAll('.crm-buscador-atajo input')].find(input =>
+            ['text', 'search'].includes(input.type) && !input.matches(':disabled') && !input.readOnly
+            && !input.closest('[inert]') && input.getClientRects().length
+            && !['hidden', 'collapse'].includes(getComputedStyle(input).visibility));
+        if (!buscador) return;
+
+        evento.preventDefault();
+        buscador.focus();
+        buscador.setSelectionRange(buscador.value.length, buscador.value.length);
+    });
+})();
+// Fin del atajo reutilizable de buscadores.
+
 // Valor actual de per_page (compartido entre vistas)
 window.perPageActual = 15;
 
