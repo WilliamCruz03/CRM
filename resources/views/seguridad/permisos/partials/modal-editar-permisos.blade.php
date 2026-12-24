@@ -459,6 +459,28 @@
                                     </div>
                                 </div>
 
+                                <!-- Seguimiento comercial: permisos independientes -->
+                                <div class="border-bottom pb-2 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong class="text-primary">Seguimiento comercial</strong>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="permiso_ventas_seguimiento_comercial_mostrar">
+                                            <label class="form-check-label small" for="permiso_ventas_seguimiento_comercial_mostrar">Mostrar/Ocultar</label>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6 col-sm-3"><div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="permiso_ventas_seguimiento_comercial_ver">
+                                            <label class="form-check-label" for="permiso_ventas_seguimiento_comercial_ver">Ver</label>
+                                        </div></div>
+                                        <div class="col-6 col-sm-3"><div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="permiso_ventas_seguimiento_comercial_crear">
+                                            <label class="form-check-label" for="permiso_ventas_seguimiento_comercial_crear">Contactar</label>
+                                        </div></div>
+                                    </div>
+                                    <p class="form-text mb-0 mt-2">Ver permite consultar clientes e historial. Contactar permite preparar mensajes y registrar contactos, resultados y anotaciones.</p>
+                                </div>
+
                                 <!-- Agenda Contactos -->
                                 <div>
                                     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -872,6 +894,26 @@ function setupMostrarDependencia(modulo, submodulo) {
 // ============================================
 // ACTUALIZAR INFORMACIÓN DE PERFILES
 // ============================================
+function setupSeguimientoComercialDependencias() {
+    const crear = document.getElementById('permiso_ventas_seguimiento_comercial_crear');
+    const ver = document.getElementById('permiso_ventas_seguimiento_comercial_ver');
+    if (!crear || !ver || crear.dataset.dependenciasConfiguradas) return;
+    crear.dataset.dependenciasConfiguradas = '1';
+    setupMostrarDependencia('ventas', 'seguimiento_comercial');
+    crear.addEventListener('change', () => {
+        if (crear.checked && !ver.checked) {
+            ver.checked = true;
+            ver.dispatchEvent(new Event('change'));
+        }
+    });
+    ver.addEventListener('change', () => {
+        if (!ver.checked && crear.checked) {
+            crear.checked = false;
+            crear.dispatchEvent(new Event('change'));
+        }
+    });
+}
+
 function actualizarInfoPerfilesPermisos(perfiles) {
     const infoContainer = document.getElementById('perfilesInfoPermisos');
     if (!infoContainer) return;
@@ -1072,6 +1114,9 @@ function cargarDatosPermisos(id) {
             
             setCheckbox('permiso_ventas_pedidos_anticipo_mostrar', permisos.ventas?.pedidos_anticipo?.mostrar);
             setCheckbox('permiso_ventas_sobre_pedido_mostrar', permisos.ventas?.sobre_pedido?.mostrar);
+            setCheckbox('permiso_ventas_seguimiento_comercial_mostrar', permisos.ventas?.seguimiento_comercial?.mostrar);
+            setCheckbox('permiso_ventas_seguimiento_comercial_ver', permisos.ventas?.seguimiento_comercial?.ver);
+            setCheckbox('permiso_ventas_seguimiento_comercial_crear', permisos.ventas?.seguimiento_comercial?.crear);
             setCheckbox('permiso_ventas_pedidos_anticipo_ver', permisos.ventas?.pedidos_anticipo?.ver);
             setCheckbox('permiso_ventas_sobre_pedido_ver', permisos.ventas?.sobre_pedido?.ver);
             setCheckbox('permiso_ventas_pedidos_anticipo_crear', permisos.ventas?.pedidos_anticipo?.crear);
@@ -1275,6 +1320,13 @@ window.guardarEdicionPermisos = function() {
                 editar: document.getElementById('permiso_ventas_sobre_pedido_editar')?.checked || false,
                 eliminar: document.getElementById('permiso_ventas_sobre_pedido_eliminar')?.checked || false
             },
+            seguimiento_comercial: {
+                mostrar: document.getElementById('permiso_ventas_seguimiento_comercial_mostrar')?.checked || false,
+                ver: document.getElementById('permiso_ventas_seguimiento_comercial_ver')?.checked || false,
+                crear: document.getElementById('permiso_ventas_seguimiento_comercial_crear')?.checked || false,
+                editar: false,
+                eliminar: false
+            },
             agenda_contactos: {
                 mostrar: document.getElementById('permiso_ventas_agenda_contactos_mostrar')?.checked || false,
                 ver: document.getElementById('permiso_ventas_agenda_contactos_ver')?.checked || false,
@@ -1428,6 +1480,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 setupMostrarDependencia('ventas', 'pedidos_anticipo');
                 setupMostrarDependencia('ventas', 'sobre_pedido');
                 setupMostrarDependencia('ventas', 'agenda_contactos');
+                setupSeguimientoComercialDependencias();
 
                 setupPermisoDependencia('seguridad', 'usuarios');
                 setupPermisoDependencia('seguridad', 'permisos');

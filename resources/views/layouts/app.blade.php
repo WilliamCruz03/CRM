@@ -323,16 +323,18 @@
                     $puedeVerSobrePedido = auth()->user()->puede('ventas', 'sobre_pedido', 'ver');
                     $isVentasActive = request()->routeIs('ventas.*') || request()->routeIs('recorridos.*');
                 @endphp
-                {{-- Ventas incluye Seguimiento comercial para todos los usuarios autenticados. --}}
+                @if(count($submodulosVentas) > 0)
                 <button type="button" class="nav-collapse-toggle {{ $isVentasActive ? 'active' : '' }}" data-target="ventas-menu">
                     <span><i class="bi bi-graph-up"></i> Ventas</span>
                     <i class="bi bi-chevron-down collapse-icon {{ $isVentasActive ? 'rotated' : '' }}"></i>
                 </button>
                 <div class="submenu {{ $isVentasActive ? 'show' : '' }}" id="ventas-menu">
                     
+                    @if(auth()->user()->puede('ventas', 'seguimiento_comercial', 'mostrar'))
                     <a href="{{ route('ventas.seguimiento-comercial.index') }}" class="nav-link {{ request()->routeIs('ventas.seguimiento-comercial.*') ? 'active' : '' }}">
                         <i class="bi bi-person-lines-fill"></i> Seguimiento comercial
                     </a>
+                    @endif
                     
                     @if(in_array('cotizaciones', $submodulosVentas))
                     <a href="{{ route('ventas.cotizaciones.index') }}" class="nav-link {{ request()->routeIs('ventas.cotizaciones.*') ? 'active' : '' }}">
@@ -358,6 +360,8 @@
                     </a>
                     @endif
                 </div>
+
+                @endif
 
                 <!-- Seguridad -->
                 @php

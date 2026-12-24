@@ -40,6 +40,7 @@
             </details>
             @endif
             @endif
+            @if($puedeContactar)
             <div class="contacto-acciones">
             @if($contacto && $contacto->no_contactar)
                 <div class="alert alert-danger">Este cliente solicitó no ser contactado. No se permite preparar mensajes.</div>
@@ -50,6 +51,7 @@
             @endif
             <button type="button" class="btn btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#modalResultadoContacto"><i class="bi bi-pencil-square me-1"></i>Actualizar resultado y preferencia</button>
             </div>
+            @endif
             @if($historialContacto && $historialContacto->total())
                 <section class="contacto-historial">
                 <h6 class="mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>Historial de contactos</h6>
@@ -79,7 +81,7 @@
         @endif
     </div>
 </div>
-@if($contactosDisponibles)
+@if($contactosDisponibles && $puedeContactar)
 <div class="modal fade" id="modalResultadoContacto" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-lg"><div class="modal-content">
         <div class="modal-header bg-info text-white"><h5 class="modal-title">Resultado y preferencia del contacto</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>

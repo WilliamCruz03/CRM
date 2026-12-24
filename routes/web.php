@@ -337,8 +337,9 @@ Route::middleware(['auth'])->group(function () {
     // ============================================
     // VENTAS - PEDIDOS
     // ============================================
-    // Seguimiento comercial: acceso autenticado, sin permisos granulares todavía.
-    Route::prefix('ventas/seguimiento-comercial')->name('ventas.seguimiento-comercial.')->group(function () {
+    // Seguimiento comercial: permisos independientes, sin asignaciones automáticas.
+    Route::prefix('ventas/seguimiento-comercial')->name('ventas.seguimiento-comercial.')
+        ->middleware(\App\Http\Middleware\PermisoSeguimientoComercial::class)->group(function () {
         Route::get('/', [\App\Http\Controllers\Ventas\SeguimientoComercialController::class, 'index'])->name('index');
         Route::get('/articulos', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'articulos'])->name('articulos');
         Route::post('/configuracion/pie-mensaje', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'configurarPie'])->name('pie.configurar');

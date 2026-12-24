@@ -36,10 +36,10 @@
 
     const listadoAnotaciones = document.querySelector('[data-listado-anotaciones]');
     const formAnotacion = document.querySelector('[data-form-anotacion]');
-    if (formAnotacion && listadoAnotaciones) {
+    if (listadoAnotaciones) {
         let versionListado = 0;
-        const guardar = formAnotacion.querySelector('[data-guardar-anotacion]');
-        formAnotacion.addEventListener('submit', async evento => {
+        const guardar = formAnotacion?.querySelector('[data-guardar-anotacion]');
+        formAnotacion?.addEventListener('submit', async evento => {
             evento.preventDefault();
             if (guardar.disabled) return;
             const datos = Object.fromEntries(new FormData(formAnotacion));

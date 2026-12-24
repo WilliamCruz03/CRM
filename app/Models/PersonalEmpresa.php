@@ -163,6 +163,7 @@ class PersonalEmpresa extends Authenticatable
                 'cotizaciones' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false],
                 'pedidos_anticipo' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false],
                 'sobre_pedido' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false],
+                'seguimiento_comercial' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false],
                 'agenda_contactos' => ['mostrar' => false, 'ver' => false, 'crear' => false, 'editar' => false, 'eliminar' => false]
             ],
             'seguridad' => [
@@ -199,6 +200,10 @@ class PersonalEmpresa extends Authenticatable
                 }
             }
         }
+
+        // Seguimiento comercial únicamente habilita consulta y contacto por ahora.
+        $permisos['ventas']['seguimiento_comercial']['editar'] = false;
+        $permisos['ventas']['seguimiento_comercial']['eliminar'] = false;
 
         // AGREGAR PERFILES AL ARRAY DE PERMISOS
         $permisoPrincipal = PermisoGranular::where('id_personal_empresa', $this->id_personal_empresa)
@@ -513,6 +518,7 @@ class PersonalEmpresa extends Authenticatable
                     'cotizaciones' => ['mostrar', 'ver', 'crear', 'editar', 'eliminar'],
                     'pedidos_anticipo' => ['mostrar', 'ver', 'crear', 'editar', 'eliminar'],
                     'sobre_pedido' => ['mostrar', 'ver', 'crear', 'editar', 'eliminar'],
+                    'seguimiento_comercial' => ['mostrar', 'ver', 'crear'],
                     'agenda_contactos' => ['mostrar', 'ver', 'crear', 'editar', 'eliminar']
                 ],
                 'seguridad' => [
@@ -534,7 +540,15 @@ class PersonalEmpresa extends Authenticatable
                 $moduloData = $permisosModulos[$modulo] ?? [];
                 
                 foreach ($submodulos as $submodulo => $acciones) {
+                    // No crear el permiso nuevo desde solicitudes antiguas que no lo incluyen.
+                    if ($modulo === 'ventas' && $submodulo === 'seguimiento_comercial'
+                        && !array_key_exists($submodulo, $moduloData)) continue;
                     $submoduloData = $moduloData[$submodulo] ?? [];
+                    if ($modulo === 'ventas' && $submodulo === 'seguimiento_comercial') {
+                        $submoduloData['editar'] = false;
+                        $submoduloData['eliminar'] = false;
+                        if (!empty($submoduloData['crear'])) $submoduloData['ver'] = true;
+                    }
                     
                     // Verificar si tiene alguna acción activa
                     $tieneVer = $submoduloData['ver'] ?? false;

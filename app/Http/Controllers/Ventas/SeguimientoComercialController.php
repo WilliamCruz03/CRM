@@ -94,9 +94,10 @@ final class SeguimientoComercialController extends Controller
         $resultadosContacto = $contactosDisponibles ? $gestion->resultados() : collect();
         $nombresResultados = $contactosDisponibles ? $gestion->nombresResultados() : collect();
         $preferenciasCliente = $contactosDisponibles ? $gestion->preferenciasCliente() : collect();
-        $puedePrepararContacto = $contactosDisponibles && $gestion->puedePreparar($contacto);
+        $puedeContactar = $request->user()->puede('ventas', 'seguimiento_comercial', 'crear');
+        $puedePrepararContacto = $puedeContactar && $contactosDisponibles && $gestion->puedePreparar($contacto);
 
         return view('ventas.seguimiento-comercial.show', compact('cliente', 'articulos', 'resumen', 'hasta',
-            'patron', 'contactosDisponibles', 'contacto', 'historialContacto', 'anotacionesContacto', 'preferencias', 'resultadosContacto', 'nombresResultados', 'preferenciasCliente', 'puedePrepararContacto'));
+            'patron', 'contactosDisponibles', 'contacto', 'historialContacto', 'anotacionesContacto', 'preferencias', 'resultadosContacto', 'nombresResultados', 'preferenciasCliente', 'puedePrepararContacto', 'puedeContactar'));
     }
 }
