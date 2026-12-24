@@ -77,8 +77,18 @@
         }
     }
 
-    async function fetchJson(url) {
-        const res = await fetch(url, {
+    function alcanceSucursal() {
+        const sucursal = document.getElementById('sucursalReporteArticulo');
+        return sucursal
+            ? {sucursal_reporte: sucursal.value, todas_sucursales: '1'}
+            : {todas_sucursales: document.getElementById('todasSucursalesArticulo')?.checked ? '1' : '0'};
+    }
+
+    async function fetchJson(url, signal) {
+        const scopeUrl = new URL(url, window.location.href);
+        Object.entries(alcanceSucursal()).forEach(([clave, valor]) => scopeUrl.searchParams.set(clave, valor));
+        const res = await fetch(scopeUrl.href, {
+            signal,
             headers: {
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
@@ -177,8 +187,8 @@
                 const selectedClass = isSelected ? 'table-primary' : '';
                 return `
                     <tr class="fila-cliente ${selectedClass}"
-                        data-cliente-id="${c.id_Cliente || ''}"
-                        data-cliente-tarjeta="${c.idtarjetaclientefrecuente || ''}"
+                        data-cliente-id="${escapeHtml(c.cliente_consulta || c.id_Cliente || '')}"
+                        data-cliente-tarjeta="${escapeHtml(c.idtarjetaclientefrecuente || '')}"
                         data-cliente-nombre="${escapeHtml(nombre)}"
                         data-sucursal-id="${c.id_sucursal || ''}"
                         data-sucursal-nombre="${escapeHtml(c.sucursal || '')}"
@@ -346,6 +356,7 @@
             }
 
             const params = new URLSearchParams({
+                ...alcanceSucursal(),
                 ean: state.ean,
                 fecha_inicio: state.fecha_inicio,
                 fecha_fin: state.fecha_fin,
@@ -356,13 +367,19 @@
             btn.classList.remove('d-none');
         }
 
+        let consultaActual = 0;
+        let peticionActual;
         async function cargarData(page) {
+        const consulta = ++consultaActual;
+        peticionActual?.abort();
+        peticionActual = new AbortController();
         const errorCont = document.getElementById('errorContainer');
         if (errorCont) errorCont.classList.add('d-none');
 
         setLoading(true);
         try {
             const params = new URLSearchParams({
+                ...alcanceSucursal(),
                 ean: state.ean,
                 fecha_inicio: state.fecha_inicio,
                 fecha_fin: state.fecha_fin,
@@ -371,36 +388,38 @@
             });
             if (page && page > 1) params.set('page', String(page));
 
-            const json = await fetchJson(`${RUTAS.data}?${params.toString()}`);
+            const json = await fetchJson(`${RUTAS.data}?${params.toString()}`, peticionActual.signal);
+            if (consulta !== consultaActual) return;
             if (!json.success) {
                 mostrarErrorGenerico('errorContainer', 'errorMessage', json.message || 'No se pudo obtener el reporte.');
                 return;
             }
 
-            // Orden por defecto: última compra DESC (más reciente primero).
-            const clientes = json.clientes || [];
-            clientes.sort((a, b) => {
-                const fa = a.ultima_compra ? new Date(a.ultima_compra).getTime() : 0;
-                const fb = b.ultima_compra ? new Date(b.ultima_compra).getTime() : 0;
-                return fb - fa;
-            });
-            json.clientes = clientes;
 
             state.ultimaData = json;
             state.sortKey = 'ultima_compra';
             state.sortDir = 'desc';
 
             renderEncabezado(json.articulo);
-            renderKpis(json.kpis || null);
+            renderKpis(null);
+            if (json.cargar_kpis) {
+                fetchJson(window.REPORTE_BUSQUEDA_ARTICULO_KPIS_URL + '?' + params.toString(), peticionActual.signal)
+                    .then(indicadores => { if (consulta === consultaActual) renderKpis(indicadores.kpis); })
+                    .catch(error => {
+                        if (error.name !== 'AbortError' && consulta === consultaActual && window.mostrarToast) {
+                            window.mostrarToast('No se pudieron cargar los indicadores. Puedes volver a consultar; el listado sigue disponible.', 'warning');
+                        }
+                    });
+            }
             document.getElementById('placeholderInicial').classList.add('d-none');
             renderTablaClientes(json.clientes);
             renderPaginacion(json.paginacion);
             actualizarIndicadoresOrden();
             actualizarBotonExport();
         } catch (err) {
-            mostrarErrorGenerico('errorContainer', 'errorMessage', detectarMensajeError(err));
+            if (err.name !== 'AbortError' && consulta === consultaActual) mostrarErrorGenerico('errorContainer', 'errorMessage', detectarMensajeError(err));
         } finally {
-            setLoading(false);
+            if (consulta === consultaActual) setLoading(false);
         }
         }
 
@@ -409,6 +428,7 @@
             setDetalleLoading(true);
             try {
                 const params = new URLSearchParams({
+                ...alcanceSucursal(),
                     ean: state.ean,
                     fecha_inicio: state.fecha_inicio,
                     fecha_fin: state.fecha_fin,
@@ -456,6 +476,7 @@
 
             try {
                 const params = new URLSearchParams({
+                ...alcanceSucursal(),
                     ean: state.ean,
                     fecha_inicio: state.fecha_inicio,
                     fecha_fin: state.fecha_fin,
@@ -560,6 +581,8 @@
             if (!state.ultimaData || !state.ultimaData.clientes) return;
 
             state.ultimaData.clientes.sort((a, b) => {   // sin copia
+                const sinIdentificar = Number(a.no_identificado || 0) - Number(b.no_identificado || 0);
+                if (sinIdentificar) return sinIdentificar;
                 const va = getValorOrdenable(a, clave);
                 const vb = getValorOrdenable(b, clave);
                 if (va < vb) return direccion === 'asc' ? -1 : 1;
@@ -619,11 +642,7 @@
                 window.mostrarToast && window.mostrarToast('Ingrese un código de barras.', 'warning');
                 return false;
             }
-            if (!fi || !ff) {
-                window.mostrarToast && window.mostrarToast('Seleccione fecha inicio y fin.', 'warning');
-                return false;
-            }
-            if (ff < fi) {
+            if (fi && ff && ff < fi) {
                 window.mostrarToast && window.mostrarToast('La fecha fin debe ser igual o posterior a la fecha inicio.', 'warning');
                 return false;
             }
@@ -645,18 +664,14 @@
                 window.mostrarToast && window.mostrarToast('Ingrese un código de barras.', 'warning');
                 return;
             }
-            if (!fi || !ff) {
-                window.mostrarToast && window.mostrarToast('Seleccione fecha inicio y fin.', 'warning');
-                return;
-            }
-            if (ff < fi) {
+            if (fi && ff && ff < fi) {
                 window.mostrarToast && window.mostrarToast('La fecha fin debe ser igual o posterior a la fecha inicio.', 'warning');
                 return;
             }
 
             normalizarEanEnInput();
 
-            state.ean = ean;
+            state.ean = eanEl.value.trim();
             state.fecha_inicio = fi;
             state.fecha_fin = ff;
 
@@ -669,6 +684,10 @@
         }
 
         function limpiarFiltros() {
+            consultaActual++;
+            peticionActual?.abort();
+            setLoading(false);
+            clearTimeout(lecturaPendiente);
             const eanEl = document.getElementById('inputEan');
             const fiEl = document.getElementById('inputFechaInicio');
             const ffEl = document.getElementById('inputFechaFin');
@@ -705,7 +724,22 @@
         if (fi) fi.value = '';
         if (ff) ff.value = '';
 
-        document.getElementById('btnBuscar')?.addEventListener('click', onBuscar);
+        let lecturaPendiente;
+        eanInput?.addEventListener('keydown', evento => {
+            if (evento.key !== 'Enter') return;
+            evento.preventDefault(); clearTimeout(lecturaPendiente); onBuscar();
+        });
+        eanInput?.addEventListener('input', () => {
+            clearTimeout(lecturaPendiente);
+            if (/^\d{13}$/.test(eanInput.value.trim())) {
+                lecturaPendiente = setTimeout(onBuscar, 300);
+            }
+        });
+        [fi, ff, document.getElementById('todasSucursalesArticulo'), document.getElementById('sucursalReporteArticulo')].forEach(campo => campo?.addEventListener('change', () => {
+            clearTimeout(lecturaPendiente);
+            if (eanInput?.value.trim()) onBuscar();
+        }));
+        document.getElementById('btnBuscar')?.addEventListener('click', () => { clearTimeout(lecturaPendiente); onBuscar(); });
         document.getElementById('btnLimpiarFiltros')?.addEventListener('click', limpiarFiltros);
         document.getElementById('btnReintentar')?.addEventListener('click', () => { if (state.ean) cargarData(1); });
         
@@ -847,6 +881,7 @@
 
             try {
                 const params = new URLSearchParams({
+                ...alcanceSucursal(),
                     ean: state.ean,
                     fecha_inicio: state.fecha_inicio,
                     fecha_fin: state.fecha_fin,
@@ -932,6 +967,7 @@
 
             try {
                 const params = new URLSearchParams({
+                ...alcanceSucursal(),
                     fecha_inicio: state.filtros.fecha_inicio,
                     fecha_fin: state.filtros.fecha_fin,
                 });
@@ -963,6 +999,7 @@
 
             const url = RUTAS.exportCliente.replace('__ID__', String(state.clienteId));
             const params = new URLSearchParams({
+                ...alcanceSucursal(),
                 fecha_inicio: state.filtros.fecha_inicio,
                 fecha_fin: state.filtros.fecha_fin,
             });
@@ -1273,6 +1310,7 @@
 
             try {
                 const params = new URLSearchParams({
+                ...alcanceSucursal(),
                     fecha_inicio: state.filtros.fecha_inicio,
                     fecha_fin: state.filtros.fecha_fin,
                 });

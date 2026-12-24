@@ -79,9 +79,20 @@
 
                             <div class="row g-3 align-items-end">
                                 <div class="col-md-2 d-grid">
-                                    <button type="button" id="btnBuscar" class="btn btn-primary">
-                                        <i class="bi bi-search"></i> Buscar
-                                    </button>
+                                    @if((int) auth()->user()->sucursal_asignada === 0)
+                                        <label for="sucursalReporteArticulo" class="form-label">Sucursal</label>
+                                        <select id="sucursalReporteArticulo" class="form-select">
+                                            <option value="">Todas las sucursales</option>
+                                            @foreach($sucursalesReporte as $sucursal)
+                                            <option value="{{ $sucursal->id_sucursal }}">{{ $sucursal->nombre }}</option>
+                                            @endforeach
+                                        </select>
+                                    @else
+                                        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1" id="todasSucursalesArticulo"> Todas las sucursales</label>
+                                    @endif
+                                </div>
+                                <div class="col-md-2 d-grid">
+                                    <button type="button" id="btnBuscar" class="btn btn-primary"><i class="bi bi-search"></i> Consultar</button>
                                 </div>
                                 <div class="col-md-2 d-grid">
                                     <button type="button" id="btnLimpiarFiltros" class="btn btn-secondary">
@@ -130,7 +141,7 @@
                                     <div id="resultadosContainer">
                                         <div class="text-center text-muted py-5" id="placeholderInicial">
                                             <i class="bi bi-upc-scan fs-1 d-block mb-2"></i>
-                                            Ingrese un código de barras y un período, luego presione Buscar.
+                                            Ingrese un código de barras y presione Enter o Consultar. Las fechas son opcionales.
                                         </div>
 
                                         {{-- KPIs del artículo --}}
@@ -501,7 +512,11 @@
 @endsection
 
 @push('scripts')
+    @if((int) auth()->user()->sucursal_asignada !== 0)
+    <style>#kpisWrapper, #clienteKpisWrapper { display: none !important; }</style>
+    @endif
     <script>
+        window.REPORTE_BUSQUEDA_ARTICULO_KPIS_URL = @json(route('reportes.compras_cliente.busqueda-articulo.kpis'));
         window.REPORTE_BUSQUEDA_ARTICULO_DATA_URL            = @json(route('reportes.compras_cliente.busqueda-articulo.data'));
         window.REPORTE_BUSQUEDA_ARTICULO_TICKETS_URL         = @json(route('reportes.compras_cliente.busqueda-articulo.tickets', ['clienteId' => '__ID__']));
         window.REPORTE_BUSQUEDA_CLIENTE_SEARCH_URL           = @json(route('reportes.compras_cliente.busqueda-articulo.clientes'));

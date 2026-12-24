@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // El mensaje comercial debe conservar exactamente los espacios del texto editado.
+        $middleware->trimStrings(except: ['mensaje_base']);
+
         // Middlewares personalizados agregados al final del stack 'web'
         // (el stack default de Laravel ya incluye StartSession, CSRF, etc.)
         $middleware->web(append: [

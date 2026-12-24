@@ -337,6 +337,21 @@ Route::middleware(['auth'])->group(function () {
     // ============================================
     // VENTAS - PEDIDOS
     // ============================================
+    // Seguimiento comercial: acceso autenticado, sin permisos granulares todavía.
+    Route::prefix('ventas/seguimiento-comercial')->name('ventas.seguimiento-comercial.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Ventas\SeguimientoComercialController::class, 'index'])->name('index');
+        Route::get('/articulos', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'articulos'])->name('articulos');
+        Route::post('/configuracion/pie-mensaje', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'configurarPie'])->name('pie.configurar');
+        Route::get('/{cliente}/contacto', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'create'])->whereNumber('cliente')->name('contacto');
+        Route::get('/{cliente}/mas-comprados', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'masComprados'])->whereNumber('cliente')->name('mas-comprados');
+        Route::post('/{cliente}/contacto', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'store'])->whereNumber('cliente')->name('contacto.guardar');
+        Route::post('/{cliente}/contacto/confirmar', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'confirmar'])->whereNumber('cliente')->name('contacto.confirmar');
+        Route::get('/{cliente}/anotaciones', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'anotaciones'])->whereNumber('cliente')->name('anotaciones.index');
+        Route::post('/{cliente}/anotaciones', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'guardarAnotacion'])->whereNumber('cliente')->name('anotaciones.store');
+        Route::post('/{cliente}/contacto/resultado', [\App\Http\Controllers\Ventas\ContactoComercialController::class, 'resultado'])->whereNumber('cliente')->name('contacto.resultado');
+        Route::get('/{cliente}', [\App\Http\Controllers\Ventas\SeguimientoComercialController::class, 'show'])->whereNumber('cliente')->name('show');
+    });
+
     // Pedidos con anticipo
     Route::prefix('ventas/sobre-pedido')->name('ventas.sobre-pedido.')->group(function () {
         // Deshabilitado temporalmente: consultas de inventario para notificaciones de Windows.
@@ -490,6 +505,7 @@ Route::middleware(['auth'])->group(function () {
                     ->name('index');
                 Route::get('/data', [BusquedaArticuloController::class, 'data'])
                     ->name('data');
+                Route::get('/kpis', [BusquedaArticuloController::class, 'kpis'])->name('kpis');
                 Route::get('/tickets/{clienteId}', [BusquedaArticuloController::class, 'tickets'])
                     ->name('tickets')
                     ->where('clienteId', '[0-9A-Za-z]+');

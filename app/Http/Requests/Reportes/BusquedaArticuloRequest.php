@@ -19,13 +19,13 @@ final class BusquedaArticuloRequest extends FormRequest
     {
         return [
             'ean'          => ['required', 'string', 'max:50'],
-            'fecha_inicio' => ['required', 'date'],
-            'fecha_fin'    => ['required', 'date', 'after_or_equal:fecha_inicio'],
+            'fecha_inicio' => ['nullable', 'date'],
+            'fecha_fin'    => ['nullable', 'date', ...($this->filled('fecha_inicio') ? ['after_or_equal:fecha_inicio'] : [])],
             'per_page'     => ['nullable', 'integer', 'in:5,10,15,20,50'],
             'sort_by'      => [
                 'nullable',
                 'string',
-                'in:compras_desc,compras_asc,frecuencia_asc,frecuencia_desc,ultima_compra_desc,monto_desc',
+                'in:compras_desc,compras_asc,frecuencia_asc,frecuencia_desc,ultima_compra_desc,ultima_compra_asc,monto_desc,monto_asc',
             ],
         ];
     }

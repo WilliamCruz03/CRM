@@ -17,14 +17,23 @@ class ClienteFiltro
      * @param  string  $columnaStatus     Columna de status calificada, ej. 'c.status'.
      * @param  string|null  $columnaIdCliente  Columna de ID cliente calificada, ej. 'h.IDCLIENTE'.
      *                                        Si es null, no se aplica la exclusión de IDs.
+     * @param  bool  $incluirSinTarjeta       Incluye NULL explícitamente para directorios de clientes.
+     *                                        Por defecto conserva el comportamiento de los reportes.
      */
     public static function aplicarActivos(
         EloquentBuilder|QueryBuilder $query,
         string $columnaStatus,
-        ?string $columnaIdCliente = null
+        ?string $columnaIdCliente = null,
+        bool $incluirSinTarjeta = false
     ): EloquentBuilder|QueryBuilder {
         if ($columnaIdCliente !== null) {
-            $query->whereNotIn($columnaIdCliente, self::IDS_EXCLUIDOS);
+            if ($incluirSinTarjeta) {
+                $query->where(function ($q) use ($columnaIdCliente) {
+                    $q->whereNull($columnaIdCliente)->orWhereNotIn($columnaIdCliente, self::IDS_EXCLUIDOS);
+                });
+            } else {
+                $query->whereNotIn($columnaIdCliente, self::IDS_EXCLUIDOS);
+            }
         }
 
         return $query->whereIn($columnaStatus, Cliente::getActiveStatuses());

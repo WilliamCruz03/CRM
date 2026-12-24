@@ -22,8 +22,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests\Reportes\ClienteDataRequest;
 use App\Exports\BusquedaArticuloExport;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Support\ClienteFiltro;
 use App\Exports\BusquedaClienteExport;
+use App\Services\Reportes\ClientesPorArticulo;
+use Illuminate\Support\Facades\Cache;
 
 final class BusquedaArticuloController extends Controller
 {
@@ -37,7 +38,11 @@ final class BusquedaArticuloController extends Controller
 
     public function index(): View
     {
-        return view('reportes.busqueda_articulo.index');
+        $sucursalesReporte = (int) auth()->user()->sucursal_asignada === 0
+            ? \App\Models\Sucursal::query()->activas()->where('id_sucursal', '<>', 9)
+                ->orderBy('id_sucursal')->get(['id_sucursal', 'nombre'])
+            : collect();
+        return view('reportes.busqueda_articulo.index', compact('sucursalesReporte'));
     }
 
     public function data(BusquedaArticuloRequest $request): JsonResponse
@@ -61,9 +66,7 @@ final class BusquedaArticuloController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $diasPeriodo = Carbon::parse($fechaInicio)->diffInDays(Carbon::parse($fechaFin));
-        $idsExcluir = ['0000000007295', '0000000004489'];
-
+        $diasPeriodo = $fechaInicio && $fechaFin ? Carbon::parse($fechaInicio)->diffInDays(Carbon::parse($fechaFin)) : null;
         $query = $this->construirQueryClientes($ean, $fechaInicio, $fechaFin);
 
         $this->aplicarOrden($query, $sortBy);
@@ -79,6 +82,7 @@ final class BusquedaArticuloController extends Controller
 
         // Frecuencia calculada en PHP.
         $clientes->transform(function ($cliente) {
+            $cliente->cliente_consulta = $cliente->id_Cliente ?: ($cliente->idtarjetaclientefrecuente === null ? 'sincodigo' : 'tarjeta'.bin2hex($cliente->idtarjetaclientefrecuente));
             $diasUnicos = (int) ($cliente->dias_unicos ?? 0);
 
             if ($diasUnicos < 2) {
@@ -92,7 +96,7 @@ final class BusquedaArticuloController extends Controller
             return $cliente;
         });
 
-        $kpis = $this->calcularKpis($ean, $fechaInicio, $fechaFin);
+        $kpis = [];
 
         return response()->json([
             'success'    => true,
@@ -101,6 +105,7 @@ final class BusquedaArticuloController extends Controller
                 'descripcion' => (string) ($producto->descripcion ?? '—'),
             ],
             'kpis'       => $kpis,
+            'cargar_kpis' => (int) auth()->user()->sucursal_asignada === 0,
             'filtros'    => [
                 'fecha_inicio' => $fechaInicio,
                 'fecha_fin'    => $fechaFin,
@@ -118,7 +123,7 @@ final class BusquedaArticuloController extends Controller
         ]);
     }
 
-    public function export(Request $request)
+    public function export(BusquedaArticuloRequest $request)
     {
         set_time_limit(300);
 
@@ -149,7 +154,7 @@ final class BusquedaArticuloController extends Controller
             return $cliente;
         });
 
-        $kpis = $this->calcularKpis($ean, $fechaInicio, $fechaFin);
+        $kpis = (int) auth()->user()->sucursal_asignada === 0 ? $this->kpisEnCache($ean, $fechaInicio, $fechaFin) : [];
 
         $articulo = [
             'ean' => $ean,
@@ -207,31 +212,30 @@ final class BusquedaArticuloController extends Controller
      *  - inventario_por_costo: valor del inventario (inventario × costo) del EAN buscado por sucursal.
      *  - producto_mayor_venta: EAN con mayor importe vendido en todo el rango (sin filtrar por EAN buscado).
      */
+    public function kpis(BusquedaArticuloRequest $request): JsonResponse
+    {
+        abort_unless((int) auth()->user()->sucursal_asignada === 0, 403);
+        return response()->json(['success' => true, 'kpis' => $this->kpisEnCache(
+            (string) $request->input('ean'), (string) $request->input('fecha_inicio'), (string) $request->input('fecha_fin')
+        )]);
+    }
+
+    private function kpisEnCache(string $ean, string $inicio, string $fin): array
+    {
+        $clave = 'busqueda_articulo_kpis_v2_'.hash('sha256', json_encode([
+            $ean, $inicio, $fin, (int) auth()->user()->sucursal_asignada,
+            request()->input('sucursal_reporte'), request()->boolean('todas_sucursales'),
+        ]));
+        return Cache::remember($clave, 300, fn () => $this->calcularKpis($ean, $inicio, $fin));
+    }
+
     private function calcularKpis(string $ean, string $fechaInicio, string $fechaFin): array
     {
         set_time_limit(120);
 
-        $idsExcluir = ['0000000007295', '0000000004489'];
-
-        // ------------------------------------------------------------------
-        // Query 1: todas las líneas del EAN buscado en el rango (base para KPI 1 y KPI 2).
-        // ------------------------------------------------------------------
-        $lineasBase = HistorialVenta::query()
-            ->ventasValidas()
-            ->entreFechas($fechaInicio, $fechaFin)
-            ->porProducto($ean)
-            ->whereNotIn('historial_ventas_matriz.IDCLIENTE', $idsExcluir)
-            ->select(
-                'historial_ventas_matriz.F_NUMTICKE',
-                'historial_ventas_matriz.id_sucursal',
-                'historial_ventas_matriz.F_MONTO',
-                'historial_ventas_matriz.F_CANT',
-                'historial_ventas_matriz.F_COSTO'
-            )
-            ->get();
-
-        // Tickets únicos del EAN buscado.
-        $ticketsConEan = $lineasBase->pluck('F_NUMTICKE')->unique()->values()->all();
+        $lineasBase = $this->ventasArticulo($ean, $fechaInicio, $fechaFin)
+            ->get(['F_NUMTICKE', 'id_sucursal', 'F_MONTO', 'F_CANT', 'F_COSTO']);
+        $ticketsConEan = (new ClientesPorArticulo)->tickets($this->ventasArticulo($ean, $fechaInicio, $fechaFin));
 
         // Costo por sucursal (KPI 2).
         $costoPorSucursal = $lineasBase
@@ -271,18 +275,11 @@ final class BusquedaArticuloController extends Controller
         // ------------------------------------------------------------------
         // Query 2: EANs del ticket del EAN buscado (base para KPI 1).
         // ------------------------------------------------------------------
-        $eanEnTickets = [];
-        if (!empty($ticketsConEan)) {
-            $eanEnTickets = HistorialVenta::query()
-                ->ventasValidas()
-                ->whereIn('F_NUMTICKE', $ticketsConEan)
-                ->whereNotNull('F_CODBAR')
-                ->where('F_CODBAR', '!=', '')
-                ->select('F_CODBAR')
-                ->distinct()
-                ->pluck('F_CODBAR')
-                ->all();
-        }
+        $eanEnTickets = (new ClientesPorArticulo)->lineasDeTickets(
+            (new ClientesPorArticulo)->ventas($this->ventasPorSucursal(), $fechaInicio, $fechaFin), $ticketsConEan
+        )
+            ->whereNotNull('F_CODBAR')->where('F_CODBAR', '<>', '')
+            ->distinct()->pluck('F_CODBAR')->all();
 
         // Artículo de mayor costo entre esos EANs (KPI 1).
         $articuloMayorCosto = null;
@@ -308,10 +305,7 @@ final class BusquedaArticuloController extends Controller
         // ------------------------------------------------------------------
         // Query 3: producto con mayor venta en TODO el período (KPI 3).
         // ------------------------------------------------------------------
-        $productoMayorVenta = HistorialVenta::query()
-            ->ventasValidas()
-            ->entreFechas($fechaInicio, $fechaFin)
-            ->whereNotIn('historial_ventas_matriz.IDCLIENTE', $idsExcluir)
+        $productoMayorVenta = (new ClientesPorArticulo)->ventas($this->ventasPorSucursal(), $fechaInicio, $fechaFin)
             ->select(
                 'F_CODBAR as ean',
                 DB::raw('SUM(CAST(F_MONTO AS DECIMAL(18,2))) AS monto')
@@ -354,51 +348,41 @@ final class BusquedaArticuloController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        // Resolver idtarjetaclientefrecuente.
-        $cliente = Cliente::query()
-            ->select('id_Cliente', 'idtarjetaclientefrecuente')
-            ->find($clienteId);
-
-        $idTarjeta = ($cliente && $cliente->idtarjetaclientefrecuente)
-            ? $cliente->idtarjetaclientefrecuente
-            : $clienteId;
-
+        // Los códigos sin catálogo viajan separados del ID interno del cliente.
+        if ($clienteId === 'sincodigo') {
+            $idTarjeta = null;
+        } elseif (str_starts_with($clienteId, 'tarjeta')) {
+            $hex = substr($clienteId, 7);
+            abort_unless($hex !== '' && strlen($hex) % 2 === 0 && ctype_xdigit($hex), 422);
+            $idTarjeta = hex2bin($hex);
+        } else {
+            $cliente = Cliente::query()->select('id_Cliente', 'idtarjetaclientefrecuente')->find($clienteId);
+            $idTarjeta = $cliente?->idtarjetaclientefrecuente ?: $clienteId;
+        }
         $idSucursal = $request->input('id_sucursal');
-
-        // 1) Tickets que contienen el EAN en el período (ventas válidas).
-        $ticketsQuery = HistorialVenta::query()
-            ->ventasValidas()
-            ->entreFechas($fechaInicio, $fechaFin)
-            ->porProducto($ean)
-            ->porCliente($idTarjeta);
+        $ticketsQuery = $this->ventasArticulo($ean, $fechaInicio, $fechaFin);
+        $filtrarCliente = static function ($query) use ($idTarjeta) {
+            if ($idTarjeta === null) {
+                $query->whereRaw("NULLIF(LTRIM(RTRIM(historial_ventas_matriz.IDCLIENTE)), '') IS NULL");
+            } else {
+                $query->where('historial_ventas_matriz.IDCLIENTE', $idTarjeta);
+            }
+        };
+        $filtrarCliente($ticketsQuery);
 
         if ($idSucursal) {
             $ticketsQuery->where('historial_ventas_matriz.id_sucursal', $idSucursal);
         }
 
-        $tickets = $ticketsQuery
-            ->select('F_NUMTICKE', DB::raw('MIN(FECHA_DT) AS FECHA_DT'))
-            ->groupBy('F_NUMTICKE')
-            ->orderBy('FECHA_DT', 'DESC')
-            ->get();
-
-        $numerosTickets = $tickets->pluck('F_NUMTICKE')->all();
-
-        if ($numerosTickets === []) {
-            return response()->json([
-                'success'  => true,
-                'articulo' => [
-                    'ean'         => $ean,
-                    'descripcion' => (string) ($producto->descripcion ?? '—'),
-                ],
-                'tickets'  => [],
-            ]);
-        }
-
-        // 2) Líneas del detalle (sin agrupar todavía) con todas las columnas.
-        $lineas = HistorialVenta::query()
-            ->porCliente($idTarjeta)
-            ->whereIn('historial_ventas_matriz.F_NUMTICKE', $numerosTickets)
+        $clavesTickets = (new ClientesPorArticulo)->tickets($ticketsQuery);
+        $tickets = (clone $clavesTickets)->orderBy('fecha', 'DESC')->get()->map(function ($ticket) {
+            $ticket->FECHA_DT = $ticket->fecha;
+            return $ticket;
+        });
+        $lineasQuery = (new ClientesPorArticulo)->ventas($this->ventasPorSucursal(), $fechaInicio, $fechaFin);
+        $filtrarCliente($lineasQuery);
+        // La unión usa los cuatro componentes: no incorpora otro ticket con el mismo folio.
+        $lineas = (new ClientesPorArticulo)->lineasDeTickets($lineasQuery, $clavesTickets)
             ->leftJoin(
                 'fp_central_matriz.dbo.catalogo_maestro as cm',
                 'cm.EAN', '=', 'historial_ventas_matriz.F_CODBAR'
@@ -428,7 +412,7 @@ final class BusquedaArticuloController extends Controller
         // 3) Agrupar por ticket y, dentro de cada ticket, por EAN.
         //    Si el mismo EAN aparece en varias líneas, se suman cantidad y monto.
         $lineasPorTicket = $lineas
-            ->groupBy('F_NUMTICKE')
+            ->groupBy(fn ($linea) => ClientesPorArticulo::claveTicket($linea))
             ->map(function ($grupo) {
                 return $grupo
                     ->groupBy('codigo')
@@ -456,7 +440,7 @@ final class BusquedaArticuloController extends Controller
 
         // 5) Construir payload.
         $ticketsPayload = $tickets->map(function ($ticket) use ($lineasPorTicket, $nombresCajero) {
-            $lineasTicket = $lineasPorTicket->get($ticket->F_NUMTICKE, collect());
+            $lineasTicket = $lineasPorTicket->get(ClientesPorArticulo::claveTicket($ticket), collect());
 
             $totalTicket = $lineasTicket->sum(fn ($l) => (float) $l->monto);
 
@@ -540,6 +524,11 @@ final class BusquedaArticuloController extends Controller
                 continue;
             }
             $paresPorSucursal[$sucursalId][] = $numCajero;
+        }
+
+        // El catálogo de cajeros es complementario; algunas copias locales no lo incluyen.
+        if ($paresPorSucursal === [] || !DB::connection('sqlsrvM')->getSchemaBuilder()->hasTable('no_ven_caj')) {
+            return $resultado;
         }
 
         // 1 query por sucursal (máximo 5).
@@ -667,7 +656,7 @@ final class BusquedaArticuloController extends Controller
                 'fecha_fin'    => $fechaFin,
             ],
             'resumen'  => $datos['resumen'],
-            'kpis'     => $datos['kpis'],
+            'kpis'     => (int) auth()->user()->sucursal_asignada === 0 ? $datos['kpis'] : [],
             'grafica_grupos_madre' => $datos['grupos_madre'],
             'articulos' => $datos['articulos'],
             'tickets'   => $datos['tickets'],
@@ -697,8 +686,8 @@ final class BusquedaArticuloController extends Controller
         }
 
         // Query principal: artículos del ticket (si no hay, es que el ticket no es del cliente o no existe).
-        $articulos = HistorialVenta::query()
-            ->entreFechas($fechaInicio, $fechaFin)
+        $articulos = $this->ventasPorSucursal()
+            ->entreDiasCompletos($fechaInicio, $fechaFin)
             ->porCliente($cliente->idtarjetaclientefrecuente)
             ->where('F_NUMTICKE', $ticket)
             ->leftJoin(
@@ -763,6 +752,7 @@ final class BusquedaArticuloController extends Controller
 
     private function aplicarOrden($query, string $sortBy): void
     {
+        $query->orderBy('no_identificado');
         match ($sortBy) {
             'compras_desc'       => $query->orderByDesc('compras'),
             'compras_asc'        => $query->orderBy('compras'),
@@ -770,67 +760,45 @@ final class BusquedaArticuloController extends Controller
             'frecuencia_desc'    => $query->orderBy('compras'),           // proxy: más compras → menos días/compras
             'ultima_compra_desc' => $query->orderByDesc('ultima_compra'),
             'monto_desc'         => $query->orderByDesc('monto_total'),
+            'monto_asc'          => $query->orderBy('monto_total'),
+            'ultima_compra_asc'  => $query->orderBy('ultima_compra'),
             default              => $query->orderByDesc('compras'),
         };
+        $query->orderBy('r.id_sucursal')->orderBy('r.tarjeta')->orderBy('c.id_Cliente');
     }
 
+    private function ventasPorSucursal()
+    {
+        $query = HistorialVenta::query();
+        $sucursal = (int) auth()->user()->sucursal_asignada;
+        if ($sucursal === 0 && request()->filled('sucursal_reporte')) {
+            $datos = request()->validate(['sucursal_reporte' => ['required', 'integer', 'min:1']]);
+            $query->where('historial_ventas_matriz.id_sucursal', (int) $datos['sucursal_reporte']);
+        } elseif ($sucursal !== 0 && !request()->boolean('todas_sucursales')) {
+            $query->where('historial_ventas_matriz.id_sucursal', $sucursal);
+        }
+        return $query;
+    }
     private function construirQueryClientes(string $ean, string $fechaInicio, string $fechaFin)
     {
-        return HistorialVenta::query()
-            ->ventasValidas()
-            ->entreFechas($fechaInicio, $fechaFin)
-            ->porProducto($ean)
-            ->whereNotIn('historial_ventas_matriz.IDCLIENTE', ClienteFiltro::IDS_EXCLUIDOS)
-            ->leftJoin(
-                'fp_central_matriz.dbo.catalogo_cliente_maestro as c',
-                'historial_ventas_matriz.IDCLIENTE',
-                '=',
-                'c.idtarjetaclientefrecuente'
-            )
-            ->leftJoin(
-                'fp_central_matriz.dbo.sucursales as s',
-                'historial_ventas_matriz.id_sucursal',
-                '=',
-                's.id_sucursal'
-            )
-            ->where(function ($q) {
-                $q->whereNull('c.id_Cliente')
-                ->orWhereIn('c.status', Cliente::getActiveStatuses());
-            })
-            ->select(
-                'c.id_Cliente',
-                DB::raw("historial_ventas_matriz.IDCLIENTE AS idtarjetaclientefrecuente"),
-                DB::raw("COALESCE(NULLIF(LTRIM(RTRIM(CONCAT(c.Nombre, ' ', c.apPaterno, ' ', c.apMaterno))), ''), 'CLIENTE NO IDENTIFICADO') AS nombre_cliente"),
-                DB::raw("COALESCE(c.telefono1, c.telefono2) AS telefono"),
-                's.id_sucursal',
-                DB::raw("COALESCE(s.nombre, '—') AS sucursal"),
-                DB::raw('COUNT(DISTINCT historial_ventas_matriz.F_NUMTICKE) AS compras'),
-                DB::raw('COUNT(DISTINCT CAST(historial_ventas_matriz.FECHA_DT AS DATE)) AS dias_unicos'),
-                DB::raw('SUM(CAST(historial_ventas_matriz.F_MONTO AS DECIMAL(18,2))) AS monto_total'),
-                DB::raw('MAX(CAST(historial_ventas_matriz.FECHA_DT AS DATE)) AS ultima_compra'),
-                DB::raw('MIN(CAST(historial_ventas_matriz.FECHA_DT AS DATE)) AS primera_compra')
-            )
-            ->groupBy(
-                'c.id_Cliente',
-                'historial_ventas_matriz.IDCLIENTE',
-                'c.Nombre',
-                'c.apPaterno',
-                'c.apMaterno',
-                'c.telefono1',
-                'c.telefono2',
-                'c.status',
-                's.id_sucursal',
-                's.nombre'
-            );
+        return (new ClientesPorArticulo)->resumen(
+            $this->ventasArticulo($ean, $fechaInicio, $fechaFin)
+        );
+    }
+
+    private function ventasArticulo(string $ean, string $inicio, string $fin): Builder
+    {
+        return (new ClientesPorArticulo)->ventas($this->ventasPorSucursal(), $inicio, $fin)
+            ->porProducto($ean);
     }
 
     private function construirDatosCliente(Cliente $cliente, string $fechaInicio, string $fechaFin): array
     {
         $idTarjeta = $cliente->idtarjetaclientefrecuente;
 
-        $lineas = HistorialVenta::query()
+        $lineas = $this->ventasPorSucursal()
             ->ventasValidas()
-            ->entreFechas($fechaInicio, $fechaFin)
+            ->entreDiasCompletos($fechaInicio, $fechaFin)
             ->porCliente($idTarjeta)
             ->leftJoin(
                 DB::raw('(SELECT EAN, MAX(descripcion) AS descripcion, MAX(numFam) AS numFam

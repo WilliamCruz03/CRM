@@ -72,6 +72,18 @@ class HistorialVenta extends Model
         return $query->where('IDCLIENTE', $clienteId);
     }
 
+    // Intervalo semiabierto: incluye todas las horas del día final sin convertir la columna.
+    public function scopeEntreDiasCompletos($query, $fechaInicio, $fechaFin)
+    {
+        if ($fechaInicio !== null && $fechaInicio !== '') {
+            $query->where('FECHA_DT', '>=', \Carbon\Carbon::parse($fechaInicio)->startOfDay());
+        }
+        if ($fechaFin !== null && $fechaFin !== '') {
+            $query->where('FECHA_DT', '<', \Carbon\Carbon::parse($fechaFin)->startOfDay()->addDay());
+        }
+        return $query;
+    }
+
     public function scopePorProducto($query, $ean)
     {
         return $query->where('F_CODBAR', $ean);
