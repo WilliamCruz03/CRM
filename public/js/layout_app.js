@@ -252,62 +252,72 @@ window.mostrarToast = function (mensaje, tipo = "success", confirmacion = null) 
 // VALIDACIONES GLOBALES EN TIEMPO REAL
 // ============================================
 
-window.soloLetras = function (e) {
-    // Ignorar completamente las teclas de sistema y modificadores
-    const teclasIgnoradas = [
-        8, 9, 16, 17, 18, 20, 27, 33, 34, 35, 36, 37, 38, 39, 40, 45, 46, 112,
-        113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 144, 145,
-    ];
+// Filtros compartidos de teclado y contenido (incluye pegado y autocompletado).
+(() => {
+    const filtros = {
+        soloLetras: {
+            caracter: /^[\p{L}\p{M}\s*.]$/u,
+            invalidos: /[^\p{L}\p{M}\s*.]/gu,
+            mensaje: 'Solo se permiten letras, *, . y espacios',
+        },
+        soloNumeros: {
+            caracter: /^[0-9+\-\s*.]$/,
+            invalidos: /[^0-9+\-\s*.]/g,
+            mensaje: 'Solo se permiten números, +, -, *, . y espacios',
+        },
+    };
 
-    if (teclasIgnoradas.includes(e.keyCode)) {
-        return true;
+    function limpiar(campo, filtro) {
+        if (!campo || typeof campo.value !== 'string') return;
+        const original = campo.value;
+        const limpio = original.replace(filtro.invalidos, '');
+        if (original === limpio) return;
+        const inicio = campo.selectionStart;
+        const fin = campo.selectionEnd;
+        const direccion = campo.selectionDirection;
+        campo.value = limpio;
+        if (typeof inicio === 'number' && typeof fin === 'number') {
+            campo.setSelectionRange(
+                original.slice(0, inicio).replace(filtro.invalidos, '').length,
+                original.slice(0, fin).replace(filtro.invalidos, '').length,
+                direccion,
+            );
+        }
+        window.mostrarToast?.(filtro.mensaje, 'warning');
     }
 
-    // Obtener el carácter
-    const char = e.key;
-
-    // PERMITIR: letras (con tildes y ñ), espacios, punto (.) y asterisco (*)
-    if (/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s*.]$/.test(char)) {
-        return true;
+    for (const [nombre, filtro] of Object.entries(filtros)) {
+        window[nombre] = evento => {
+            if (evento.isComposing || evento.keyCode === 229) return true;
+            if (['input', 'change', 'compositionend'].includes(evento.type)) {
+                limpiar(evento.target, filtro);
+                return true;
+            }
+            // Copiar, pegar, cortar, seleccionar todo y deshacer conservan su función.
+            // Las teclas de navegación no representan caracteres que insertar.
+            if (evento.ctrlKey || evento.metaKey || !evento.key || evento.key.length !== 1) return true;
+            if (filtro.caracter.test(evento.key)) return true;
+            evento.preventDefault();
+            window.mostrarToast?.(filtro.mensaje, 'warning');
+            return false;
+        };
     }
 
-    e.preventDefault();
-    if (window.mostrarToast) {
-        window.mostrarToast(
-            "Solo se permiten letras, *, . y espacios",
-            "warning",
-        );
+    function filtrarContenido(evento) {
+        const campo = evento.target;
+        if (evento.isComposing || !campo?.matches?.('input, textarea')) return;
+        const manejadores = ['onkeydown', 'onkeypress', 'oninput', 'onbeforeinput', 'onpaste']
+            .map(atributo => campo.getAttribute(atributo) || '').join(' ');
+        const nombre = Object.keys(filtros).find(nombre => manejadores.includes(nombre));
+        if (nombre) limpiar(campo, filtros[nombre]);
     }
-    return false;
-};
-
-window.soloNumeros = function (e) {
-    const teclasIgnoradas = [
-        8, 9, 16, 17, 18, 20, 27, 33, 34, 35, 36, 37, 38, 39, 40, 45, 46, 112,
-        113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 144, 145,
-    ];
-
-    if (teclasIgnoradas.includes(e.keyCode)) {
-        return true;
-    }
-
-    // Obtener el carácter
-    const char = e.key;
-
-    // Permitir números, +, -, espacio, * (asterisco) y . (punto)
-    if (/^[0-9+\-\s*.]$/.test(char)) {
-        return true;
-    }
-
-    e.preventDefault();
-    if (window.mostrarToast) {
-        window.mostrarToast(
-            "Solo se permiten números, +, -, *, . y espacios",
-            "warning",
-        );
-    }
-    return false;
-};
+    // Delegación: también cubre campos de modales y parciales agregados por AJAX.
+    // Captura: los oninput existentes (p. ej. mayúsculas) reciben el valor limpio.
+    document.addEventListener('input', filtrarContenido, true);
+    document.addEventListener('change', filtrarContenido, true);
+    document.addEventListener('compositionend', filtrarContenido, true);
+})();
+// Fin de filtros compartidos de caracteres.
 
 // Convertir a mayúsculas mientras se escribe
 window.aMayusculas = function (e) {
