@@ -191,6 +191,54 @@ final class GestionContactoComercial
         }
     }
 
+    private function hayCambios(object $actual, array $propuestos): bool
+    {
+        // SQL Server puede devolver IDs y bits como strings. Comparar su valor,
+        // sin incluir fechas o versión, que solo cambian después de esta decisión.
+        $ids = ['preparado_por', 'id_plantilla', 'id_preferencia'];
+        foreach ($propuestos as $campo => $valor) {
+            $anterior = $actual->{$campo} ?? null;
+            if (in_array($campo, $ids, true)) {
+                $anterior = $anterior === null || $anterior === '' ? null : (int) $anterior;
+                $valor = $valor === null || $valor === '' ? null : (int) $valor;
+            } elseif ($campo === 'no_contactar') {
+                $anterior = (bool) $anterior;
+                $valor = (bool) $valor;
+            }
+            // No recortar ni normalizar el mensaje: los espacios editados cuentan.
+            if ($anterior !== $valor) return true;
+        }
+        return false;
+    }
+
+    private function articulosComparables($articulos): array
+    {
+        // El orden de lectura de SQL no implica un cambio en los artículos.
+        return collect($articulos)->map(fn ($articulo) => [
+            'ean' => (string) ($articulo->ean ?? $articulo->EAN),
+            'descripcion' => trim((string) $articulo->descripcion),
+        ])->sort(fn ($a, $b) => strcmp($a['ean'], $b['ean']))->values()->all();
+    }
+
+    private function borradorSinCambios($db, object $contacto, array $cambios, $articulos, array $compuesto): bool
+    {
+        if ($this->hayCambios($contacto, $cambios)) return false;
+        $guardados = $db->table('crm_contacto_articulos')->where('id_contacto', $contacto->id)->get(['ean', 'descripcion']);
+        if ($this->articulosComparables($guardados) !== $this->articulosComparables($articulos)) return false;
+
+        // La sucursal elegida por CRM y el pie se conservan en el último borrador,
+        // no en id_sucursal de la tabla principal (que identifica el origen).
+        $detalle = $db->table('crm_contacto_historial')->where('id_contacto', $contacto->id)
+            ->where('evento', 'borrador_guardado')->orderByDesc('id')->value('detalle');
+        if ($detalle === null) return false; // Conservar la primera evidencia del borrador.
+        $contexto = json_decode($detalle, true);
+        if (!is_array($contexto)) return false;
+        $sucursal = $contexto['id_sucursal_mensaje'] ?? $contacto->id_sucursal;
+        $pie = $contexto['id_pie_mensaje'] ?? null;
+        return (int) $sucursal === (int) $compuesto['id_sucursal_mensaje']
+            && ($pie === null ? null : (int) $pie) === ($compuesto['id_pie_mensaje'] === null ? null : (int) $compuesto['id_pie_mensaje']);
+    }
+
     private function registrarEvento($db, object $contacto, Authenticatable $usuario, string $evento, array $contexto = []): void
     {
         $articulos = $db->table('crm_contacto_articulos')->where('id_contacto', $contacto->id)->get(['ean', 'descripcion']);
@@ -267,14 +315,19 @@ final class GestionContactoComercial
             }
             $this->validarVersion($contacto, (int) $datos['version']);
             $nuevoContacto = $contacto && $contacto->estado === 'confirmado';
-            if ($nuevoContacto) {
-                // Conservar el cierre anterior antes de reemplazar los datos de la preparación actual.
-                $this->registrarEvento($db, $contacto, $usuario, 'recontacto_iniciado');
-            }
             $cambios = ['preparado_por' => $usuario->getAuthIdentifier(), 'tipo' => $tipo, 'id_plantilla' => $plantilla->id ?? null,
                 'telefono_campo' => $datos['telefono_campo'], 'telefono_original' => $telefono['original'], 'telefono_destino' => $telefono['numero'],
-                'mensaje' => $mensaje, 'mensaje_base' => $base, 'id_preferencia' => $datos['id_preferencia'] ?? null,
-                'actualizado_en' => now(), 'version' => (int) ($contacto->version ?? 0) + 1];
+                'mensaje' => $mensaje, 'mensaje_base' => $base, 'id_preferencia' => $datos['id_preferencia'] ?? null];
+            if ($contacto && !$nuevoContacto && $this->borradorSinCambios($db, $contacto, $cambios, $articulos, $compuesto)) {
+                $contacto->pie_mensaje = $compuesto['pie'];
+                return $contacto;
+            }
+            if ($nuevoContacto) {
+                // Otro ciclo es un evento real aunque reutilice el mismo texto.
+                // Conservar el cierre anterior antes de reemplazar sus datos.
+                $this->registrarEvento($db, $contacto, $usuario, 'recontacto_iniciado');
+            }
+            $cambios += ['actualizado_en' => now(), 'version' => (int) ($contacto->version ?? 0) + 1];
             if ($nuevoContacto) {
                 $cambios += ['estado' => 'borrador', 'resultado' => 'pendiente', 'confirmado_por' => null, 'envio_confirmado_en' => null];
             }
@@ -348,7 +401,9 @@ final class GestionContactoComercial
             $cambios = ['resultado' => $datos['resultado'],
                 'id_preferencia' => array_key_exists('id_preferencia', $datos) ? $datos['id_preferencia'] : ($contacto->id_preferencia ?? null),
                 'preferencia_contacto' => $noContactar ? 'no_contactar' : $preferencia,
-                'no_contactar' => $noContactar, 'actualizado_en' => now(), 'version' => (int) ($contacto->version ?? 0) + 1];
+                'no_contactar' => $noContactar];
+            if ($contacto && !$this->hayCambios($contacto, $cambios)) return $contacto;
+            $cambios += ['actualizado_en' => now(), 'version' => (int) ($contacto->version ?? 0) + 1];
             if ($contacto) {
                 $db->table('crm_contactos_comerciales')->where('id', $contacto->id)->update($cambios);
                 $id = $contacto->id;
