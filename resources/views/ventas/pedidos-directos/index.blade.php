@@ -6,6 +6,7 @@
 @section('content')
 <div id="moduloSobrePedido" class="container-fluid"
     data-buscar-clientes="{{ route('ventas.sobre-pedido.clientes.buscar') }}"
+    data-consultar-telefono="{{ route('ventas.sobre-pedido.clientes.telefonos') }}"
     data-buscar-articulos="{{ route('ventas.sobre-pedido.articulos.buscar') }}"
     data-promocion-vigente="{{ $promocionVigente ? '1' : '0' }}"
     data-categorias="{{ json_encode($categorias, JSON_THROW_ON_ERROR) }}"
@@ -54,8 +55,20 @@
                         <label class="col-md-4">Nombre<input name="Nombre" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></label>
                         <label class="col-md-4">Apellido paterno<input name="apPaterno" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></label>
                         <label class="col-md-4">Apellido materno<input name="apMaterno" oninput="window.aMayusculas(event)" class="form-control" maxlength="255"></label>
-                        <label class="col-md-4">Teléfono<input name="telefono1" type="tel" class="form-control" maxlength="20" required></label>
+                        <div class="col-md-4"><label for="telefonoClienteDirecto" class="form-label">Teléfono</label>
+                            <input id="telefonoClienteDirecto" name="telefono1" type="tel" class="form-control" maxlength="50" pattern="[0-9]{10}[*]*" onkeydown="return window.soloNumeros(event)" autocomplete="off" required>
+                            <span class="form-text d-block">Exactamente 10 dígitos. Si es compartido, usa los asteriscos indicados.</span>
+                        </div>
                         <label class="col-md-8">Dirección o referencia<input name="Domicilio" oninput="window.aMayusculas(event)" class="form-control" maxlength="500"></label>
+                    </div>
+                    <div class="border rounded bg-light p-3 mt-3" data-coincidencias-telefono hidden>
+                        <h6 class="mb-2">Clientes con teléfono coincidente</h6>
+                        <div class="small text-muted mb-2" data-telefono-cargando hidden><span class="spinner-border spinner-border-sm text-primary" role="status"></span> Consultando teléfono...</div>
+                        <p class="small mb-2" data-estado-telefono></p>
+                        <div class="list-group mb-2" data-clientes-telefono></div>
+                        <p class="small text-warning-emphasis mb-2" data-aviso-telefono hidden></p>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-usar-telefono-compartido hidden></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-reintentar-telefono hidden>Reintentar</button>
                     </div>
                     <div class="d-flex flex-wrap gap-2 mt-3">
                         <button type="submit" class="btn btn-outline-primary">Guardar y seleccionar cliente</button>
@@ -247,6 +260,7 @@
     $urlPedidosDirectos = parse_url(asset('js/pedidos-directos.js'), PHP_URL_PATH);
 @endphp
 @if(is_file($archivoPedidosDirectos))
+    <script src="{{ asset('js/pedido-directo-telefonos.js') }}?v={{ filemtime(public_path('js/pedido-directo-telefonos.js')) }}" defer></script>
     <script src="{{ $urlPedidosDirectos }}?v={{ hash_file('sha256', $archivoPedidosDirectos) }}" defer></script>
 @endif
 @endpush

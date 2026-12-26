@@ -207,6 +207,7 @@
             const mensaje = respuesta.status < 500 ? (Object.values(datos.errors || {})[0]?.[0] || datos.message) : null;
             const error = new Error(mensaje || 'No se pudo completar la solicitud.');
             error.status = respuesta.status;
+            error.datos = datos;
             throw error;
         }
         return datos;
@@ -218,6 +219,20 @@
         tarjetaCliente.hidden = false;
         resultados.replaceChildren();
     }
+
+    const consultaTelefonoCliente = window.inicializarTelefonoPedidoDirecto?.({
+        formulario: formCliente, solicitar, url: modulo.dataset.consultarTelefono,
+        seleccionar(cliente) {
+            clearTimeout(demoraBusqueda); busqueda?.abort();
+            elegirCliente(cliente);
+            buscador.value = '';
+            if (limpiarBuscadorCliente) limpiarBuscadorCliente.style.display = 'none';
+            formCliente.reset();
+            bootstrap.Collapse.getOrCreateInstance(altaCliente, {toggle:false}).hide();
+            avisar('Cliente existente seleccionado.', 'success');
+        },
+    });
+    altaCliente?.addEventListener('hide.bs.collapse', () => consultaTelefonoCliente?.cancelar());
 
     document.getElementById('quitarClienteDirecto')?.addEventListener('click', () => {
         buscador.value = '';
@@ -296,6 +311,7 @@
             bootstrap.Collapse.getOrCreateInstance(altaCliente, { toggle: false }).hide();
             avisar('Cliente registrado.', 'success');
         } catch (error) {
+            if (error.status === 422 && error.datos?.clientes) consultaTelefonoCliente?.mostrarConflicto(error.datos);
             avisar(error.message, error.status === 422 ? 'warning' : 'danger');
         } finally {
             boton.disabled = false;

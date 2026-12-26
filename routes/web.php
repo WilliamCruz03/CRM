@@ -359,6 +359,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/recordatorio-pendientes', \App\Http\Controllers\Ventas\RecordatorioPedidoDirectoController::class)->name('recordatorio');
         Route::get('/', [PedidoDirectoController::class, 'index'])->name('index');
         Route::get('/clientes', [PedidoDirectoController::class, 'buscarClientes'])->name('clientes.buscar');
+        Route::get('/clientes/telefonos', [PedidoDirectoController::class, 'consultarTelefonoCliente'])->name('clientes.telefonos');
         Route::post('/clientes', [PedidoDirectoController::class, 'guardarCliente'])->name('clientes.store');
         Route::get('/articulos', [PedidoDirectoController::class, 'buscarArticulo'])->name('articulos.buscar');
         Route::post('/', [PedidoDirectoController::class, 'store'])->name('store');

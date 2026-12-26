@@ -11,7 +11,7 @@ use App\Models\Pedidos\OrdenPedido;
 use App\Models\Sucursal;
 use App\Services\Ventas\RegistrarPedidoDirecto;
 use App\Services\Ventas\CancelarPedidoDirecto;
-use App\Services\IdTarjeta;
+use App\Services\Ventas\TelefonoClientePedidoDirecto;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,7 +23,7 @@ class PedidoDirectoController extends Controller
         $this->middleware(function (Request $request, \Closure $next) {
             $accion = match ($request->route()->getActionMethod()) {
                 'index' => null,
-                'store', 'guardarCliente', 'buscarClientes', 'buscarArticulo' => 'crear',
+                'store', 'guardarCliente', 'buscarClientes', 'buscarArticulo', 'consultarTelefonoCliente' => 'crear',
                 'actualizar' => 'editar',
                 'destroy' => 'eliminar',
                 default => 'ver',
@@ -135,14 +135,24 @@ class PedidoDirectoController extends Controller
         ]));
     }
 
-    public function guardarCliente(Request $request): JsonResponse
+    public function consultarTelefonoCliente(Request $request, TelefonoClientePedidoDirecto $telefonos): JsonResponse
+    {
+        $datos = $request->validate(['telefono'=>'required|string|max:50|regex:/^[0-9]{7,10}\**$/D']);
+        return response()->json($telefonos->consultar($datos['telefono']));
+    }
+
+    public function guardarCliente(Request $request, TelefonoClientePedidoDirecto $telefonos): JsonResponse
     {
         $datos = $request->validate([
             'Nombre' => 'required|string|max:255|regex:/^[\pL\pM\s]+$/u',
             'apPaterno' => 'required|string|max:255|regex:/^[\pL\pM\s]+$/u',
             'apMaterno' => 'nullable|string|max:255|regex:/^[\pL\pM\s]+$/u',
-            'telefono1' => 'required|string|max:20|regex:/^[0-9+\-\s]+$/',
+            'telefono1' => 'required|string|max:50|regex:/^[0-9]{10}\**$/D',
             'Domicilio' => 'nullable|string|max:500',
+        ], [
+            'telefono1.required'=>'Ingresa el teléfono del cliente.',
+            'telefono1.regex'=>'Ingresa exactamente 10 dígitos; los asteriscos solo pueden ir al final.',
+            'telefono1.max'=>'El teléfono con sus asteriscos no puede superar los 50 caracteres.',
         ]);
 
         foreach (['Nombre', 'apPaterno', 'apMaterno', 'Domicilio'] as $campo) {
@@ -151,7 +161,7 @@ class PedidoDirectoController extends Controller
             }
         }
 
-        $cliente = IdTarjeta::crearCliente($datos + [
+        $cliente = $telefonos->crear($datos + [
             'sucursal_origen' => (int) $request->user()->sucursal_asignada,
             'status' => Cliente::STATUS_PROSPECTO,
             'id_operador' => $request->user()->getKey(),
