@@ -12,6 +12,16 @@
         const cargando = panel.querySelector('[data-telefono-cargando]');
         const reintentar = panel.querySelector('[data-reintentar-telefono]');
         let control, demora, version = 0, sugerido = '';
+        // Solo memoria de esta ventana: nunca usar esta caché para guardar clientes.
+        const cache = new Map();
+        const vigenciaCache = 15000;
+        const numeroBase = () => telefono.value.split('*')[0];
+
+        function recordar(numero, datos) {
+            cache.delete(numero);
+            cache.set(numero, {datos, hasta: Date.now() + vigenciaCache});
+            if (cache.size > 20) cache.delete(cache.keys().next().value);
+        }
 
         function cancelar() {
             clearTimeout(demora); control?.abort(); version++;
@@ -20,6 +30,7 @@
         function reiniciar() {
             cancelar(); panel.hidden = true; lista.replaceChildren();
             telefono.setCustomValidity(''); sugerido = '';
+            cache.clear();
         }
         function validar() {
             telefono.setCustomValidity(telefono.value && !/^[0-9]{10}\**$/.test(telefono.value)
@@ -78,10 +89,12 @@
             aviso.hidden = true; sugerir.hidden = true; reintentar.hidden = true; estado.textContent = '';
             try {
                 const destino = new URL(url, window.location.href);
-                destino.searchParams.set('telefono', captura);
+                // Los asteriscos no cambian los clientes asociados a estos dígitos.
+                destino.searchParams.set('telefono', numeroBase());
                 const datos = await solicitar(destino, {signal: peticion.signal});
                 if (actual !== version || peticion.signal.aborted || telefono.value !== captura) return;
                 if (!Array.isArray(datos.clientes)) throw new Error('Respuesta no válida.');
+                recordar(captura.split('*')[0], datos);
                 mostrar(datos);
             } catch (error) {
                 if (actual !== version || (peticion.signal.aborted && peticion.signal.reason !== 'timeout')) return;
@@ -95,7 +108,13 @@
         }
         telefono.addEventListener('input', () => {
             cancelar(); validar(); panel.hidden = true;
-            if (/^[0-9]{7,10}\**$/.test(telefono.value)) demora = setTimeout(consultar, 300);
+            if (!/^[0-9]{7,10}\**$/.test(telefono.value)) return;
+            const anterior = cache.get(numeroBase());
+            if (anterior && anterior.hasta > Date.now()) {
+                mostrar(anterior.datos);
+                return;
+            }
+            demora = setTimeout(consultar, 300);
         });
         formulario.addEventListener('submit', validar);
         formulario.addEventListener('reset', reiniciar);
@@ -106,7 +125,10 @@
             telefono.dispatchEvent(new Event('input', {bubbles:true})); telefono.focus();
         });
         return {cancelar, reiniciar, mostrarConflicto(datos) {
-            cancelar(); mostrar(datos); telefono.focus();
+            // El usuario puede seguir escribiendo mientras se procesa el guardado.
+            // No asociar una respuesta del número anterior con la captura nueva.
+            if (datos.telefono_base && datos.telefono_base !== numeroBase()) return;
+            cancelar(); recordar(numeroBase(), datos); mostrar(datos); telefono.focus();
         }};
     };
 })();

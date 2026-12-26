@@ -84,7 +84,19 @@ final class TelefonoClientePedidoDirectoTest extends TestCase
         $datos=(new TelefonoClientePedidoDirecto)->consultar('4831109033');
         self::assertSame('4831109033**',$datos['telefono_sugerido']);
         self::assertFalse($datos['clientes'][0]['seleccionable']);
+        $prefijo=(new TelefonoClientePedidoDirecto)->consultar('4831109');
+        self::assertSame(1,$prefijo['total']);
         $this->registrar('4831109033**')->assertCreated();
+    }
+
+    public function test_prefijos_que_empiezan_con_52_no_confunden_el_codigo_de_pais(): void
+    {
+        Cliente::create(['Nombre'=>'NACIONAL','telefono1'=>'5212345678','status'=>'CLIENTE']);
+        Cliente::create(['Nombre'=>'CON PREFIJO','telefono1'=>'+52 (521) 234-5678*','status'=>'CLIENTE']);
+        Cliente::create(['Nombre'=>'OTRO NUMERO','telefono1'=>'521234567890','status'=>'CLIENTE']);
+        $servicio=new TelefonoClientePedidoDirecto;
+        self::assertSame(2,$servicio->consultar('5212345')['total']);
+        self::assertSame('5212345678**',$servicio->consultar('5212345678')['telefono_sugerido']);
     }
 
     public function test_no_permite_asteriscos_sin_coincidencia_y_revalida_una_sugerencia_antigua(): void

@@ -18,17 +18,17 @@ class Elemento {
 function preparar(solicitarEspecial) {
     const formulario=new Elemento(), telefono=new Elemento(), consultas=[], seleccionados=[], timers=new Map();
     formulario.elements={telefono1:telefono};
-    let contador=0, respuesta={clientes:[],total:0,telefono_sugerido:null};
+    let contador=0, ahora=1000, respuesta={clientes:[],total:0,telefono_sugerido:null};
     const window={location:{href:'http://localhost/pedido'}};
     vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../public/js/pedido-directo-telefonos.js'),'utf8'),{
-        window, document:{createElement:()=>new Elemento()}, URL, AbortController, Event,
+        window, document:{createElement:()=>new Elemento()}, URL, AbortController, Event, Date:{now:()=>ahora},
         setTimeout(fn,ms) { timers.set(++contador,{fn,ms});return contador; },clearTimeout:id=>timers.delete(id),
     });
     const api=window.inicializarTelefonoPedidoDirecto({formulario,url:'/clientes/telefonos',seleccionar:c=>seleccionados.push(c),
         solicitar:async(url,opciones)=>{consultas.push(String(url));return solicitarEspecial ? solicitarEspecial(url,opciones) : respuesta;}});
     const panel=formulario.querySelector('[data-coincidencias-telefono]');
     return {api,formulario,telefono,panel,consultas,seleccionados,
-        el:selector=>panel.querySelector(selector), respuesta:datos=>{respuesta=datos;},
+        el:selector=>panel.querySelector(selector), respuesta:datos=>{respuesta=datos;}, avanzar:ms=>{ahora+=ms;},
         async escribir(valor) { telefono.value=valor;await telefono.dispatchEvent(new Event('input')); },
         async consultar() { for(const [id,t] of [...timers]) if(t.ms===300){timers.delete(id);await t.fn();} },
     };
@@ -90,4 +90,27 @@ test('error de conexión permite reintentar sin borrar el número',async()=>{
     fallo=false;await e.el('[data-reintentar-telefono]').dispatchEvent(new Event('click'));
     assert.equal(e.telefono.value,'4831109033');assert.equal(e.el('[data-reintentar-telefono]').hidden,true);
     assert.equal(e.el('[data-clientes-telefono]').children.length,1);
+});
+
+test('reutiliza coincidencias al agregar asteriscos y limpiar el formulario descarta la caché',async()=>{
+    const e=preparar();
+    e.respuesta({clientes:[cliente],total:1,telefono_sugerido:'4831109033*'});
+    await e.escribir('4831109033');await e.consultar();assert.equal(e.consultas.length,1);
+    await e.escribir('4831109033*');await e.consultar();
+    assert.equal(e.consultas.length,1);assert.equal(e.panel.hidden,false);
+    assert.equal(e.el('[data-usar-telefono-compartido]').hidden,true);
+    await e.escribir('4831109033');await e.consultar();assert.equal(e.consultas.length,1);
+    await e.formulario.dispatchEvent(new Event('reset'));
+    await e.escribir('4831109033');await e.consultar();assert.equal(e.consultas.length,2);
+});
+
+test('la caché caduca y una respuesta de otro teléfono no contamina la captura actual',async()=>{
+    const e=preparar();e.respuesta({clientes:[cliente],total:1,telefono_sugerido:'4831109033*'});
+    await e.escribir('4831109033');await e.consultar();assert.equal(e.consultas.length,1);
+    e.avanzar(16000);
+    await e.escribir('4831109033*');await e.consultar();assert.equal(e.consultas.length,2);
+    await e.escribir('7711234567');
+    e.api.mostrarConflicto({telefono_base:'4831109033',clientes:[cliente],total:1,telefono_sugerido:'4831109033**'});
+    assert.equal(e.panel.hidden,true);
+    assert.equal(e.telefono.value,'7711234567');
 });

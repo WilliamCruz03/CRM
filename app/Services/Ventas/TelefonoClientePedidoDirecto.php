@@ -14,16 +14,13 @@ final class TelefonoClientePedidoDirecto
     // Las columnas telefono1/telefono2 del catálogo son NVARCHAR(50).
     public const LONGITUD_MAXIMA = 50;
 
-    private function columnaNormalizada(string $columna): string
+    private function columnaSinFormato(string $columna): string
     {
         // Los registros anteriores pueden contener formato o el prefijo +52.
         // La captura nueva solo admite diez dígitos y asteriscos al final.
         $sql = "COALESCE($columna, '')";
         foreach ([' ', '-', '+', '(', ')', '.', '*'] as $signo) $sql = "REPLACE($sql, '$signo', '')";
-        if ((new Cliente)->getConnection()->getDriverName() === 'sqlite') {
-            return "CASE WHEN LENGTH($sql) = 12 AND SUBSTR($sql, 1, 2) = '52' THEN SUBSTR($sql, -10) ELSE $sql END";
-        }
-        return "CASE WHEN LEN($sql) = 12 AND LEFT($sql, 2) = '52' THEN RIGHT($sql, 10) ELSE $sql END";
+        return $sql;
     }
 
     private function numeroBase(string $telefono): string
@@ -36,11 +33,30 @@ final class TelefonoClientePedidoDirecto
     {
         $numero = strtok($captura, '*');
         $completo = strlen($numero) === 10;
-        $operador = $completo ? '=' : 'LIKE';
-        $valor = $completo ? $numero : $numero.'%';
-        $query = Cliente::query()->where(function ($query) use ($operador, $valor) {
-            $query->whereRaw($this->columnaNormalizada('telefono1')." $operador ?", [$valor])
-                ->orWhereRaw($this->columnaNormalizada('telefono2')." $operador ?", [$valor]);
+        $longitud = (new Cliente)->getConnection()->getDriverName() === 'sqlite' ? 'LENGTH' : 'LEN';
+        $prefiltro = '%'.implode('%', str_split($numero)).'%';
+        $query = Cliente::query()->where(function ($query) use ($numero, $completo, $longitud, $prefiltro) {
+            foreach (['telefono1', 'telefono2'] as $columna) {
+                $sinFormato = $this->columnaSinFormato($columna);
+                $query->orWhere(function ($telefono) use ($columna, $sinFormato, $numero, $completo, $longitud, $prefiltro) {
+                    // Prefiltro barato antes de normalizar: admite separadores sin
+                    // repetir el CASE con todas las sustituciones por cada fila.
+                    $telefono->where($columna, 'like', $prefiltro);
+                    if ($completo) {
+                        $telefono->whereRaw("$sinFormato IN (?, ?)", [$numero, '52'.$numero]);
+                        return;
+                    }
+                    $telefono->where(function ($formas) use ($sinFormato, $numero, $longitud) {
+                        $formas->where(function ($nacional) use ($sinFormato, $numero, $longitud) {
+                            $nacional->whereRaw("$sinFormato LIKE ?", [$numero.'%']);
+                            if (str_starts_with($numero, '52')) $nacional->whereRaw("$longitud($sinFormato) <> 12");
+                        })->orWhere(function ($conPrefijo) use ($sinFormato, $numero, $longitud) {
+                            $conPrefijo->whereRaw("$longitud($sinFormato) = 12")
+                                ->whereRaw("$sinFormato LIKE ?", ['52'.$numero.'%']);
+                        });
+                    });
+                });
+            }
         })->orderBy('Nombre')->orderBy('apPaterno')->orderBy('apMaterno')->orderBy('id_Cliente');
 
         // Con siete a nueve dígitos solo se devuelven diez sugerencias. Con el
@@ -62,6 +78,7 @@ final class TelefonoClientePedidoDirecto
         }
         $sugerido = $completo ? $numero.str_repeat('*', $sufijo + 1) : null;
         return [
+            'telefono_base'=>$numero,
             'clientes' => $visibles->map(fn (Cliente $cliente) => [
                 'id'=>$cliente->getKey(), 'nombre'=>$cliente->nombre_completo,
                 'telefono'=>$cliente->telefono1 ?: $cliente->telefono2,
