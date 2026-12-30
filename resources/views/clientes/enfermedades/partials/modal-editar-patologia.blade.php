@@ -43,6 +43,8 @@ window.guardarEdicionPatologia = function() {
         return;
     }
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalEditarPatologia .modal-footer .btn-warning'));
+    if (!estadoGuardado) return;
     fetch(`/enfermedades/${id}`, {
         method: 'PUT',
         headers: {
@@ -52,9 +54,10 @@ window.guardarEdicionPatologia = function() {
         },
         body: JSON.stringify({ descripcion: descripcion })
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('patologias-table-container');
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarPatologia'));
             modal.hide();
             if (window.mostrarToast) window.mostrarToast('Patología actualizada', 'success');
@@ -65,8 +68,8 @@ window.guardarEdicionPatologia = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Limpiar el campo cuando se cierra el modal

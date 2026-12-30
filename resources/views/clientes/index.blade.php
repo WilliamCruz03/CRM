@@ -104,8 +104,9 @@ window.refrescarListadoClientes = async function() {
             contenedor.innerHTML = datos.html;
             window.inicializarSelectorPerPage?.('perPageSelect');
         }
+        if (!document.getElementById('buscarClienteGlobal')?.value.trim()) window.crmGuardado.consultaCorrecta(contenedor);
     } catch {
-        window.mostrarToast?.('No se pudo actualizar el listado. Intenta de nuevo.', 'warning');
+        window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoClientes());
     } finally {
         contenedor.removeAttribute('aria-busy');
     }
@@ -124,14 +125,7 @@ document.getElementById('buscarClienteGlobal')?.addEventListener('input', functi
             return;
         }
         
-        document.getElementById('clientes-table-container').innerHTML = `
-            <div class="text-center py-5">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Buscando...</span>
-                </div>
-                <p class="mt-2 text-muted">Buscando clientes...</p>
-            </div>
-        `;
+        document.getElementById('clientes-table-container')?.setAttribute('aria-busy', 'true');
         
         fetch(`/clientes/buscar?q=${encodeURIComponent(termino)}`, {
             headers: { 'Accept': 'application/json' }
@@ -275,20 +269,14 @@ document.getElementById('buscarClienteGlobal')?.addEventListener('input', functi
                 `;
                 
                 document.getElementById('clientes-table-container').innerHTML = html;
+                window.crmGuardado.consultaCorrecta('clientes-table-container');
             }
         })
         .catch(error => {
             console.error('Error en búsqueda:', error);
-            document.getElementById('clientes-table-container').innerHTML = `
-                <div class="text-center py-5">
-                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 3rem;"></i>
-                    <p class="text-muted mt-3">Error al buscar clientes</p>
-                    <button class="btn btn-sm btn-primary" onclick="location.reload()">
-                        <i class="bi bi-arrow-left"></i> Volver al listado
-                    </button>
-                </div>
-            `;
-        });
+            if (document.getElementById('buscarClienteGlobal').value.trim() === termino)
+                window.crmGuardado.consultaFallida('clientes-table-container', () => window.refrescarListadoClientes());
+        }).finally(() => document.getElementById('clientes-table-container')?.removeAttribute('aria-busy'));
     }, 300);
 });
 
@@ -340,6 +328,8 @@ window.editarCliente = function(id) {
 // FUNCIÓN PARA ELIMINAR CLIENTE
 // ============================================
 window.ejecutarEliminarCliente = function(id, nombre) {
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+    if (!estadoGuardado) return;
     fetch(`/clientes/${id}`, {
         method: 'DELETE',
         headers: {
@@ -347,9 +337,10 @@ window.ejecutarEliminarCliente = function(id, nombre) {
             'Accept': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('clientes-table-container');
             window.refrescarListadoClientes();
             
             if (window.mostrarToast) {
@@ -361,8 +352,8 @@ window.ejecutarEliminarCliente = function(id, nombre) {
     })
     .catch(error => {
         console.error('Error al eliminar:', error);
-        window.mostrarToast?.('No se pudo completar la eliminación. Intenta de nuevo.', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // ============================================

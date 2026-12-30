@@ -66,8 +66,9 @@ window.refrescarListadoSeguridad = async function() {
         const campo = document.getElementById('buscarUsuario');
         if (campo?.value.trim()) campo.dispatchEvent(new Event('input'));
         else window.inicializarSelectorPerPage?.('perPageSelect');
+        if (!document.getElementById('buscarUsuario')?.value.trim()) window.crmGuardado.consultaCorrecta(contenedor);
     } catch {
-        window.mostrarToast?.('No se pudo actualizar el listado. Intenta de nuevo.', 'danger');
+        window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoSeguridad());
     } finally {
         contenedor.removeAttribute('aria-busy');
     }
@@ -90,16 +91,7 @@ document.getElementById('buscarUsuario')?.addEventListener('input', function() {
         // Spinner inmediato
         const tbody = document.getElementById('permisosTableBody');
         if (tbody) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="5" class="text-center py-5">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Buscando usuarios...</span>
-                        </div>
-                        <p class="mt-2 text-muted">Buscando usuarios...</p>
-                    </td>
-                </tr>
-            `;
+            document.getElementById('seguridad-table-container')?.setAttribute('aria-busy', 'true');
         }
 
         timeoutBusquedaPermisos = setTimeout(() => {
@@ -121,6 +113,8 @@ function buscarUsuariosPermisos(termino) {
     .then(response => response.json())
     .then(data => {
         if (document.getElementById('buscarUsuario').value.trim() !== termino) return;
+        if (!data.success) throw new Error('Consulta fallida');
+        window.crmGuardado.consultaCorrecta('seguridad-table-container');
         if (data.success && data.data.length > 0) {
             const puedeEditar = {{ $puedeEditar ? 'true' : 'false' }};
             const puedeEliminar = {{ $puedeEliminar ? 'true' : 'false' }};
@@ -176,18 +170,9 @@ function buscarUsuariosPermisos(termino) {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (tbody) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="5" class="text-center py-5 text-danger">
-                        <i class="bi bi-exclamation-triangle fs-1"></i>
-                        <p class="mt-2">Error al buscar usuarios</p>
-                    </td>
-                </tr>
-            `;
-        }
-        if (window.mostrarToast) window.mostrarToast('Error al buscar usuarios', 'danger');
-    });
+        if (document.getElementById('buscarUsuario').value.trim() === termino)
+            window.crmGuardado.consultaFallida('seguridad-table-container', () => window.refrescarListadoSeguridad());
+    }).finally(() => document.getElementById('seguridad-table-container')?.removeAttribute('aria-busy'));
 }
 
 // Delegación de eventos para botones de edición

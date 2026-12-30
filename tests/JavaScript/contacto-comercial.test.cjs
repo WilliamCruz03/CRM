@@ -28,7 +28,9 @@ class Elemento {
         }
     }
     append(...hijos) { this.children.push(...hijos); }
-    replaceChildren() { this.children = []; }
+    get childNodes() { return this.children; }
+    setAttribute() {}
+    replaceChildren(...nodos) { this.children = nodos; }
     focus() {}
     blur() {}
 }
@@ -51,9 +53,9 @@ function editor({texto = '', borrador = false, pie = null, firmaServidor = '', e
     const timers = new Map(), envios = [], ventanas = [];
     let timer = 0, articuloActual;
     const instanciaModal = {show() {}, hide() { modal.emitir('hidden.bs.modal'); }};
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../public/js/contacto-comercial.js'), 'utf8'), {
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../public/js/estados-guardado.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, '../../public/js/contacto-comercial.js'), 'utf8'), {
         document: {querySelector: selector => selector === '[data-contacto-editor]' ? root : null,
-            getElementById: () => modal, createElement: () => new Elemento()},
+            getElementById: () => modal, createTextNode: texto => Object.assign(new Elemento(), {textContent: texto}), createElement: () => new Elemento()},
         window: {mostrarToast() {}, open(url) { if (url && url !== 'about:blank') ventanas.push(url); return {closed: false, close() {}, location: {replace: url => ventanas.push(url)}}; }},
         bootstrap: {Modal: {getInstance: () => instanciaModal, getOrCreateInstance: () => instanciaModal}},
         setTimeout: (fn, ms) => { timers.set(++timer, {fn, ms}); return timer; },
@@ -213,11 +215,13 @@ test('guardar una anotación envía solo la nota y actualiza su listado sin reca
     listado.dataset = {url: form.action};
     let oculto = false, recargado = false, cuerpo;
     form.reset = () => {};
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../public/js/contacto-comercial.js'), 'utf8'), {
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../public/js/estados-guardado.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, '../../public/js/contacto-comercial.js'), 'utf8'), {
         document: {
             querySelector: selector => ({'[data-form-anotacion]': form, '[data-listado-anotaciones]': listado,
                 '[data-anotaciones-cargando]': cargando, '[data-reintentar-anotaciones]': reintentar}[selector] || null),
             getElementById: () => new Elemento(),
+            createElement: () => new Elemento(),
+            createTextNode: texto => Object.assign(new Elemento(), {textContent: texto}),
         },
         FormData: class { constructor() { return [['_token', 'csrf'], ['anotacion', 'Nota independiente.']]; } },
         window: {mostrarToast() {}}, bootstrap: {Modal: {getInstance: () => ({hide() { oculto = true; }})}},

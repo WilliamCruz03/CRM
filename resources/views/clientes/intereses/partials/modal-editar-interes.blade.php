@@ -43,6 +43,8 @@ window.guardarEdicionInteres = function() {
         return;
     }
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalEditarInteres .modal-footer .btn-warning'));
+    if (!estadoGuardado) return;
     fetch(`/intereses/${id}`, {
         method: 'PUT',
         headers: {
@@ -52,9 +54,10 @@ window.guardarEdicionInteres = function() {
         },
         body: JSON.stringify({ Descripcion: descripcion })
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('intereses-table-container');
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarInteres'));
             modal.hide();
             if (window.mostrarToast) window.mostrarToast('Interés actualizado', 'success');
@@ -65,8 +68,8 @@ window.guardarEdicionInteres = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Event listener para cargar datos al abrir el modal

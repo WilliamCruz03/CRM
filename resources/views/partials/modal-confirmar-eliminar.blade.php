@@ -30,6 +30,7 @@ var callbackEliminar = null;
 
 // Función para abrir el modal (ahora con estilo dinámico)
 window.confirmarEliminar = function(tipo, id, nombre, callback = null) {
+    if (window.crmGuardado.enCurso(document.getElementById('btnConfirmarEliminar'))) return;
     tipoEliminar = tipo;
     idEliminar = id;
     nombreEliminar = nombre;
@@ -111,6 +112,8 @@ window.ejecutarEliminarProductoPedido = function(index, nombre) {
 
 // Función para cancelar pedido
 window.ejecutarCancelarPedido = function(id, folio) {
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/pedidos/${id}`, {
         method: 'DELETE',
         headers: {
@@ -118,9 +121,10 @@ window.ejecutarCancelarPedido = function(id, folio) {
             'Accept': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('tabla-pedidos-container');
             if (window.mostrarToast) window.mostrarToast(`Pedido "${folio}" cancelado correctamente`, 'success');
             window.refrescarTablaPedidos?.(false, false);
         } else {
@@ -130,12 +134,14 @@ window.ejecutarCancelarPedido = function(id, folio) {
     })
     .catch(error => {
         console.error('Error al cancelar:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Función para eliminar usuario
 window.ejecutarEliminarUsuario = function(id, nombre) {
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+    if (!estadoGuardado) return;
     fetch(`/seguridad/usuarios/${id}`, {
         method: 'DELETE',
         headers: {
@@ -143,9 +149,10 @@ window.ejecutarEliminarUsuario = function(id, nombre) {
             'Accept': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('seguridad-table-container');
             const fila = document.getElementById(`usuario-row-${id}`);
             if (fila) fila.remove();
             if (window.mostrarToast) window.mostrarToast(`Usuario "${nombre}" eliminado correctamente`, 'success');
@@ -156,12 +163,14 @@ window.ejecutarEliminarUsuario = function(id, nombre) {
     })
     .catch(error => {
         console.error('Error al eliminar:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión al eliminar el usuario', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Función para eliminar cotización
 window.ejecutarEliminarCotizacion = function(id, folio) {
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/cotizaciones/${id}`, {
         method: 'DELETE',
         headers: {
@@ -169,9 +178,10 @@ window.ejecutarEliminarCotizacion = function(id, folio) {
             'Accept': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('tabla-cotizaciones-container');
             const fila = document.getElementById(`cotizacion-row-${id}`);
             if (fila) fila.remove();
             if (window.mostrarToast) window.mostrarToast(`Cotización "${folio}" eliminada correctamente`, 'success');
@@ -182,12 +192,14 @@ window.ejecutarEliminarCotizacion = function(id, folio) {
     })
     .catch(error => {
         console.error('Error al eliminar:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión al eliminar la cotización', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Función para eliminar cliente
 window.ejecutarEliminarCliente = function(id, nombre) {
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+    if (!estadoGuardado) return;
     fetch(`/clientes/${id}`, {
         method: 'DELETE',
         headers: {
@@ -195,9 +207,10 @@ window.ejecutarEliminarCliente = function(id, nombre) {
             'Accept': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('clientes-table-container');
             const fila = document.getElementById(`cliente-row-${id}`);
             if (fila) fila.remove();
             if (window.mostrarToast) window.mostrarToast(`Cliente "${nombre}" eliminado correctamente`, 'success');
@@ -208,12 +221,14 @@ window.ejecutarEliminarCliente = function(id, nombre) {
     })
     .catch(error => {
         console.error('Error al eliminar:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión al eliminar el cliente', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Función para eliminar patología
 window.ejecutarEliminarPatologia = function(id, nombre) {
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+    if (!estadoGuardado) return;
     fetch(`/enfermedades/${id}`, {
         method: 'DELETE',
         headers: {
@@ -221,9 +236,10 @@ window.ejecutarEliminarPatologia = function(id, nombre) {
             'Accept': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('patologias-table-container');
             window.refrescarListadoPatologias?.();
             window.mostrarToast?.('Patología eliminada correctamente', 'success');
         } else {
@@ -233,12 +249,14 @@ window.ejecutarEliminarPatologia = function(id, nombre) {
     })
     .catch(error => {
         console.error('Error al eliminar:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión al eliminar la patología', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Función para eliminar interés
 window.ejecutarEliminarInteres = function(id, nombre) {
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+    if (!estadoGuardado) return;
     fetch(`/intereses/${id}`, {
         method: 'DELETE',
         headers: {
@@ -246,9 +264,10 @@ window.ejecutarEliminarInteres = function(id, nombre) {
             'Accept': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('intereses-table-container');
             window.refrescarListadoIntereses?.();
             window.mostrarToast?.('Interés eliminado correctamente', 'success');
         } else {
@@ -258,8 +277,8 @@ window.ejecutarEliminarInteres = function(id, nombre) {
     })
     .catch(error => {
         console.error('Error al eliminar:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión al eliminar el interés', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Botón confirmar del modal

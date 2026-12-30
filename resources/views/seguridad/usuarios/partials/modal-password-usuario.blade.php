@@ -84,7 +84,10 @@
         if (!respuesta.ok || !datos) {
             const mensaje = respuesta.status < 500
                 ? (Object.values(datos?.errors || {})[0]?.[0] || datos?.message) : null;
-            throw new Error(mensaje || 'No se pudo completar la solicitud. Intenta nuevamente.');
+            const error = new Error(mensaje || 'No se pudo completar la solicitud. Intenta nuevamente.');
+            error.status = respuesta.status;
+            if (respuesta.status === 422) error.errors = datos?.errors;
+            throw error;
         }
         return datos;
     }
@@ -154,21 +157,23 @@
             confirmacion.focus();
             return;
         }
+        const estadoGuardado = window.crmGuardado.iniciar(guardar);
+        if (!estadoGuardado) return;
         guardando = true;
         bloquearCampos(true);
-        guardar.textContent = 'Guardando…';
         form.querySelectorAll('[data-bs-dismiss]').forEach(boton => boton.disabled = true);
         try {
             const datos = await solicitar({method: 'PATCH', body: JSON.stringify({passw: campo.value, passw_confirmation: confirmacion.value})});
+            estadoGuardado.confirmar();
             guardando = false;
             bootstrap.Modal.getOrCreateInstance(modal).hide();
             window.mostrarToast?.(datos.message, 'success');
         } catch (error) {
-            window.mostrarToast?.(error.message, 'warning');
+            estadoGuardado.fallo(error);
             bloquearCampos(false);
         } finally {
             guardando = false;
-            guardar.textContent = 'Guardar contraseña';
+            estadoGuardado.terminar();
             form.querySelectorAll('[data-bs-dismiss]').forEach(boton => boton.disabled = false);
         }
     });

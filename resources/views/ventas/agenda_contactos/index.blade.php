@@ -140,8 +140,9 @@ window.refrescarListadoAgenda = async function() {
         window._contactosFilasOriginales = null;
         filtrarContactos();
         window.inicializarSelectorPerPage?.('perPageSelect');
+        window.crmGuardado.consultaCorrecta(contenedor);
     } catch {
-        window.mostrarToast?.('No se pudo actualizar la agenda. Intenta de nuevo.', 'danger');
+        window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoAgenda());
     } finally {
         contenedor.removeAttribute('aria-busy');
     }
@@ -394,6 +395,8 @@ window.editarContacto = function(id) {
 // ============================================
 window.marcarRealizado = function(id, nombre) {
     window.confirmarEliminar('contacto_realizado', id, nombre, function() {
+        const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+        if (!estadoGuardado) return;
         fetch(`/ventas/agenda-contactos/${id}/estado`, {
             method: 'PATCH',
             headers: {
@@ -402,16 +405,19 @@ window.marcarRealizado = function(id, nombre) {
             },
             body: JSON.stringify({ estado: 2 })
         })
-        .then(response => response.json())
+        .then(window.crmGuardado.leerRespuesta)
         .then(data => {
             if (data.success) {
+                estadoGuardado.confirmar('agenda-table-container');
                 if (window.mostrarToast) window.mostrarToast(data.message, 'success');
                 window.refrescarListadoAgenda();
             } else {
                 if (window.mostrarToast) window.mostrarToast(data.message, 'danger');
             }
         })
-        .catch(error => console.error('Error:', error));
+        .catch(error => {
+            estadoGuardado.fallo(error);
+        }).finally(() => estadoGuardado.terminar());
     });
 };
 
@@ -420,22 +426,27 @@ window.marcarRealizado = function(id, nombre) {
 // ============================================
 window.confirmarEliminarContacto = function(id, nombre) {
     window.confirmarEliminar('agenda_contacto', id, nombre, function() {
+        const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+        if (!estadoGuardado) return;
         fetch(`/ventas/agenda-contactos/${id}`, {
             method: 'DELETE',
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
             }
         })
-        .then(response => response.json())
+        .then(window.crmGuardado.leerRespuesta)
         .then(data => {
             if (data.success) {
+                estadoGuardado.confirmar('agenda-table-container');
                 if (window.mostrarToast) window.mostrarToast(data.message, 'success');
                 window.refrescarListadoAgenda();
             } else {
                 if (window.mostrarToast) window.mostrarToast(data.message, 'danger');
             }
         })
-        .catch(error => console.error('Error:', error));
+        .catch(error => {
+            estadoGuardado.fallo(error);
+        }).finally(() => estadoGuardado.terminar());
     });
 };
 
@@ -463,9 +474,10 @@ document.getElementById('btnConfirmarReagenda')?.addEventListener('click', funct
     }
     
     const btn = this;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Procesando...';
+
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarReagenda'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/agenda-contactos/${reagendaIdOriginal}/reagendar`, {
         method: 'POST',
         headers: {
@@ -474,9 +486,10 @@ document.getElementById('btnConfirmarReagenda')?.addEventListener('click', funct
         },
         body: JSON.stringify({ motivo: motivo })
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('agenda-table-container');
             // Guardar motivo y datos para cuando se guarde el nuevo contacto
             reagendaMotivo = data.motivo;
             
@@ -495,10 +508,10 @@ document.getElementById('btnConfirmarReagenda')?.addEventListener('click', funct
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
+        estadoGuardado.fallo(error);
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Continuar con reagenda';
-    });
+    }).finally(() => estadoGuardado.terminar());
 });
 
 // Función para abrir modal nuevo con datos del cliente pre-cargados

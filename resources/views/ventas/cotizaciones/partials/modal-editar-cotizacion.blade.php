@@ -1283,8 +1283,9 @@ window.guardarEdicionCotizacion = function() {
         accion: 'editar'
     };
 
-    if (window.mostrarToast) window.mostrarToast('Guardando cambios...', 'info');
 
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalEditarCotizacion [onclick="guardarEdicionCotizacion()"]'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/cotizaciones/${cotizacionId}`, {
         method: 'POST',
         headers: {
@@ -1321,10 +1322,16 @@ window.guardarEdicionCotizacion = function() {
             }, 300);
             return null;
         }
+        if (!response.ok) {
+            const error = new Error('No se pudo completar la solicitud.');
+            error.status = response.status;
+            throw error;
+        }
         return response.json();
     })
     .then(data => {
         if (data && data.success) {
+            estadoGuardado.confirmar('tabla-cotizaciones-container');
             bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarCotizacion')).hide();
             if (window.mostrarToast) window.mostrarToast(data.message, 'success');
             refrescarTablaCotizaciones(false, false);
@@ -1336,9 +1343,9 @@ window.guardarEdicionCotizacion = function() {
     .catch(error => {
         console.error('Error en la petición:', error);
         if (!error.message.includes('Error de validación')) {
-            if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
+            estadoGuardado.fallo(error);
         }
-    });
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // ============================================

@@ -40,6 +40,8 @@ window.guardarNuevoInteres = function() {
         return;
     }
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalNuevoInteres .modal-footer .btn-success'));
+    if (!estadoGuardado) return;
     fetch('/intereses', {
         method: 'POST',
         headers: {
@@ -49,9 +51,10 @@ window.guardarNuevoInteres = function() {
         },
         body: JSON.stringify({ Descripcion: descripcion })
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('intereses-table-container');
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalNuevoInteres'));
             modal.hide();
             if (window.mostrarToast) window.mostrarToast('Interés creado correctamente', 'success');
@@ -62,8 +65,8 @@ window.guardarNuevoInteres = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Limpiar el campo cuando se cierra el modal

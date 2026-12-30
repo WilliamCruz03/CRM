@@ -11,7 +11,9 @@
                 headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...opciones.headers},
             });
             if ([401, 419].includes(respuesta.status) || respuesta.redirected) {
-                throw new Error('Tu sesión ha expirado. Inicia sesión de nuevo antes de continuar.');
+                const error = new Error('Tu sesión ha expirado. Inicia sesión de nuevo antes de continuar.');
+                error.status = respuesta.status;
+                throw error;
             }
             if (!respuesta.headers.get('content-type')?.includes('application/json')) {
                 throw new Error('El servidor no pudo completar la consulta. Intenta nuevamente.');
@@ -20,7 +22,9 @@
             if (!respuesta.ok) {
                 // Solo exponer errores de validación, no excepciones ni SQL del servidor.
                 if (respuesta.status === 422) {
-                    throw new Error(Object.values(datos.errors || {}).flat()[0] || 'Revisa los campos de la captura.');
+                    const error = new Error(Object.values(datos.errors || {}).flat()[0] || 'Revisa los campos de la captura.');
+                    error.status = 422; error.errors = datos.errors;
+                    throw error;
                 }
                 throw new Error('No se pudo completar la solicitud. Reintenta; si estabas confirmando, revisa la ficha antes de volver a enviar.');
             }
@@ -44,22 +48,22 @@
             if (guardar.disabled) return;
             const datos = Object.fromEntries(new FormData(formAnotacion));
             if (datos.anotacion.trim().length < 3) { toast('Escribe una anotación de al menos 3 caracteres.'); return; }
-            guardar.disabled = true;
-            const original = guardar.textContent;
-            guardar.textContent = 'Guardando...';
+            const estadoGuardado = window.crmGuardado.iniciar(guardar);
+            if (!estadoGuardado) return;
             try {
                 const respuesta = await solicitar(formAnotacion.action, {
                     method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': datos._token},
                     body: JSON.stringify({anotacion: datos.anotacion}),
                 });
+                estadoGuardado.confirmar();
                 // El parcial Blade escapa el texto de las anotaciones y los nombres.
                 versionListado++;
                 listadoAnotaciones.innerHTML = respuesta.html;
                 formAnotacion.reset();
                 bootstrap.Modal.getInstance(document.getElementById('modalAnotacionContacto'))?.hide();
                 toast(respuesta.message, 'success');
-            } catch (error) { toast(error.message); }
-            finally { guardar.disabled = false; guardar.textContent = original; }
+            } catch (error) { estadoGuardado.fallo(error); }
+            finally { estadoGuardado.terminar(); }
         });
         const cargando = document.querySelector('[data-anotaciones-cargando]');
         const reintentar = document.querySelector('[data-reintentar-anotaciones]');
@@ -96,18 +100,18 @@
             const boton = document.querySelector('[data-guardar-resultado]');
             const datos = Object.fromEntries(new FormData(resultadoForm));
             if (boton.disabled) return;
-            boton.disabled = true;
-            const original = boton.textContent;
-            boton.textContent = 'Guardando...';
+            const estadoGuardado = window.crmGuardado.iniciar(boton);
+            if (!estadoGuardado) return;
             try {
                 const respuesta = await solicitar(resultadoForm.action, {
                     method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': datos._token},
                     body: JSON.stringify(datos),
                 });
+                estadoGuardado.confirmar();
                 toast(respuesta.message, 'success');
                 location.assign(respuesta.url);
-            } catch (error) { toast(error.message); }
-            finally { boton.disabled = false; boton.textContent = original; }
+            } catch (error) { estadoGuardado.fallo(error); }
+            finally { estadoGuardado.terminar(); }
         });
     }
 
@@ -502,6 +506,8 @@
         if (tipo.value === 'complementarios' && !articulos.length) { toast('Selecciona al menos un artículo complementario.'); return; }
         if (!mensaje.value.trim()) { toast('Escribe el mensaje para el cliente.'); return; }
         if (Array.from(mensajeCompleto()).length > 3000) { toast('El mensaje final no puede superar los 3000 caracteres.'); return; }
+        const estadoGuardado = window.crmGuardado.iniciar(abrir);
+        if (!estadoGuardado) return;
         bloquear(true);
         try {
             const respuesta = await solicitar(root.dataset.guardarUrl, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': root.dataset.csrf}, body: JSON.stringify({
@@ -511,6 +517,7 @@
                 id_preferencia: preferencia.value || null,
                 id_plantilla: plantillaId, articulos: articulos.map(a => a.EAN), version,
             })});
+            estadoGuardado.confirmar();
             version = respuesta.version; preparado = true;
             mensaje.value = respuesta.mensaje_base ?? mensaje.value;
             root.querySelector('[data-pie-mensaje]').textContent = respuesta.pie_mensaje || '';
@@ -521,19 +528,22 @@
             whatsappEscritorio = 'whatsapp://send?' + parametros;
             elegirWhatsApp();
             estado.textContent = 'Borrador guardado. El cliente aún no está marcado como contactado. Confirma solo después de enviar el mensaje.';
-        } catch (error) { toast(error.message); }
-        finally { bloquear(false); }
+        } catch (error) { estadoGuardado.fallo(error); }
+        finally { estadoGuardado.terminar(); bloquear(false); }
     });
 
     confirmar.addEventListener('click', async () => {
         if (ocupado || !preparado) return;
         if (!await preguntar('¿Confirmas que ya enviaste este mensaje por WhatsApp? El envío quedará registrado en el historial y el cliente aparecerá como contactado.', 'Confirmar envío')) return;
+        const estadoGuardado = window.crmGuardado.iniciar(confirmar);
+        if (!estadoGuardado) return;
         bloquear(true);
         try {
             const respuesta = await solicitar(root.dataset.confirmarUrl, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': root.dataset.csrf}, body: JSON.stringify({version})});
+            estadoGuardado.confirmar();
             toast(respuesta.message, 'success'); location.assign(respuesta.url);
-        } catch (error) { toast(error.message); }
-        finally { bloquear(false); }
+        } catch (error) { estadoGuardado.fallo(error); }
+        finally { estadoGuardado.terminar(); bloquear(false); }
     });
     actualizarPie();
     if (!editadoManualmente && tipo.value) {

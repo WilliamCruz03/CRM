@@ -115,8 +115,9 @@ window.refrescarListadoIntereses = async function() {
         if (version !== versionIntereses) return;
         contenedor.innerHTML = datos.html;
         window.inicializarSelectorPerPage?.('perPageSelect');
+        window.crmGuardado.consultaCorrecta(contenedor);
     } catch {
-        if (version === versionIntereses) window.mostrarToast?.('No se pudo actualizar el listado de intereses.', 'danger');
+        if (version === versionIntereses) window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoIntereses());
     } finally {
         if (version === versionIntereses) contenedor.removeAttribute('aria-busy');
     }

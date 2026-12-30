@@ -653,6 +653,7 @@ Estilos para la fecha en el navbar
 
 <script src="{{ asset('js/seguimiento.js') }}"></script>
 <script src="{{ asset('js/layout_app.js') }}?v={{ filemtime(public_path('js/layout_app.js')) }}"></script>
+<script src="{{ asset('js/estados-guardado.js') }}?v={{ filemtime(public_path('js/estados-guardado.js')) }}"></script>
 
 <script>
 

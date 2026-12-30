@@ -364,6 +364,8 @@ window.confirmarFinalizarPedido = function() {
     const id = document.getElementById('finalizar_pedido_id').value;
     const folio = document.getElementById('finalizar_pedido_folio').textContent;
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalFinalizarPedido [onclick="confirmarFinalizarPedido()"]'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/pedidos/${id}/entregar`, {
         method: 'POST',
         headers: {
@@ -372,9 +374,10 @@ window.confirmarFinalizarPedido = function() {
             'X-CSRF-TOKEN': '{{ csrf_token() }}'
         }
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('tabla-pedidos-container');
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalFinalizarPedido'));
             modal.hide();
             if (window.mostrarToast) window.mostrarToast(data.message, 'success');
@@ -385,8 +388,8 @@ window.confirmarFinalizarPedido = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 function marcarListoSucursal(pedidoId, tieneExternos, sucursalPedidoId, sucursalId) {
@@ -551,9 +554,10 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Deshabilitar el botón mientras se procesa
             const btn = document.getElementById('btnConfirmarCancelar');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Procesando...';
+
             
+            const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarCancelar'));
+            if (!estadoGuardado) return;
             fetch(`/ventas/pedidos/${id}`, {
                 method: 'DELETE',
                 headers: {
@@ -563,12 +567,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 body: JSON.stringify({ motivo: motivo })
             })
-            .then(response => response.json())
+            .then(window.crmGuardado.leerRespuesta)
             .then(data => {
                 const modal = bootstrap.Modal.getInstance(document.getElementById('modalCancelarPedido'));
                 if (modal) modal.hide();
                 
                 if (data.success) {
+
+                    estadoGuardado.confirmar('tabla-pedidos-container');
                     if (window.mostrarToast) window.mostrarToast(`Pedido "${folio}" cancelado correctamente`, 'success');
                     refrescarTablaPedidos(false, false);
                 } else {
@@ -579,10 +585,10 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .catch(error => {
                 console.error('Error al cancelar:', error);
-                if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
+                estadoGuardado.fallo(error);
                 btn.disabled = false;
                 btn.innerHTML = '<i class="bi bi-check-circle"></i> Sí, cancelar pedido';
-            });
+            }).finally(() => estadoGuardado.terminar());
         });
     }
 });
@@ -645,6 +651,7 @@ let filtroStatusActual = 'todos';
 let estaRefrescando = false;
 let busquedaActual = '';
 
+let consultaPendientePedidos = false;
 function refrescarTablaPedidos(mostrarNotificacion = false, desdePolling = false) {
     // Si es polling automático y hay un modal abierto, no ejecutar
     if (desdePolling) {
@@ -652,7 +659,10 @@ function refrescarTablaPedidos(mostrarNotificacion = false, desdePolling = false
         if (modalAbierto) return;
     }
 
-    if (estaRefrescando) return;
+    if (estaRefrescando) {
+        if (!desdePolling) consultaPendientePedidos = true;
+        return;
+    }
     estaRefrescando = true;
 
     // Obtener el botón y guardar su contenido original
@@ -680,10 +690,7 @@ function refrescarTablaPedidos(mostrarNotificacion = false, desdePolling = false
     const esClickManualRefrescar = mostrarNotificacion === true;
 
     if (!desdePolling && (hayBusquedaActiva || esClickManualRefrescar)) {
-        const mensaje = hayBusquedaActiva
-            ? 'Buscando pedidos...'
-            : 'Actualizando pedidos...';
-        window.mostrarSpinnerTabla('#tabla-pedidos-container tbody', mensaje, 10);
+        document.getElementById('tabla-pedidos-container')?.setAttribute('aria-busy', 'true');
     }
 
     // Construir URL con parámetros
@@ -692,7 +699,7 @@ function refrescarTablaPedidos(mostrarNotificacion = false, desdePolling = false
     url += '&search_term=' + encodeURIComponent(busquedaActual);
     url += '&per_page=' + encodeURIComponent(perPageActual);
 
-    fetch(url, {
+    return fetch(url, {
         headers: {
             'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
@@ -704,10 +711,12 @@ function refrescarTablaPedidos(mostrarNotificacion = false, desdePolling = false
     })
     .then(data => {
         clearTimeout(timeoutSpinnerPedido);
+        if (!data.success || typeof data.html !== 'string') throw new Error('Respuesta inesperada');
         if (data.success && data.html) {
             const container = document.getElementById('tabla-pedidos-container');
             if (container) {
                 container.innerHTML = data.html;
+                if (!consultaPendientePedidos) window.crmGuardado.consultaCorrecta(container);
                 ultimoIdPedido = data.ultimo_id;
 
                 // Re-enganchar eventos del paginador
@@ -735,14 +744,7 @@ function refrescarTablaPedidos(mostrarNotificacion = false, desdePolling = false
         clearTimeout(timeoutSpinnerPedido);
         console.error('Error refrescando tabla pedidos:', error);
         const container = document.getElementById('tabla-pedidos-container');
-        if (container) {
-            container.innerHTML = `
-                <div class="text-center py-5 text-danger">
-                    <i class="bi bi-exclamation-triangle fs-1"></i>
-                    <p class="mt-2">Error al buscar pedidos</p>
-                </div>
-            `;
-        }
+        if (container) window.crmGuardado.consultaFallida(container, () => refrescarTablaPedidos(false, false));
         if (!desdePolling && mostrarNotificacion && window.mostrarToast) {
             window.mostrarToast('Error al actualizar pedidos', 'danger');
         }
@@ -750,6 +752,11 @@ function refrescarTablaPedidos(mostrarNotificacion = false, desdePolling = false
     .finally(() => {
         clearTimeout(timeoutSpinnerPedido);
         estaRefrescando = false;
+        if (consultaPendientePedidos) {
+            consultaPendientePedidos = false;
+            setTimeout(() => refrescarTablaPedidos(false, false), 0);
+        }
+        document.getElementById('tabla-pedidos-container')?.removeAttribute('aria-busy');
         if (!desdePolling && btnRefrescar) {
             btnRefrescar.innerHTML = iconoOriginal;
             btnRefrescar.disabled = false;

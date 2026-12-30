@@ -1132,6 +1132,8 @@
                 return;
             }
 
+            const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalNuevoCliente [onclick="guardarNuevoCliente()"]'));
+            if (!estadoGuardado) return;
             fetch('{{ route("clientes.store") }}', {
                 method: 'POST',
                 headers: {
@@ -1141,9 +1143,10 @@
                 },
                 body: JSON.stringify(formData)
             })
-            .then(response => response.json())
+            .then(window.crmGuardado.leerRespuesta)
             .then(data => {
                 if (data.success) {
+                    estadoGuardado.confirmar('clientes-table-container');
                     limpiarFormularioNuevoCliente();
                     // Cerrar modal de forma segura
                     const modalElement = document.getElementById('modalNuevoCliente');
@@ -1172,8 +1175,8 @@
             })
             .catch(error => {
                 console.error('Error:', error);
-                if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-            });
+                estadoGuardado.fallo(error);
+            }).finally(() => estadoGuardado.terminar());
         };
 
         // ============================================

@@ -222,6 +222,8 @@ window.guardarNuevoUsuario = function() {
         return;
     }
 
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalNuevoUsuario .modal-footer .btn-success'));
+    if (!estadoGuardado) return;
     fetch('/seguridad/usuarios', {
         method: 'POST',
         headers: {
@@ -231,9 +233,10 @@ window.guardarNuevoUsuario = function() {
         },
         body: JSON.stringify(formData)
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('seguridad-table-container');
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalNuevoUsuario'));
             modal.hide();
             if (window.mostrarToast) window.mostrarToast('Usuario creado correctamente', 'success');
@@ -256,8 +259,8 @@ window.guardarNuevoUsuario = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Función para cargar sucursales activas en el select del modal de nuevo usuario

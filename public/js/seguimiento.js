@@ -67,10 +67,10 @@ window.guardarSeguimiento = function() {
         sugerencia: sugerenciaElement ? sugerenciaElement.value || null : null
     };
     
-    if (window.mostrarToast) {
-        window.mostrarToast('Guardando seguimiento...', 'warning');
-    }
+
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalSeguimiento [onclick="guardarSeguimiento()"]'));
+    if (!estadoGuardado) return;
     fetch('/ventas/seguimiento/store', {
         method: 'POST',
         headers: {
@@ -80,9 +80,10 @@ window.guardarSeguimiento = function() {
         },
         body: JSON.stringify(formData)
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+        estadoGuardado.confirmar(document.getElementById('tabla-cotizaciones-container') || document.getElementById('tabla-pedidos-container'));
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalSeguimiento'));
             if (modal) modal.hide();
             
@@ -113,9 +114,9 @@ window.guardarSeguimiento = function() {
     .catch(error => {
         console.error('Error:', error);
         if (window.mostrarToast) {
-            window.mostrarToast('Error de conexión al guardar', 'danger');
+            estadoGuardado.fallo(error);
         }
-    });
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Función para cargar datos en el modal (unificada)

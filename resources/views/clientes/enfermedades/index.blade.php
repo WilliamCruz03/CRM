@@ -119,8 +119,9 @@ window.refrescarListadoPatologias = async function() {
         if (version !== versionPatologias) return;
         contenedor.innerHTML = datos.html;
         window.inicializarSelectorPerPage?.('perPageSelect');
+        window.crmGuardado.consultaCorrecta(contenedor);
     } catch {
-        if (version === versionPatologias) window.mostrarToast?.('No se pudo actualizar el listado de patologías.', 'danger');
+        if (version === versionPatologias) window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoPatologias());
     } finally {
         if (version === versionPatologias) contenedor.removeAttribute('aria-busy');
     }

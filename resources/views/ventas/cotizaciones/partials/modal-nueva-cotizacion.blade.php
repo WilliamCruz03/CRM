@@ -1474,13 +1474,9 @@ window.guardarNuevaCotizacion = function() {
     };
     
     // Deshabilitar botón para evitar múltiples envíos
-    const btn = document.querySelector('#modalNuevaCotizacion .btn-primary');
-    const textoOriginal = btn?.innerHTML;
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Guardando...';
-    }
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalNuevaCotizacion [onclick="guardarNuevaCotizacion()"]'));
+    if (!estadoGuardado) return;
     fetch(url, {
         method: method,
         headers: {
@@ -1490,26 +1486,24 @@ window.guardarNuevaCotizacion = function() {
         },
         body: JSON.stringify(formData)
     })
-    .then(response => {
-        if (!response.ok) {
-            return response.json().then(err => { throw err; });
-        }
-        return response.json();
-    })
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
-        // Cerrar modal
-        const modalElement = document.getElementById('modalNuevaCotizacion');
-        if (modalElement) {
-            const modal = bootstrap.Modal.getInstance(modalElement);
-            if (modal) {
-                modal.hide();
-            }
-        }
-        
-        // Limpiar backdrop
-        limpiarBackdrops();
-        
         if (data.success) {
+
+            estadoGuardado.confirmar('tabla-cotizaciones-container');
+            // Cerrar modal
+            const modalElement = document.getElementById('modalNuevaCotizacion');
+            if (modalElement) {
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) {
+                    modal.hide();
+                }
+            }
+
+            // Limpiar backdrop
+            limpiarBackdrops();
+
+
             if (window.mostrarToast) window.mostrarToast(data.message, 'success');
             esNuevaVersion = false;
             cotizacionOrigenId = null;
@@ -1519,22 +1513,12 @@ window.guardarNuevaCotizacion = function() {
             }, 1000);
         } else {
             if (window.mostrarToast) window.mostrarToast(data.message || 'Error al guardar', 'danger');
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = textoOriginal;
-            }
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        // Limpiar backdrop en caso de error
-        limpiarBackdrops();
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = textoOriginal;
-        }
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
  
 // ============================================

@@ -2131,6 +2131,8 @@ window.guardarEdicionPedido = function() {
         _method: 'PUT'
     };
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalEditarPedido [onclick="guardarEdicionPedido()"]'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/pedidos/${pedidoId}`, {
         method: 'POST',
         headers: {
@@ -2140,9 +2142,10 @@ window.guardarEdicionPedido = function() {
         },
         body: JSON.stringify(formData)
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('tabla-pedidos-container');
             if (window.mostrarToast) window.mostrarToast(data.message, 'success');
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarPedido'));
             modal.hide();
@@ -2153,8 +2156,8 @@ window.guardarEdicionPedido = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
  
 // ============================================

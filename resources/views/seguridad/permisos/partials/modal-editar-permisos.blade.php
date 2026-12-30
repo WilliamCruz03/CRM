@@ -1406,13 +1406,9 @@ window.guardarEdicionPermisos = function() {
         _method: 'PUT'
     };
 
-    const btn = document.querySelector('#modalEditarPermisos .btn-primary');
-    const originalText = btn ? btn.innerHTML : 'Guardar';
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Guardando...';
-    }
 
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalEditarPermisos [onclick="guardarEdicionPermisos()"]'));
+    if (!estadoGuardado) return;
     fetch(`/seguridad/permisos/${id}`, {
         method: 'POST',
         headers: {
@@ -1422,31 +1418,23 @@ window.guardarEdicionPermisos = function() {
         },
         body: JSON.stringify(formData)
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('seguridad-table-container');
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarPermisos'));
             if (modal) modal.hide();
             
             if (window.mostrarToast) window.mostrarToast('Permisos actualizados correctamente', 'success');
-            if (btn) { btn.disabled = false; btn.innerHTML = originalText; }
             window.refrescarListadoSeguridad?.();
         } else {
             if (window.mostrarToast) window.mostrarToast(data.message || 'Error al actualizar', 'danger');
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = originalText;
-            }
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-        }
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // ============================================

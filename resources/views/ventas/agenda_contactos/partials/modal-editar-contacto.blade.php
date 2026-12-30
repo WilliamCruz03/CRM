@@ -118,17 +118,19 @@ document.getElementById('btnGuardarEditarContacto')?.addEventListener('click', f
     };
     
     const btn = this;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Actualizando...';
+
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnGuardarEditarContacto'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/agenda-contactos/${id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('agenda-table-container');
             bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarContacto')).hide();
             btn.disabled = false;
             btn.innerHTML = '<i class="bi bi-save"></i> Actualizar';
@@ -142,10 +144,10 @@ document.getElementById('btnGuardarEditarContacto')?.addEventListener('click', f
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
+        estadoGuardado.fallo(error);
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-save"></i> Actualizar';
-    });
+    }).finally(() => estadoGuardado.terminar());
 });
 </script>
 @endpush

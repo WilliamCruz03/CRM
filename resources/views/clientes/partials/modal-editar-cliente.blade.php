@@ -1236,6 +1236,8 @@ if (typeof window.modalEditarInicializado !== 'undefined') {
         }
 
         // Enviar
+        const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalEditarCliente [onclick="guardarEdicionCliente()"]'));
+        if (!estadoGuardado) return;
         fetch(`/clientes/${id}`, {
             method: 'POST',
             headers: { 
@@ -1245,9 +1247,10 @@ if (typeof window.modalEditarInicializado !== 'undefined') {
             },
             body: JSON.stringify(formData)
         })
-        .then(response => response.json())
+        .then(window.crmGuardado.leerRespuesta)
         .then(data => {
             if (data.success) {
+                estadoGuardado.confirmar('clientes-table-container');
                 const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarCliente'));
                 if (modal) modal.hide();
                 if (window.mostrarToast) window.mostrarToast('Cliente actualizado correctamente', 'success');
@@ -1261,8 +1264,8 @@ if (typeof window.modalEditarInicializado !== 'undefined') {
         })
         .catch(error => {
             console.error('Error:', error);
-            if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-        });
+            estadoGuardado.fallo(error);
+        }).finally(() => estadoGuardado.terminar());
     };
 
     // ============================================

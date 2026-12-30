@@ -20,13 +20,22 @@
     let versionListado = 0;
     let demoraListado;
     let ultimoListadoFallido;
+    let avisoGuardadoListado = false;
 
     function estadoConsultaListado(cargando, fallo = false) {
         document.getElementById('cargandoListadoPedidos')?.classList.toggle('d-none', !cargando);
         tablaPedidos?.querySelector('[data-reintentar-listado-pedidos]')?.classList.toggle('d-none', !fallo);
+        const aviso = tablaPedidos?.querySelector('[data-error-listado-pedidos]');
+        if (aviso) {
+            aviso.classList.toggle('d-none', !fallo);
+            aviso.textContent = avisoGuardadoListado
+                ? 'Los cambios se guardaron, pero no se pudo actualizar el listado. Reintentar solo consultará los pedidos.'
+                : 'No se pudo actualizar el listado. Puedes reintentar la consulta.';
+        }
     }
 
-    async function refrescarPedidosDirectos(url = paginaPedidos) {
+    async function refrescarPedidosDirectos(url = paginaPedidos, guardado = false) {
+        if (guardado) avisoGuardadoListado = true;
         if (!tablaPedidos) return;
         const version = ++versionListado;
         tablaPedidos.setAttribute('aria-busy', 'true');
@@ -51,6 +60,7 @@
             paginaPedidos = new URL(url, window.location.href);
             window.history.replaceState(null, '', paginaPedidos);
             ultimoListadoFallido = null;
+            avisoGuardadoListado = false;
             if (enfocado) {
                 nuevoCampo.focus({preventScroll: true});
                 nuevoCampo.setSelectionRange(...seleccion);
@@ -59,7 +69,7 @@
             if (version !== versionListado) return;
             ultimoListadoFallido = new URL(url, window.location.href);
             estadoConsultaListado(false, true);
-            avisar('No se pudo actualizar el listado de pedidos. Intenta de nuevo.', 'warning');
+            avisar(avisoGuardadoListado ? 'Los cambios se guardaron. No se pudo actualizar el listado; reintenta solo la consulta.' : 'No se pudo actualizar el listado de pedidos. Intenta de nuevo.', 'warning');
         } finally {
             if (version === versionListado) {
                 tablaPedidos.removeAttribute('aria-busy');
@@ -137,6 +147,24 @@
 
     function avisar(mensaje, tipo) {
         if (window.mostrarToast) window.mostrarToast(mensaje, tipo);
+    }
+
+    // Conserva los iconos y el contenido del botón al terminar la solicitud.
+    function mostrarGuardando(boton) {
+        const contenido = Array.from(boton.childNodes);
+        const spinner = document.createElement('span');
+        spinner.className = 'spinner-border spinner-border-sm me-2';
+        spinner.setAttribute('aria-hidden', 'true');
+        boton.disabled = true;
+        boton.replaceChildren(spinner, document.createTextNode('Guardando…'));
+        return () => { boton.replaceChildren(...contenido); boton.disabled = false; };
+    }
+
+    function avisarFalloGuardado(error) {
+        const validacion = [422, 409].includes(error.status);
+        avisar(validacion || [401, 403, 419].includes(error.status) ? error.message
+            : 'No pudimos confirmar el guardado. Revisa el listado antes de volver a enviarlo. Tus datos se conservan.',
+            validacion ? 'warning' : 'danger');
     }
 
     function validarFormulario(formulario) {
@@ -293,9 +321,9 @@
 
     formCliente?.addEventListener('submit', async (evento) => {
         evento.preventDefault();
-        if (!validarFormulario(formCliente)) return;
+        if (evento.submitter?.disabled || !validarFormulario(formCliente)) return;
         const boton = evento.submitter;
-        boton.disabled = true;
+        const restaurarBoton = mostrarGuardando(boton);
         try {
             const cliente = await solicitar(formCliente.action, {
                 method: 'POST',
@@ -312,9 +340,9 @@
             avisar('Cliente registrado.', 'success');
         } catch (error) {
             if (error.status === 422 && error.datos?.clientes) consultaTelefonoCliente?.mostrarConflicto(error.datos);
-            avisar(error.message, error.status === 422 ? 'warning' : 'danger');
+            avisarFalloGuardado(error);
         } finally {
-            boton.disabled = false;
+            restaurarBoton();
         }
     });
 
@@ -468,19 +496,22 @@
     });
 
     async function guardarYRecargar(boton, url, opciones, mensaje) {
-        boton.disabled = true;
+        if (boton.disabled) return;
+        const restaurarBoton = mostrarGuardando(boton);
+        let guardado = false;
         try {
             const datos = await solicitar(url, opciones);
+            guardado = true;
             avisar(mensaje(datos), 'success');
             if (boton.closest('#editarPedidoDirecto')) {
                 bootstrap.Modal.getOrCreateInstance(boton.closest('#editarPedidoDirecto')).hide();
             }
-            await refrescarPedidosDirectos();
+            await refrescarPedidosDirectos(paginaPedidos, true);
         } catch (error) {
-            avisar(error.message, error.status === 422 ? 'warning' : 'danger');
-            boton.disabled = false;
+            if (guardado) avisar('Los cambios se guardaron. Revisa el listado antes de realizar otra acción.', 'warning');
+            else avisarFalloGuardado(error);
         } finally {
-            boton.disabled = false;
+            restaurarBoton();
         }
     }
 
@@ -563,7 +594,8 @@
 
     vistaPrevia.querySelector('[data-guardar-previo]').addEventListener('click', async (evento) => {
         const boton = evento.currentTarget;
-        boton.disabled = true;
+        if (boton.disabled || pedidoGuardado) return;
+        const restaurarBoton = mostrarGuardando(boton);
         try {
             const datos = await solicitar(formPedido.action, {
                 method: 'POST',
@@ -604,11 +636,14 @@
             const pie = vistaPrevia.querySelector('.modal-footer');
             for (const elemento of pie.children) elemento.hidden = true;
             pie.append(enlace);
-            await refrescarPedidosDirectos();
+            await refrescarPedidosDirectos(paginaPedidos, true);
             if (!vistaPrevia.classList.contains('show')) restablecerCapturaGuardada();
         } catch (error) {
-            avisar(error.message, error.status === 422 ? 'warning' : 'danger');
-            boton.disabled = false;
+            if (pedidoGuardado) avisar('El pedido se guardó. Revisa el listado antes de realizar otra acción.', 'warning');
+            else avisarFalloGuardado(error);
+        } finally {
+            restaurarBoton();
+            if (pedidoGuardado) boton.disabled = true;
         }
     });
 
@@ -697,7 +732,7 @@
             if (tablaPedidos.querySelector('tbody').rows.length === 1 && Number(url.searchParams.get('page')) > 1) {
                 url.searchParams.set('page', Number(url.searchParams.get('page')) - 1);
             }
-            await refrescarPedidosDirectos(url);
+            await refrescarPedidosDirectos(url, true);
         } catch (error) {
             avisar(error.message, error.status === 422 || error.status === 409 ? 'warning' : 'danger');
         } finally {

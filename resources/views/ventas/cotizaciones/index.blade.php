@@ -722,6 +722,8 @@ window.guardarEdicionCotizacion = function() {
 
     if (window.mostrarToast) window.mostrarToast('Validando cambios...', 'warning');
 
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalEditarCotizacion [onclick="guardarEdicionCotizacion()"]'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/cotizaciones/${cotizacionId}`, {
         method: 'POST',
         headers: {
@@ -745,10 +747,16 @@ window.guardarEdicionCotizacion = function() {
             }, 300);
             return null;
         }
+        if (!response.ok) {
+            const error = new Error('No se pudo completar la solicitud.');
+            error.status = response.status;
+            throw error;
+        }
         return response.json();
     })
     .then(data => {
         if (data && data.success) {
+            estadoGuardado.confirmar('tabla-cotizaciones-container');
             bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarCotizacion')).hide();
             if (window.mostrarToast) window.mostrarToast(data.message, 'success');
             refrescarTablaCotizaciones(false, false);
@@ -758,8 +766,8 @@ window.guardarEdicionCotizacion = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
  
 // ============================================
@@ -789,6 +797,8 @@ window.confirmarSobreescribir = function() {
     
     datosPendientesConfirmacion.accion = 'sobrescribir';
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnSobreescribir'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/cotizaciones/${cotizacionIdPendiente}`, {
         method: 'POST',
         headers: {
@@ -798,9 +808,10 @@ window.confirmarSobreescribir = function() {
         },
         body: JSON.stringify(datosPendientesConfirmacion)
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('tabla-cotizaciones-container');
             if (window.mostrarToast) window.mostrarToast('Cotización sobrescrita correctamente', 'success');
             refrescarTablaCotizaciones(false, false);
         } else {
@@ -809,8 +820,8 @@ window.confirmarSobreescribir = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 
@@ -844,6 +855,8 @@ window.confirmarCrearNueva = function() {
     
     datosPendientesConfirmacion.accion = 'nueva_sin_version';
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnCrearNueva'));
+    if (!estadoGuardado) return;
     fetch(`/ventas/cotizaciones/${cotizacionIdPendiente}`, {
         method: 'POST',
         headers: {
@@ -853,9 +866,10 @@ window.confirmarCrearNueva = function() {
         },
         body: JSON.stringify(datosPendientesConfirmacion)
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('tabla-cotizaciones-container');
             if (window.mostrarToast) window.mostrarToast(data.message, 'success');
             refrescarTablaCotizaciones(false, false);
         } else {
@@ -864,8 +878,8 @@ window.confirmarCrearNueva = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // ============================================
@@ -950,6 +964,8 @@ if (typeof window.confirmarEliminar !== 'function') {
 
 if (typeof window.ejecutarEliminarCotizacion !== 'function') {
     window.ejecutarEliminarCotizacion = function(id, folio) {
+        const estadoGuardado = window.crmGuardado.iniciar(document.getElementById('btnConfirmarEliminar'));
+        if (!estadoGuardado) return;
         fetch(`/ventas/cotizaciones/${id}`, {
             method: 'DELETE',
             headers: {
@@ -957,9 +973,10 @@ if (typeof window.ejecutarEliminarCotizacion !== 'function') {
                 'Accept': 'application/json'
             }
         })
-        .then(response => response.json())
+        .then(window.crmGuardado.leerRespuesta)
         .then(data => {
             if (data.success) {
+                estadoGuardado.confirmar('tabla-cotizaciones-container');
                 const fila = document.getElementById(`cotizacion-row-${id}`);
                 if (fila) fila.remove();
                 if (window.mostrarToast) window.mostrarToast(`Cotización ${folio} eliminada`, 'success');
@@ -969,8 +986,8 @@ if (typeof window.ejecutarEliminarCotizacion !== 'function') {
         })
         .catch(error => {
             console.error('Error:', error);
-            if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-        });
+            estadoGuardado.fallo(error);
+        }).finally(() => estadoGuardado.terminar());
     };
 }
 
@@ -1778,6 +1795,7 @@ let ultimoIdCotizacion = {{ $cotizaciones->isNotEmpty() ? $cotizaciones->first()
 let estaRefrescando = false;
 let filtroBusquedaActual = ''; // Variable para guardar los terminos de busqueda
 
+let consultaPendienteCotizaciones = false;
 function refrescarTablaCotizaciones(mostrarNotificacion = false, desdePolling = false) {
 
     // Si es polling automático y hay un modal abierto, no ejecutar
@@ -1788,7 +1806,10 @@ function refrescarTablaCotizaciones(mostrarNotificacion = false, desdePolling = 
         }
     }
 
-    if (estaRefrescando) return;
+    if (estaRefrescando) {
+        if (!desdePolling) consultaPendienteCotizaciones = true;
+        return;
+    }
     estaRefrescando = true;
 
     const btnRefrescar = document.getElementById('btnRefrescarCotizaciones');
@@ -1812,10 +1833,7 @@ function refrescarTablaCotizaciones(mostrarNotificacion = false, desdePolling = 
     const esClickManualRefrescar = mostrarNotificacion === true;
 
     if (!desdePolling && (hayBusquedaActiva || esClickManualRefrescar)) {
-        const mensaje = hayBusquedaActiva
-            ? 'Buscando cotizaciones...'
-            : 'Actualizando cotizaciones...';
-        window.mostrarSpinnerTabla('#tabla-cotizaciones-container tbody', mensaje, 10);
+        document.getElementById('tabla-cotizaciones-container')?.setAttribute('aria-busy', 'true');
     }
 
     let url = '{{ route("ventas.cotizaciones.refrescar") }}?ultimo_id=' + ultimoIdCotizacion;
@@ -1824,7 +1842,7 @@ function refrescarTablaCotizaciones(mostrarNotificacion = false, desdePolling = 
     }
     url += '&per_page=' + encodeURIComponent(perPageActual);
 
-    fetch(url, {
+    return fetch(url, {
         headers: {
             'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
@@ -1837,10 +1855,12 @@ function refrescarTablaCotizaciones(mostrarNotificacion = false, desdePolling = 
     .then(data => {
         // Cancelar el timeout del spinner porque ya llegaron los datos
         clearTimeout(timeoutSpinnerCotizacion);
+        if (!data.success || typeof data.html !== 'string') throw new Error('Respuesta inesperada');
         if (data.success && data.html) {
             const container = document.getElementById('tabla-cotizaciones-container');
             if (container) {
                 container.innerHTML = data.html;
+                if (!consultaPendienteCotizaciones) window.crmGuardado.consultaCorrecta(container);
                 ultimoIdCotizacion = data.ultimo_id;
 
                 // Reasignar event listeners a los nuevos links de paginación
@@ -1870,14 +1890,7 @@ function refrescarTablaCotizaciones(mostrarNotificacion = false, desdePolling = 
         clearTimeout(timeoutSpinnerCotizacion);
         console.error('Error refrescando tabla:', error);
         const container = document.getElementById('tabla-cotizaciones-container');
-        if (container) {
-            container.innerHTML = `
-                <div class="text-center py-5 text-danger">
-                    <i class="bi bi-exclamation-triangle fs-1"></i>
-                    <p class="mt-2">Error al buscar cotizaciones</p>
-                </div>
-            `;
-        }
+        if (container) window.crmGuardado.consultaFallida(container, () => refrescarTablaCotizaciones(false, false));
         if (!desdePolling && mostrarNotificacion && window.mostrarToast) {
             window.mostrarToast('Error al actualizar cotizaciones', 'danger');
         }
@@ -1885,6 +1898,11 @@ function refrescarTablaCotizaciones(mostrarNotificacion = false, desdePolling = 
     .finally(() => {
         clearTimeout(timeoutSpinnerCotizacion);
         estaRefrescando = false;
+        if (consultaPendienteCotizaciones) {
+            consultaPendienteCotizaciones = false;
+            setTimeout(() => refrescarTablaCotizaciones(false, false), 0);
+        }
+        document.getElementById('tabla-cotizaciones-container')?.removeAttribute('aria-busy');
         if (!desdePolling && btnRefrescar) {
             btnRefrescar.innerHTML = iconoOriginal;
             btnRefrescar.disabled = false;
@@ -1989,11 +2007,9 @@ window.guardarNuevaCotizacion = function() {
     // Deshabilitar botón para evitar múltiples envíos
     const btn = document.querySelector('#modalNuevaCotizacion .btn-primary');
     const textoOriginal = btn?.innerHTML;
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Guardando...';
-    }
     
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalNuevaCotizacion [onclick="guardarNuevaCotizacion()"]'));
+    if (!estadoGuardado) return;
     fetch(url, {
         method: method,
         headers: {
@@ -2003,26 +2019,24 @@ window.guardarNuevaCotizacion = function() {
         },
         body: JSON.stringify(formData)
     })
-    .then(response => {
-        if (!response.ok) {
-            return response.json().then(err => { throw err; });
-        }
-        return response.json();
-    })
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
-        // Cerrar modal
-        const modalElement = document.getElementById('modalNuevaCotizacion');
-        if (modalElement) {
-            const modal = bootstrap.Modal.getInstance(modalElement);
-            if (modal) {
-                modal.hide();
-            }
-        }
-        
-        // Limpiar backdrop
-        limpiarBackdrops();
-        
         if (data.success) {
+
+            estadoGuardado.confirmar('tabla-cotizaciones-container');
+            // Cerrar modal
+            const modalElement = document.getElementById('modalNuevaCotizacion');
+            if (modalElement) {
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) {
+                    modal.hide();
+                }
+            }
+
+            // Limpiar backdrop
+            limpiarBackdrops();
+
+
             if (window.mostrarToast) window.mostrarToast(data.message, 'success');
             esNuevaVersion = false;
             cotizacionOrigenId = null;
@@ -2040,14 +2054,12 @@ window.guardarNuevaCotizacion = function() {
     })
     .catch(error => {
         console.error('Error:', error);
-        // Limpiar backdrop en caso de error
-        limpiarBackdrops();
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
+        estadoGuardado.fallo(error);
         if (btn) {
             btn.disabled = false;
             btn.innerHTML = textoOriginal;
         }
-    });
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // Polling automático (marcado como desdePolling = true)

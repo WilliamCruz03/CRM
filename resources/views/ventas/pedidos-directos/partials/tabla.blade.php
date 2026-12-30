@@ -36,7 +36,8 @@
 
                 </div>
                 <span id="cargandoListadoPedidos" class="spinner-border spinner-border-sm text-primary mt-2 d-none" role="status" aria-label="Consultando pedidos"></span>
-                <button type="button" class="btn btn-sm btn-outline-primary mt-2 d-none" data-reintentar-listado-pedidos>Reintentar</button>
+                <p class="small text-warning-emphasis mt-2 mb-0 d-none" data-error-listado-pedidos role="status"></p>
+                <button type="button" class="btn btn-sm btn-outline-primary mt-2 d-none" data-reintentar-listado-pedidos>Reintentar consulta</button>
             </form>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">

@@ -323,13 +323,9 @@ window.guardarEdicionUsuario = function() {
         return;
     }
 
-    const btn = document.querySelector('#modalEditarUsuario .btn-warning');
-    const originalText = btn ? btn.innerHTML : 'Guardar';
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Guardando...';
-    }
 
+    const estadoGuardado = window.crmGuardado.iniciar(document.querySelector('#modalEditarUsuario .modal-footer .btn-warning'));
+    if (!estadoGuardado) return;
     fetch(`/seguridad/usuarios/${id}`, {
         method: 'POST',
         headers: {
@@ -339,14 +335,14 @@ window.guardarEdicionUsuario = function() {
         },
         body: JSON.stringify(formData)
     })
-    .then(response => response.json())
+    .then(window.crmGuardado.leerRespuesta)
     .then(data => {
         if (data.success) {
+            estadoGuardado.confirmar('seguridad-table-container');
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarUsuario'));
             if (modal) modal.hide();
             
             if (window.mostrarToast) window.mostrarToast('Usuario actualizado correctamente', 'success');
-            if (btn) { btn.disabled = false; btn.innerHTML = originalText; }
             window.refrescarListadoSeguridad?.();
         } else {
             let mensajeError = data.message || 'Error al actualizar';
@@ -362,20 +358,12 @@ window.guardarEdicionUsuario = function() {
             }
             
             if (window.mostrarToast) window.mostrarToast(mensajeError, 'danger');
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = originalText;
-            }
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        if (window.mostrarToast) window.mostrarToast('Error de conexión', 'danger');
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-        }
-    });
+        estadoGuardado.fallo(error);
+    }).finally(() => estadoGuardado.terminar());
 };
 
 // ============================================

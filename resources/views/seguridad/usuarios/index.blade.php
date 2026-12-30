@@ -86,9 +86,10 @@ window.refrescarListadoSeguridad = async function() {
         const campo = document.getElementById('buscarUsuario');
         if (campo?.value.trim()) campo.dispatchEvent(new Event('input'));
         else window.inicializarSelectorPerPage?.('perPageSelect');
+        if (!document.getElementById('buscarUsuario')?.value.trim()) window.crmGuardado.consultaCorrecta(contenedor);
         return true;
     } catch {
-        window.mostrarToast?.('No se pudo actualizar el listado. Intenta de nuevo.', 'warning');
+        window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoSeguridad());
         return false;
     } finally {
         contenedor.removeAttribute('aria-busy');
@@ -146,16 +147,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Spinner inmediato
                 const tbody = document.getElementById('usuariosTableBody');
                 if (tbody) {
-                    tbody.innerHTML = `
-                        <tr>
-                            <td colspan="5" class="text-center py-5">
-                                <div class="spinner-border text-primary" role="status">
-                                    <span class="visually-hidden">Buscando usuarios...</span>
-                                </div>
-                                <p class="mt-2 text-muted">Buscando usuarios...</p>
-                            </td>
-                        </tr>
-                    `;
+                    document.getElementById('seguridad-table-container')?.setAttribute('aria-busy', 'true');
                 }
 
                 timeoutBusquedaUsuarios = setTimeout(() => {
@@ -188,6 +180,8 @@ function buscarUsuarios(termino) {
     .then(data => {
         if (document.getElementById('buscarUsuario').value.trim() !== termino
             || (new URLSearchParams(window.location.search).get('inactivos') || '0') !== inactivos) return;
+        if (!data.success) throw new Error('Consulta fallida');
+        window.crmGuardado.consultaCorrecta('seguridad-table-container');
         if (data.success && data.data.length > 0) {
             mostrarResultadosUsuarios(data.data);
         } else {
@@ -202,20 +196,9 @@ function buscarUsuarios(termino) {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (tbody) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="5" class="text-center py-5 text-danger">
-                        <i class="bi bi-exclamation-triangle fs-1"></i>
-                        <p class="mt-2">Error al buscar usuarios</p>
-                    </td>
-                </tr>
-            `;
-        }
-        if (window.mostrarToast) {
-            window.mostrarToast('Error al buscar usuarios', 'danger');
-        }
-    });
+        if (document.getElementById('buscarUsuario').value.trim() === termino)
+            window.crmGuardado.consultaFallida('seguridad-table-container', () => window.refrescarListadoSeguridad());
+    }).finally(() => document.getElementById('seguridad-table-container')?.removeAttribute('aria-busy'));
 }
 
 function mostrarResultadosUsuarios(usuarios) {
