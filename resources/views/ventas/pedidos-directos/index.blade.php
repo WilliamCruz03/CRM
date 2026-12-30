@@ -82,7 +82,7 @@
                 <input name="id_cliente" type="hidden">
                 <h6 class="crm-form-section">Datos del encargo</h6>
                 <div class="row g-3 mb-3">
-            <label class="col-md-3">Tipo de venta
+            <label class="col-md-3">Tipo de venta <span class="text-danger">*</span>
                 <select name="tipo_venta" class="form-select" required>
                     <option value="">Selecciona</option>
                     <option value="convenio">Convenio</option>
@@ -97,7 +97,7 @@
                     @endforeach
                 </select>
             </label>
-                    <label class="col-md-3">Fecha de encargo
+                    <label class="col-md-3">Fecha de encargo <span class="text-danger">*</span>
                         <input name="fecha_encargo" type="date" class="form-control"
                             value="{{ today()->toDateString() }}" max="{{ today()->toDateString() }}" required aria-describedby="ayudaFechaEncargo">
                         <span id="ayudaFechaEncargo" class="form-text d-block">Fecha en que el cliente solicitó el pedido.</span>
@@ -230,10 +230,10 @@
                     <label class="col-sm-6">Fecha de encargo
                         <input type="date" name="fecha_encargo" class="form-control" max="{{ today()->toDateString() }}">
                     </label>
-                    <label class="col-sm-6">Anticipo recibido
+                    <label class="col-sm-6">Anticipo recibido <span class="text-danger">*</span>
                         <input type="number" name="anticipo_cliente" class="form-control" min="0" max="9999999999.99" step="0.01" required>
                     </label>
-                    <label class="col-sm-6">Estado
+                    <label class="col-sm-6">Estado <span class="text-danger">*</span>
                         <select name="status" class="form-select" required>
                             <option value="2">En proceso</option>
                             <option value="3">Entregado</option>

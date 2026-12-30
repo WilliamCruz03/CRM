@@ -2547,3 +2547,37 @@ body {
     .search-box.crm-buscador-atajo { --crm-atajo-ancho: 24px; }
     .crm-buscador-atajo .crm-buscador-tecla > span { display: none; }
 }
+/* Anchos de lectura de Sobre pedido, sin limitar la altura del listado. */
+#moduloSobrePedido .crm-tabla-cliente { min-width: 15rem; }
+#moduloSobrePedido .crm-tabla-articulos { min-width: 21rem; }
+#moduloSobrePedido .crm-tabla-operador { min-width: 13rem; }
+#moduloSobrePedido .crm-tabla-acciones { min-width: 140px; }
+#moduloSobrePedido .crm-tabla-acciones > .btn { margin-block: 3px; }
+
+/* Los asteriscos existentes se respetan; solo completar etiquetas sin marcador. */
+:is(.modal-body, .crm-client-form, #formSobrePedido) label:not(.text-danger):not(:has(.text-danger)):has(+ :is(input, select, textarea)[required]:not(:disabled))::after {
+    content: '*';
+    margin-left: 4px;
+    color: #b42336;
+    font-weight: 700;
+}
+:is(.modal-body, .crm-client-form, #formSobrePedido) .form-text {
+    line-height: 1.55;
+}
+:is(.modal-body, .crm-client-form) .invalid-feedback {
+    margin-top: 6px;
+    line-height: 1.5;
+}
+:is(.modal-body, .crm-client-form) :is(.form-control, .form-select):disabled {
+    background-color: #eef2f6;
+    color: #56677a;
+}
+
+@media (max-width: 575.98px) {
+#moduloSobrePedido .crm-tabla-acciones { min-width: 160px; }
+    #moduloSobrePedido .crm-tabla-acciones > .btn { min-height: 44px; min-width: 44px; }
+    .modal-footer { flex-wrap: wrap; }
+    .modal-footer > .btn { flex: 1 1 130px; margin: 0; }
+    .paginacion-bloque > div:last-child { width: 100%; flex-wrap: wrap; }
+    .paginacion-bloque .pagination { flex-wrap: wrap; margin-bottom: 0; }
+}

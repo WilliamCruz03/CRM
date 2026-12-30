@@ -50,7 +50,7 @@
                                 </a>
                             </th>
                         @endforeach
-                        <th class="py-3 small fw-bold">Acciones</th>
+                        <th class="py-3 small fw-bold crm-tabla-acciones">Acciones</th>
                     </tr></thead>
                     <tbody>
                         @forelse($pedidos as $pedido)
@@ -58,17 +58,17 @@
                                 @if($sucursalAsignada === 0)
                                     <td>{{ $pedido->sucursalOrigen?->nombre ?? '—' }}</td>
                                 @endif
-                                <td>{{ $pedido->folio_pedido }}</td>
-                                <td>{{ $pedido->clienteDirecto?->nombre_completo ?? '—' }}</td>
-                                <td>
+                                <td class="text-nowrap">{{ $pedido->folio_pedido }}</td>
+                                <td class="crm-tabla-cliente">{{ $pedido->clienteDirecto?->nombre_completo ?? '—' }}</td>
+                                <td class="crm-tabla-articulos">
                                     @foreach($pedido->detalles as $detalle)
                                         <div>{{ $detalle->cantidad }} × {{ $detalle->descripcion_sobre_pedido }}</div>
                                     @endforeach
                                 </td>
-                                <td>${{ number_format($pedido->anticipo_cliente, 2) }}</td>
+                                <td class="text-end text-nowrap">${{ number_format($pedido->anticipo_cliente, 2) }}</td>
                                 <td class="text-nowrap">{{ ($pedido->fecha_encargo ?? $pedido->fecha_pedido)?->format('d/m/Y') ?? '—' }}</td>
                                 @if($sucursalAsignada === 0)
-                                    <td>{{ $pedido->creador?->nombre_completo ?: '—' }}</td>
+                                    <td class="crm-tabla-operador">{{ $pedido->creador?->nombre_completo ?: '—' }}</td>
                                 @endif
                                 <td>
                                     <span class="badge crm-status {{ $pedido->status === 3 ? 'text-bg-success' : 'text-bg-warning' }}">
@@ -85,7 +85,7 @@
                                         <span class="text-muted">Sin ticket</span>
                                     @endif
                                 </td>
-                                <td>
+                                <td class="crm-tabla-acciones">
                                     @if($puedeVerPedido)
                                         @include('ventas.pedidos-directos.ticket-link')
                                     @endif
