@@ -52,9 +52,9 @@
                     <h6 class="crm-form-section">Datos del nuevo cliente</h6>
                     <p class="form-text mt-0 mb-3">Nombre, apellido paterno y teléfono son obligatorios. Puedes agregar una dirección o referencia para ubicar al cliente.</p>
                     <div class="row g-2">
-                        <label class="col-md-4">Nombre <span class="text-danger">*</span><input name="Nombre" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></label>
-                        <label class="col-md-4">Apellido paterno <span class="text-danger">*</span><input name="apPaterno" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></label>
-                        <label class="col-md-4">Apellido materno<input name="apMaterno" oninput="window.aMayusculas(event)" class="form-control" maxlength="255"></label>
+                        <label class="col-md-4">Nombre <span class="text-danger">*</span><input name="Nombre" onkeydown="return window.soloLetras(event)" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></label>
+                        <label class="col-md-4">Apellido paterno <span class="text-danger">*</span><input name="apPaterno" onkeydown="return window.soloLetras(event)" oninput="window.aMayusculas(event)" class="form-control" maxlength="255" required></label>
+                        <label class="col-md-4">Apellido materno<input name="apMaterno" onkeydown="return window.soloLetras(event)" oninput="window.aMayusculas(event)" class="form-control" maxlength="255"></label>
                         <div class="col-md-4"><label for="telefonoClienteDirecto" class="form-label">Teléfono <span class="text-danger">*</span></label>
                             <input id="telefonoClienteDirecto" name="telefono1" type="tel" class="form-control" maxlength="50" pattern="[0-9]{10}[*]*" onkeydown="return window.soloNumeros(event)" autocomplete="off" required>
                             <span class="form-text d-block">Exactamente 10 dígitos. Si es compartido, usa los asteriscos indicados.</span>
