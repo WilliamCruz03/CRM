@@ -2,13 +2,13 @@
     <table class="table table-hover">
         <thead>
             <tr>
-                <th class="ps-3 py-3 small fw-bold">ID</th>
-                <th class="ps-3 py-3 small fw-bold">Cliente</th>
-                <th class="ps-3 py-3 small fw-bold">Contacto</th>
-                <th class="ps-3 py-3 small fw-bold">Dirección</th>
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'clientes', 'claveOrden' => 'id', 'tituloOrden' => 'ID', 'claseOrden' => 'ps-3 py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'clientes', 'claveOrden' => 'cliente', 'tituloOrden' => 'Cliente', 'claseOrden' => 'ps-3 py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'clientes', 'claveOrden' => 'contacto', 'tituloOrden' => 'Contacto', 'claseOrden' => 'ps-3 py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'clientes', 'claveOrden' => 'direccion', 'tituloOrden' => 'Dirección', 'claseOrden' => 'ps-3 py-3 small fw-bold'])
                 <th class="ps-3 py-3 small fw-bold">Patologías</th>
                 <th class="ps-3 py-3 small fw-bold">Intereses</th>
-                <th class="ps-3 py-3 small fw-bold">Status</th>
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'clientes', 'claveOrden' => 'estado', 'tituloOrden' => 'Status', 'claseOrden' => 'ps-3 py-3 small fw-bold'])
                 <th class="ps-3 py-3 small fw-bold">Acciones</th>
             </tr>
         </thead>
@@ -56,20 +56,7 @@
                 </td>
                 <td>
                     @php
-                        $interesesIds = DB::connection('sqlsrv')
-                            ->table('crm_cliente_intereses')
-                            ->where('id_cliente', $cliente->id_Cliente)
-                            ->where('activo', 1)
-                            ->pluck('id_interes')
-                            ->toArray();
-                        
-                        $interesesList = collect([]);
-                        if (!empty($interesesIds)) {
-                            $interesesList = DB::connection('sqlsrvM')
-                                ->table('crm_cat_intereses')
-                                ->whereIn('id_interes', $interesesIds)
-                                ->get(['Descripcion']);
-                        }
+                        $interesesList = $cliente->interesesListado ?? collect();
                     @endphp
                     @forelse($interesesList->take(2) as $interes)
                         <span class="badge bg-primary">{{ trim($interes->Descripcion) }}</span>

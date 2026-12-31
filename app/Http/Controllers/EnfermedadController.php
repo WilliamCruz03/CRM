@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\OrdenListado;
+
 use App\Models\Patologia;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -33,7 +35,7 @@ class EnfermedadController extends Controller
 
         $termino = trim((string) $request->input('q', ''));
         $patologias = Patologia::when($termino !== '', fn ($query) => $query->where('descripcion', 'like', '%' . $termino . '%'))
-            ->orderBy('descripcion', 'asc')->paginate($perPage);
+            ->orderBy('descripcion', 'asc')->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'patologias'))->paginate($perPage);
 
         // Preservar TODOS los parámetros actuales en los links de paginación
         $patologias->appends($request->query());

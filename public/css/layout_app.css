@@ -2547,6 +2547,11 @@ body {
     .search-box.crm-buscador-atajo { --crm-atajo-ancho: 24px; }
     .crm-buscador-atajo .crm-buscador-tecla > span { display: none; }
 }
+.crm-orden-enlace { display: inline-flex; align-items: center; gap: 6px; }
+.crm-orden-enlace i { flex-shrink: 0; opacity: .55; }
+.crm-orden-enlace:hover i, th[aria-sort] .crm-orden-enlace i { color: #005baa; opacity: 1; }
+.crm-orden-enlace:focus-visible { outline: 2px solid #005baa; outline-offset: 3px; border-radius: 2px; }
+
 /* Avisos del CRM: estilos limitados al toast, sin alterar otras barras de progreso. */
 .toast-container-center {
     position: fixed;

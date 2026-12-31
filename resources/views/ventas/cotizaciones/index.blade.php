@@ -1842,6 +1842,10 @@ function refrescarTablaCotizaciones(mostrarNotificacion = false, desdePolling = 
     }
     url += '&per_page=' + encodeURIComponent(perPageActual);
 
+    const parametrosOrden = new URLSearchParams(window.location.search);
+    for (const clave of ['orden', 'direccion']) {
+        if (parametrosOrden.has(clave)) url += '&' + clave + '=' + encodeURIComponent(parametrosOrden.get(clave));
+    }
     return fetch(url, {
         headers: {
             'Accept': 'application/json',
@@ -1927,6 +1931,11 @@ function cargarPaginaCotizaciones(url) {
     }
     fetchUrl += '&ultimo_id=' + ultimoIdCotizacion;
     
+    fetchUrl += '&per_page=' + encodeURIComponent(window.perPageActual || new URLSearchParams(window.location.search).get('per_page') || 15);
+    const parametrosOrden = new URLSearchParams(window.location.search);
+    for (const clave of ['orden', 'direccion']) {
+        if (parametrosOrden.has(clave)) fetchUrl += '&' + clave + '=' + encodeURIComponent(parametrosOrden.get(clave));
+    }
     fetch(fetchUrl, {
         headers: {
             'Accept': 'application/json',
@@ -2153,5 +2162,10 @@ document.getElementById('limpiarBuscarCotizacion')?.addEventListener('click', ()
     campo.dispatchEvent(new Event('input'));
     campo.focus();
 });
+</script>
+@endpush
+@push('scripts')
+<script>
+window.crmOrdenListado.registrar('tabla-cotizaciones-container', () => refrescarTablaCotizaciones(false, false));
 </script>
 @endpush

@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\OrdenListado;
+use App\Support\ClienteFiltro;
+
 use App\Models\Cliente;
 use App\Models\Patologia;
 use Illuminate\Http\Request;
@@ -48,28 +51,28 @@ class ClienteController extends Controller
         // Solo obtener clientes si tiene permiso de VER
         $clientes = collect();
         if ($puedeVer) {
-            $clientes = Cliente::activos()
+            $termino = trim((string) $request->input('q', ''));
+            $clientes = Cliente::with('patologiasAsociadas')
+                ->tap(fn ($query) => ClienteFiltro::aplicarActivos(
+                    $query, 'catalogo_cliente_maestro.status', 'catalogo_cliente_maestro.idtarjetaclientefrecuente', true
+                ))
+                ->when($termino !== '', function ($query) use ($termino) {
+                    $query->where(function ($q) use ($termino) {
+                        foreach (['id_Cliente', 'Nombre', 'apPaterno', 'apMaterno', 'titulo', 'email1', 'telefono1', 'telefono2'] as $campo) {
+                            $q->orWhere($campo, 'LIKE', "%{$termino}%");
+                        }
+                        $q->orWhereRaw("CONCAT(Nombre, ' ', apPaterno, ' ', COALESCE(apMaterno, '')) LIKE ?", ["%{$termino}%"]);
+                    });
+                })
                 ->orderBy('id_Cliente', 'asc')
+                ->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'clientes'))
                 ->paginate($perPage);
 
             // Preservar TODOS los parámetros actuales en los links de paginación
             $clientes->appends($request->query());
 
-            // Cargar patologías desde CRM para cada cliente
-            foreach ($clientes as $cliente) {
-                $patologias = DB::connection('sqlsrv')
-                    ->table('crm_patologia_asociada')
-                    ->where('id_cliente_maestro', $cliente->id_Cliente)
-                    ->where('status', 1)
-                    ->get();
-                $cliente->setRelation('patologiasAsociadas', $patologias);
-            }
+            $this->cargarInteresesListado($clientes);
         }
-
-        $patologias = Patologia::all();
-
-        // Cargar países SIEMPRE
-        $paises = CatPais::where('status', 1)->orderBy('pais')->get();
 
         $permisos = [
             'ver' => $puedeVer,
@@ -86,7 +89,24 @@ class ClienteController extends Controller
             ]);
         }
 
+        $patologias = Patologia::all();
+        $paises = CatPais::where('status', 1)->orderBy('pais')->get();
+
         return view('clientes.index', compact('clientes', 'patologias', 'permisos', 'paises'));
+    }
+
+    private function cargarInteresesListado(\Illuminate\Pagination\LengthAwarePaginator $clientes): void
+    {
+        // Cargar intereses por página, evitando consultas por cada cliente desde Blade.
+        $asociaciones = DB::connection('sqlsrv')->table('crm_cliente_intereses')
+            ->whereIn('id_cliente', $clientes->pluck('id_Cliente'))->where('activo', 1)
+            ->get(['id_cliente', 'id_interes'])->groupBy('id_cliente');
+        $idsIntereses = $asociaciones->flatten(1)->pluck('id_interes')->unique()->values();
+        $catalogoIntereses = $idsIntereses->isEmpty() ? collect() : Interes::whereIn('id_interes', $idsIntereses)->get();
+        foreach ($clientes as $cliente) {
+            $idsCliente = $asociaciones->get($cliente->id_Cliente, collect())->pluck('id_interes');
+            $cliente->setRelation('interesesListado', $catalogoIntereses->whereIn('id_interes', $idsCliente)->values());
+        }
     }
 
     public function create()
@@ -217,9 +237,13 @@ class ClienteController extends Controller
             $clientes = collect();
             if ($puedeVer) {
                 $clientes = Cliente::with('patologiasAsociadas')
+                ->tap(fn ($query) => ClienteFiltro::aplicarActivos(
+                    $query, 'catalogo_cliente_maestro.status', 'catalogo_cliente_maestro.idtarjetaclientefrecuente', true
+                ))
                             ->with(['pais', 'estado', 'municipio', 'localidad'])
                             ->orderBy('id_Cliente', 'desc')
                             ->paginate(20);
+                $this->cargarInteresesListado($clientes);
             }
 
             $permisos = [
@@ -620,8 +644,12 @@ class ClienteController extends Controller
             $clientes = collect();
             if ($puedeVer) {
                 $clientes = Cliente::with('patologiasAsociadas')
+                ->tap(fn ($query) => ClienteFiltro::aplicarActivos(
+                    $query, 'catalogo_cliente_maestro.status', 'catalogo_cliente_maestro.idtarjetaclientefrecuente', true
+                ))
                             ->orderBy('id_Cliente', 'desc')
                             ->paginate(20);
+                $this->cargarInteresesListado($clientes);
             }
 
             $permisos = [
@@ -723,7 +751,9 @@ class ClienteController extends Controller
 
             // Mostrar únicamente CLIENTE y PROSPECTO, igual que en el listado.
             $clientes = Cliente::with('patologiasAsociadas')
-                            ->activos()
+                ->tap(fn ($query) => ClienteFiltro::aplicarActivos(
+                    $query, 'catalogo_cliente_maestro.status', 'catalogo_cliente_maestro.idtarjetaclientefrecuente', true
+                ))
                             ->where(function($query) use ($term) {
                                 $query->where('id_Cliente', 'LIKE', "%{$term}%")
                                     ->orWhere('Nombre', 'LIKE', "%{$term}%")

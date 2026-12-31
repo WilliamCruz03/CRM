@@ -23,7 +23,7 @@
             @if($puedeVer)
             <div class="search-box crm-buscador-atajo">
                 <i class="bi bi-search"></i>
-                <input type="text" class="form-control" id="buscarInteres" placeholder="Buscar interés..." autocomplete="off">
+                <input type="text" class="form-control" id="buscarInteres" value="{{ request('q') }}" placeholder="Buscar interés..." autocomplete="off">
                 <button type="button" class="bi bi-x-circle-fill crm-buscador-limpiar" id="limpiarBuscarInteres"
                 style="position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; color: #6c757d; cursor: pointer; display: none; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1;"
                 title="Limpiar búsqueda"></button>
@@ -104,20 +104,24 @@ window.refrescarListadoIntereses = async function() {
     const version = ++versionIntereses;
     const url = new URL(window.location.href);
     const termino = document.getElementById('buscarInteres').value.trim();
-    url.searchParams.set('q', termino);
-    if (termino) url.searchParams.delete('page');
+    if ((url.searchParams.get('q') || '') !== termino) url.searchParams.delete('page');
+    if (termino) url.searchParams.set('q', termino);
+    else url.searchParams.delete('q');
     contenedor.setAttribute('aria-busy', 'true');
     try {
-        const respuesta = await fetch(url.href, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+        const respuesta = await fetch(url.href, {headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, cache: 'no-store'});
         if (!respuesta?.ok) throw new Error('Consulta fallida');
         const datos = await respuesta.json();
         if (typeof datos.html !== 'string') throw new Error('Respuesta inesperada');
         if (version !== versionIntereses) return;
         contenedor.innerHTML = datos.html;
+        window.history.replaceState(null, '', url);
         window.inicializarSelectorPerPage?.('perPageSelect');
         window.crmGuardado.consultaCorrecta(contenedor);
+        return true;
     } catch {
         if (version === versionIntereses) window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoIntereses());
+        return false;
     } finally {
         if (version === versionIntereses) contenedor.removeAttribute('aria-busy');
     }
@@ -138,5 +142,10 @@ document.getElementById('limpiarBuscarInteres')?.addEventListener('click', () =>
 document.addEventListener('DOMContentLoaded', function() {
     window.inicializarSelectorPerPage('perPageSelect');
 });
+</script>
+@endpush
+@push('scripts')
+<script>
+window.crmOrdenListado.registrar('intereses-table-container', () => window.refrescarListadoIntereses());
 </script>
 @endpush

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\OrdenListado;
+
 use App\Models\PersonalEmpresa;
 use App\Models\DashboardPreferencia;
 use App\Models\PermisoGranular;
@@ -37,8 +39,20 @@ class UsuarioController extends Controller
         }
 
         $usuarios = PersonalEmpresa::where('Activo', $request->boolean('inactivos') ? 0 : 1)
+            ->when(trim((string) $request->input('q', '')) !== '', function ($query) use ($request) {
+                $termino = trim((string) $request->input('q'));
+                $query->where(function ($q) use ($termino) {
+                    $q->whereRaw("CONCAT(Nombre, ' ', COALESCE(ApPaterno, ''), ' ', COALESCE(ApMaterno, '')) LIKE ?", ["%{$termino}%"])
+                        ->orWhereRaw("CONCAT(Nombre, ' ', COALESCE(ApMaterno, '')) LIKE ?", ["%{$termino}%"])
+                        ->orWhereRaw("CONCAT(COALESCE(ApPaterno, ''), ' ', COALESCE(ApMaterno, '')) LIKE ?", ["%{$termino}%"]);
+                    foreach (['Nombre', 'ApPaterno', 'ApMaterno', 'usuario', 'TelefonoMovil', 'TelefonoFijo', 'contacto', 'id_personal_empresa'] as $campo) {
+                        $q->orWhere($campo, 'LIKE', "%{$termino}%");
+                    }
+                });
+            })
             ->orderBy('Nombre', 'asc')
             ->orderBy('ApPaterno', 'asc')
+            ->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'seguridad'))
             ->paginate($perPage);
 
         // Preservar TODOS los parámetros actuales en los links de paginación

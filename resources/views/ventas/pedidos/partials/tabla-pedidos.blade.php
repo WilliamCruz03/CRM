@@ -21,18 +21,18 @@
     <table class="table table-hover">
         <thead class="table-light">
             <tr>
-                <th class="py-3 small fw-bold">Folio Pedido</th>
-                <th class="py-3 small fw-bold text-center">Cotización Origen</th>
-                <th class="py-3 small fw-bold">Cliente</th>
-                <th class="py-3 small fw-bold text-center">Fecha - Hora</th>
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'pedidos', 'claveOrden' => 'folio', 'tituloOrden' => 'Folio Pedido', 'claseOrden' => 'py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'pedidos', 'claveOrden' => 'cotizacion', 'tituloOrden' => 'Cotización Origen', 'claseOrden' => 'py-3 small fw-bold text-center'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'pedidos', 'claveOrden' => 'cliente', 'tituloOrden' => 'Cliente', 'claseOrden' => 'py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'pedidos', 'claveOrden' => 'fecha', 'tituloOrden' => 'Fecha - Hora', 'claseOrden' => 'py-3 small fw-bold text-center'])
                 @if($esCRM)
                     <th class="py-3 small fw-bold">Sucursales</th>
                 @endif
-                <th class="py-3 small fw-bold">Repartidor</th>
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'pedidos', 'claveOrden' => 'repartidor', 'tituloOrden' => 'Repartidor', 'claseOrden' => 'py-3 small fw-bold'])
                 @if(!$esRepartidor || $esSucursal)
                     <th class="py-3 small fw-bold">Seguimiento</th>
                 @endif
-                <th class="py-3 small fw-bold">Status</th>
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'pedidos', 'claveOrden' => 'estado', 'tituloOrden' => 'Status', 'claseOrden' => 'py-3 small fw-bold'])
                 <th class="py-3 small fw-bold">Acciones</th>
             </tr>
         </thead>

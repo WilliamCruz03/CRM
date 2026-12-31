@@ -24,7 +24,7 @@
             @if($puedeVer)
             <div class="search-box crm-buscador-atajo">
                 <i class="bi bi-search"></i>
-                <input type="text" class="form-control" id="buscarClienteGlobal" 
+                <input type="text" class="form-control" id="buscarClienteGlobal" value="{{ request('q') }}"
                     placeholder="Buscar por ID, nombre, apellidos, correo o teléfono..." 
                     autocomplete="off">
                 <button type="button" class="bi bi-x-circle-fill crm-buscador-limpiar" id="limpiarBuscarCliente"
@@ -85,200 +85,46 @@ let timeoutBusquedaInteresesEdit = null;
 let clienteActualId = null;
 let timeoutBusqueda;
 
+let versionListadoClientes = 0;
 window.refrescarListadoClientes = async function() {
     const contenedor = document.getElementById('clientes-table-container');
     if (!contenedor) return;
+    const version = ++versionListadoClientes;
+    const url = new URL(window.location.href);
+    const termino = document.getElementById('buscarClienteGlobal').value.trim();
+    if ((url.searchParams.get('q') || '') !== termino) url.searchParams.delete('page');
+    if (termino) url.searchParams.set('q', termino);
+    else url.searchParams.delete('q');
     contenedor.setAttribute('aria-busy', 'true');
     try {
-        const respuesta = await fetch(window.location.href, {
-            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            cache: 'no-store'
-        });
-        if (!respuesta?.ok) throw new Error('No se pudo actualizar el listado');
+        const respuesta = await fetch(url.href, {headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, cache: 'no-store'});
+        if (!respuesta?.ok) throw new Error('Consulta fallida');
         const datos = await respuesta.json();
         if (typeof datos.html !== 'string') throw new Error('Respuesta inesperada');
-        const buscador = document.getElementById('buscarClienteGlobal');
-        if (buscador?.value.trim()) {
-            buscador.dispatchEvent(new Event('input'));
-        } else {
-            contenedor.innerHTML = datos.html;
-            window.inicializarSelectorPerPage?.('perPageSelect');
-        }
-        if (!document.getElementById('buscarClienteGlobal')?.value.trim()) window.crmGuardado.consultaCorrecta(contenedor);
+        if (version !== versionListadoClientes) return;
+        contenedor.innerHTML = datos.html;
+        window.history.replaceState(null, '', url);
+        window.inicializarSelectorPerPage?.('perPageSelect');
+        window.crmGuardado.consultaCorrecta(contenedor);
+        return true;
     } catch {
-        window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoClientes());
+        if (version === versionListadoClientes) window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoClientes());
+        return false;
     } finally {
-        contenedor.removeAttribute('aria-busy');
+        if (version === versionListadoClientes) contenedor.removeAttribute('aria-busy');
     }
 };
-
 // ============================================
 // BUSCADOR GLOBAL (consulta al servidor)
 // ============================================
 document.getElementById('buscarClienteGlobal')?.addEventListener('input', function() {
     clearTimeout(timeoutBusqueda);
-    const termino = this.value.trim();
-    
-    timeoutBusqueda = setTimeout(() => {
-        if (termino.length === 0) {
-            window.refrescarListadoClientes();
-            return;
-        }
-        
-        document.getElementById('clientes-table-container')?.setAttribute('aria-busy', 'true');
-        
-        fetch(`/clientes/buscar?q=${encodeURIComponent(termino)}`, {
-            headers: { 'Accept': 'application/json' }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (document.getElementById('buscarClienteGlobal').value.trim() !== termino) return;
-            if (data.success) {
-                let html = `
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th class="ps-3 py-3 small fw-bold">ID</th>
-                                    <th class="ps-3 py-3 small fw-bold">Cliente</th>
-                                    <th class="ps-3 py-3 small fw-bold">Contacto</th>
-                                    <th class="ps-3 py-3 small fw-bold">Dirección</th>
-                                    <th class="ps-3 py-3 small fw-bold">Patologías</th>
-                                    <th class="ps-3 py-3 small fw-bold">Intereses</th>
-                                    <th class="ps-3 py-3 small fw-bold">Status</th>
-                                    <th class="ps-3 py-3 small fw-bold">Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                `;
-                
-                if (data.data.length === 0) {
-                    html += `
-                        <tr>
-                            <td colspan="8" class="text-center py-5">
-                                <i class="bi bi-people" style="font-size: 3rem; color: #ccc;"></i>
-                                <p class="text-muted mt-3">No se encontraron clientes con "${escapeHtml(termino)}"</p>
-                                <button class="btn btn-sm btn-primary" onclick="location.reload()">
-                                    <i class="bi bi-arrow-left"></i> Volver al listado
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                } else {
-                    const puedeEditar = {{ $permisos['editar'] ? 'true' : 'false' }};
-                    const puedeEliminar = {{ $permisos['eliminar'] ? 'true' : 'false' }};
-                    
-                    data.data.forEach(cliente => {
-                    let statusClass = '';
-                    switch(cliente.status) {
-                        case 'CLIENTE': statusClass = 'bg-success'; break;
-                        case 'PROSPECTO': statusClass = 'bg-warning'; break;
-                        case 'BLOQUEADO': statusClass = 'bg-danger'; break;
-                        default: statusClass = 'bg-secondary';
-                    }
-                    
-                    // ============================================
-                    // PATOLOGÍAS
-                    // ============================================
-                    let patologiasHtml = '<span class="text-muted small">-</span>';
-                    if (cliente.patologias_asociadas && cliente.patologias_asociadas.length > 0) {
-                        patologiasHtml = cliente.patologias_asociadas.slice(0, 2).map(p => 
-                            `<span class="badge bg-info">${p.nombre || 'Sin nombre'}</span>`
-                        ).join(' ');
-                        if (cliente.patologias_asociadas.length > 2) {
-                            patologiasHtml += ` <span class="badge bg-secondary">+${cliente.patologias_asociadas.length - 2}</span>`;
-                        }
-                    }
-                    
-                    // ============================================
-                    // INTERESES
-                    // ============================================
-                    let interesesHtml = '<span class="text-muted small">-</span>';
-                    if (cliente.intereses && cliente.intereses.length > 0) {
-                        interesesHtml = cliente.intereses.slice(0, 2).map(i => 
-                            `<span class="badge bg-primary">${i.Descripcion || i}</span>`
-                        ).join(' ');
-                        if (cliente.intereses.length > 2) {
-                            interesesHtml += ` <span class="badge bg-secondary">+${cliente.intereses.length - 2}</span>`;
-                        }
-                    }
-                    
-                    // CONTACTO: orden prioridad: telefono1, telefono2, email1
-                    let contactoHtml = '';
-                    if (cliente.telefono1) {
-                        contactoHtml += `<i class="bi bi-telephone text-muted"></i> ${cliente.telefono1}<br>`;
-                    }
-                    if (cliente.telefono2) {
-                        contactoHtml += `<i class="bi bi-telephone text-muted"></i> ${cliente.telefono2} (secundario)<br>`;
-                    }
-                    if (cliente.email1) {
-                        contactoHtml += `<i class="bi bi-envelope text-muted"></i> ${cliente.email1}`;
-                    }
-                    if (!contactoHtml) {
-                        contactoHtml = '<span class="text-muted">Sin contacto</span>';
-                    }
-                    
-                    // NOMBRE: con título debajo (en small)
-                    let nombreHtml = `<strong>${cliente.titulo ? cliente.titulo + ' ' : ''}${cliente.Nombre} ${cliente.apPaterno} ${cliente.apMaterno || ''}</strong>`;
-                    if (cliente.titulo) {
-                        nombreHtml += `<br><small class="text-muted">${cliente.titulo}</small>`;
-                    }
-                    
-                    html += `
-                        <tr id="cliente-row-${cliente.id_Cliente}">
-                            <td><span class="badge bg-secondary">${cliente.id_Cliente}</span></td>
-                            <td>${nombreHtml}</td>
-                            <td><div class="small">${contactoHtml}</div></td>
-                            <td><small>${cliente.Domicilio || 'No especificado'}</small></td>
-                            <td>${patologiasHtml}</td>
-                            <td>${interesesHtml}</td>
-                            <td><span class="badge ${statusClass}">${cliente.status}</span></td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <a href="/clientes/${cliente.id_Cliente}" 
-                                    class="btn btn-sm btn-outline-info btn-action" title="Ver detalles">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    ${puedeEditar ? `
-                                    <button type="button" class="btn btn-sm btn-outline-primary btn-action" 
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modalEditarCliente"
-                                            data-cliente-id="${cliente.id_Cliente}"
-                                            title="Editar cliente">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-                                    ` : ''}
-                                    ${puedeEliminar ? `
-                                    <button type="button" class="btn btn-sm btn-outline-danger btn-action" 
-                                            onclick="confirmarEliminar('cliente', ${cliente.id_Cliente}, '${cliente.titulo ? cliente.titulo + ' ' : ''}${cliente.Nombre} ${cliente.apPaterno}')" 
-                                            title="Eliminar cliente">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                    ` : ''}
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-                });
-                }
-                
-                html += `
-                            </tbody>
-                        </table>
-                    </div>
-                `;
-                
-                document.getElementById('clientes-table-container').innerHTML = html;
-                window.crmGuardado.consultaCorrecta('clientes-table-container');
-            }
-        })
-        .catch(error => {
-            console.error('Error en búsqueda:', error);
-            if (document.getElementById('buscarClienteGlobal').value.trim() === termino)
-                window.crmGuardado.consultaFallida('clientes-table-container', () => window.refrescarListadoClientes());
-        }).finally(() => document.getElementById('clientes-table-container')?.removeAttribute('aria-busy'));
-    }, 300);
+    ++versionListadoClientes;
+    document.getElementById('clientes-table-container')?.removeAttribute('aria-busy');
+    if (!this.value.trim()) window.refrescarListadoClientes();
+    else timeoutBusqueda = setTimeout(window.refrescarListadoClientes, 300);
 });
+
 
 // ============================================
 // FUNCIÓN PARA EDITAR CLIENTE
@@ -706,5 +552,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // ============================================
     window.inicializarSelectorPerPage('perPageSelect');
 });
+</script>
+@endpush
+
+@push('scripts')
+<script>
+window.crmOrdenListado.registrar('clientes-table-container', () => window.refrescarListadoClientes());
 </script>
 @endpush

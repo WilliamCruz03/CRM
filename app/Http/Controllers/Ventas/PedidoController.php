@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Ventas;
 
+use App\Support\OrdenListado;
+
 use App\Http\Controllers\Controller;
 use App\Models\Pedidos\OrdenPedido;
 use App\Services\Ventas\GenerarFolioPedido;
@@ -106,7 +108,7 @@ class PedidoController extends Controller
                     WHEN status = 3 THEN 2  -- Finalizado (prioridad 2)
                     ELSE 3
                 END, id_pedido DESC
-            ")->paginate($perPage);
+            ")->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'pedidos'))->paginate($perPage);
 
             // Preservar TODOS los parámetros actuales en los links de paginación
             $pedidos->appends($request->query());
@@ -3179,7 +3181,7 @@ class PedidoController extends Controller
                     WHEN status = 3 THEN 2  -- Finalizado (prioridad 2)
                     ELSE 3
                 END, id_pedido DESC
-            ")->paginate($perPage);
+            ")->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'pedidos'))->paginate($perPage);
 
             $pedidos->appends($request->query());
 

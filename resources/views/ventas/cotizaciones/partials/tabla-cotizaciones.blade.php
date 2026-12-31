@@ -8,15 +8,15 @@
     <table class="table table-hover">
         <thead class="table-light">
             <tr>
-                <th class="py-3 small fw-bold">Folio</th>
-                <th class="py-3 small fw-bold">Cliente</th>
-                <th class="py-3 small fw-bold">Fecha - Hora</th>
-                <th class="py-3 small fw-bold">Importe</th>
-                <th class="py-3 small fw-bold">Clasificación</th>
-                <th class="py-3 small fw-bold">Certeza</th>
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'cotizaciones', 'claveOrden' => 'folio', 'tituloOrden' => 'Folio', 'claseOrden' => 'py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'cotizaciones', 'claveOrden' => 'cliente', 'tituloOrden' => 'Cliente', 'claseOrden' => 'py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'cotizaciones', 'claveOrden' => 'fecha', 'tituloOrden' => 'Fecha - Hora', 'claseOrden' => 'py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'cotizaciones', 'claveOrden' => 'importe', 'tituloOrden' => 'Importe', 'claseOrden' => 'py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'cotizaciones', 'claveOrden' => 'clasificacion', 'tituloOrden' => 'Clasificación', 'claseOrden' => 'py-3 small fw-bold'])
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'cotizaciones', 'claveOrden' => 'certeza', 'tituloOrden' => 'Certeza', 'claseOrden' => 'py-3 small fw-bold'])
                 <th class="py-3 small fw-bold text-center">Días sin contacto</th>
                 <th class="py-3 small fw-bold text-center">Seguimiento</th>
-                <th class="py-3 small fw-bold">Status</th>
+                @include('partials.encabezado-ordenable', ['moduloOrden' => 'cotizaciones', 'claveOrden' => 'estado', 'tituloOrden' => 'Status', 'claseOrden' => 'py-3 small fw-bold'])
                 <th class="py-3 small fw-bold text-center">Acciones</th>
             </tr>
         </thead>

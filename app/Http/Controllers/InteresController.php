@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\OrdenListado;
+
 use App\Models\Interes;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -34,7 +36,7 @@ class InteresController extends Controller
         // Ordenar alfabéticamente por Descripcion
         $termino = trim((string) $request->input('q', ''));
         $intereses = Interes::when($termino !== '', fn ($query) => $query->where('Descripcion', 'like', '%' . $termino . '%'))
-            ->orderBy('Descripcion', 'asc')->paginate($perPage);
+            ->orderBy('Descripcion', 'asc')->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'intereses'))->paginate($perPage);
 
         // Preservar TODOS los parámetros actuales en los links de paginación
         $intereses->appends($request->query());

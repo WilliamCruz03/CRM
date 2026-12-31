@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Ventas;
 use App\Http\Controllers\Controller;
 use App\Models\AgendaContacto\AgendaContacto;
 use App\Models\Cliente;
+use App\Support\OrdenListado;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
@@ -40,17 +41,19 @@ class AgendaContactosController extends Controller
             ")
             ->orderBy('fecha', 'desc')
             ->orderBy('hora', 'desc')
+            ->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'agenda'))
             ->paginate($perPage);
 
         // Preservar TODOS los parámetros actuales en los links de paginación
         $contactos->appends($request->query());
 
-        // Enriquecer con datos del cliente
+        // Consultar los clientes de la página en un solo viaje a la base de datos.
+        $clientes = DB::connection('sqlsrvM')->table('catalogo_cliente_maestro')
+            ->whereIn('id_Cliente', $contactos->pluck('id_cliente')->unique()->all())
+            ->get(['id_Cliente', 'Nombre', 'apPaterno', 'apMaterno', 'telefono1'])
+            ->keyBy('id_Cliente');
         foreach ($contactos as $contacto) {
-            $cliente = DB::connection('sqlsrvM')
-                ->table('catalogo_cliente_maestro')
-                ->where('id_Cliente', $contacto->id_cliente)
-                ->first(['id_Cliente', 'Nombre', 'apPaterno', 'apMaterno', 'telefono1', 'email1', 'Domicilio']);
+            $cliente = $clientes->get($contacto->id_cliente);
 
             // Construir nombre completo manualmente
             $nombreCompleto = trim(($cliente->Nombre ?? '') . ' ' . ($cliente->apPaterno ?? '') . ' ' . ($cliente->apMaterno ?? ''));

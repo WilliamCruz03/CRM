@@ -4,11 +4,11 @@
                 <table class="table table-hover">
                     <thead class="table-light">
                         <tr>
-                            <th class="py-3 small fw-bold">Fecha y Hora</th>
-                            <th class="py-3 small fw-bold">Cliente</th>
-                            <th class="py-3 small fw-bold">Asunto</th>
-                            <th class="py-3 small fw-bold">Tipo</th>
-                            <th class="py-3 small fw-bold">Estado</th>
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'agenda', 'claveOrden' => 'fecha', 'tituloOrden' => 'Fecha y Hora'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'agenda', 'claveOrden' => 'cliente', 'tituloOrden' => 'Cliente'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'agenda', 'claveOrden' => 'asunto', 'tituloOrden' => 'Asunto'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'agenda', 'claveOrden' => 'tipo', 'tituloOrden' => 'Tipo'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'agenda', 'claveOrden' => 'estado', 'tituloOrden' => 'Estado'])
                             <th style="width: 120px" class="py-3 small fw-bold">Acciones</th>
                             <!--
                             @if($permisos['editar'] || $permisos['eliminar'])

@@ -23,7 +23,7 @@
             @if($puedeVer)
             <div class="search-box crm-buscador-atajo">
                 <i class="bi bi-search"></i>
-                <input type="text" class="form-control" id="buscarUsuario" placeholder="Buscar por usuario o nombre" autocomplete="off">
+                <input type="text" class="form-control" id="buscarUsuario" value="{{ request('q') }}" placeholder="Buscar por usuario o nombre" autocomplete="off">
                 <button type="button" class="bi bi-x-circle-fill crm-buscador-limpiar" id="limpiarBuscarUsuario"
                 style="position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; color: #6c757d; cursor: pointer; display: none; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1;"
                 title="Limpiar búsqueda"></button>
@@ -73,29 +73,36 @@
 
 @push('scripts')
 <script>
+let versionListadoSeguridad = 0;
 window.refrescarListadoSeguridad = async function() {
     const contenedor = document.getElementById('seguridad-table-container');
     if (!contenedor) return;
+    const version = ++versionListadoSeguridad;
+    const url = new URL(window.location.href);
+    const texto = document.getElementById('buscarUsuario').value.trim();
+    const termino = texto.length >= 3 ? texto : '';
+    if ((url.searchParams.get('q') || '') !== termino) url.searchParams.delete('page');
+    if (termino) url.searchParams.set('q', termino);
+    else url.searchParams.delete('q');
     contenedor.setAttribute('aria-busy', 'true');
     try {
-        const respuesta = await fetch(window.location.href, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+        const respuesta = await fetch(url.href, {headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, cache: 'no-store'});
         if (!respuesta?.ok) throw new Error('Consulta fallida');
         const datos = await respuesta.json();
         if (typeof datos.html !== 'string') throw new Error('Respuesta inesperada');
+        if (version !== versionListadoSeguridad) return;
         contenedor.innerHTML = datos.html;
-        const campo = document.getElementById('buscarUsuario');
-        if (campo?.value.trim()) campo.dispatchEvent(new Event('input'));
-        else window.inicializarSelectorPerPage?.('perPageSelect');
-        if (!document.getElementById('buscarUsuario')?.value.trim()) window.crmGuardado.consultaCorrecta(contenedor);
+        window.history.replaceState(null, '', url);
+        window.inicializarSelectorPerPage?.('perPageSelect');
+        window.crmGuardado.consultaCorrecta(contenedor);
         return true;
     } catch {
-        window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoSeguridad());
+        if (version === versionListadoSeguridad) window.crmGuardado.consultaFallida(contenedor, () => window.refrescarListadoSeguridad());
         return false;
     } finally {
-        contenedor.removeAttribute('aria-busy');
+        if (version === versionListadoSeguridad) contenedor.removeAttribute('aria-busy');
     }
 };
-
 // ============================================
 // FILTRO DE USUARIOS INACTIVOS
 let timeoutBusquedaUsuarios = null;
@@ -123,143 +130,15 @@ btnVerInactivos?.addEventListener('click', async function() {
     }
 });
 
-// BUSCADOR DE USUARIOS
-// ============================================
-
-document.addEventListener('DOMContentLoaded', function() {
-    const buscarInput = document.getElementById('buscarUsuario');
-    if (buscarInput) {
-        buscarInput.addEventListener('input', function() {
-            const searchTerm = this.value.trim();
-
-            clearTimeout(timeoutBusquedaUsuarios);
-
-            if (searchTerm.length === 0) {
-                const paginationContainer = document.querySelector('.d-flex.justify-content-end.mt-3');
-                if (paginationContainer) {
-                    paginationContainer.style.display = 'block';
-                }
-                window.refrescarListadoSeguridad();
-                return;
-            }
-
-            if (searchTerm.length >= 3) {
-                // Spinner inmediato
-                const tbody = document.getElementById('usuariosTableBody');
-                if (tbody) {
-                    document.getElementById('seguridad-table-container')?.setAttribute('aria-busy', 'true');
-                }
-
-                timeoutBusquedaUsuarios = setTimeout(() => {
-                    buscarUsuarios(searchTerm);
-                }, 200);
-            }
-        });
-    }
+// Buscar sobre el mismo listado paginado para conservar orden, permisos y filtros.
+document.getElementById('buscarUsuario')?.addEventListener('input', function() {
+    clearTimeout(timeoutBusquedaUsuarios);
+    ++versionListadoSeguridad;
+    document.getElementById('seguridad-table-container')?.removeAttribute('aria-busy');
+    const termino = this.value.trim();
+    if (!termino) window.refrescarListadoSeguridad();
+    else if (termino.length >= 3) timeoutBusquedaUsuarios = setTimeout(window.refrescarListadoSeguridad, 300);
 });
-
-function buscarUsuarios(termino) {
-    // Ocultar el bloque de paginación mientras se busca
-    document.querySelectorAll('.paginacion-bloque').forEach(el => el.style.display = 'none');
-    
-    const tbody = document.getElementById('usuariosTableBody');
-    const paginationContainer = document.querySelector('.d-flex.justify-content-end.mt-3');
-
-    // Ocultar paginación mientras se busca
-    if (paginationContainer) {
-        paginationContainer.style.display = 'none';
-    }
-
-    const searchTerm = encodeURIComponent(termino);
-    const inactivos = new URLSearchParams(window.location.search).get('inactivos') || '0';
-
-    fetch(`{{ route('seguridad.usuarios.buscar') }}?q=${searchTerm}&inactivos=${encodeURIComponent(inactivos)}`, {
-        headers: { 'Accept': 'application/json' }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (document.getElementById('buscarUsuario').value.trim() !== termino
-            || (new URLSearchParams(window.location.search).get('inactivos') || '0') !== inactivos) return;
-        if (!data.success) throw new Error('Consulta fallida');
-        window.crmGuardado.consultaCorrecta('seguridad-table-container');
-        if (data.success && data.data.length > 0) {
-            mostrarResultadosUsuarios(data.data);
-        } else {
-            tbody.innerHTML = `
-                <tr id="usuariosSinResultados">
-                    <td colspan="5" class="text-center py-4 text-muted">
-                        <i class="bi bi-search"></i> No se encontraron usuarios con "<strong>${escapeHtml(termino)}</strong>"
-                    </td>
-                </tr>
-            `;
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        if (document.getElementById('buscarUsuario').value.trim() === termino)
-            window.crmGuardado.consultaFallida('seguridad-table-container', () => window.refrescarListadoSeguridad());
-    }).finally(() => document.getElementById('seguridad-table-container')?.removeAttribute('aria-busy'));
-}
-
-function mostrarResultadosUsuarios(usuarios) {
-    const tbody = document.getElementById('usuariosTableBody');
-    const puedeEditar = {{ $puedeEditar ? 'true' : 'false' }};
-    const puedeEliminar = {{ $puedeEliminar ? 'true' : 'false' }};
-    
-    // Ocultar paginación
-    const paginationContainer = document.querySelector('.d-flex.justify-content-end.mt-3');
-    if (paginationContainer) {
-        paginationContainer.style.display = 'none';
-    }
-    
-    let html = '';
-    usuarios.forEach((usuario) => {
-        const nombreCompleto = `${usuario.Nombre || ''} ${usuario.ApPaterno || ''} ${usuario.ApMaterno || ''}`.trim();
-        const estado = usuario.Activo ? 'Activo' : 'Inactivo';
-        const estadoBadge = usuario.Activo ? 'bg-success' : 'bg-danger';
-        
-        // Escapar nombre para el onclick
-        const nombreEscapado = nombreCompleto.replace(/'/g, "\\'");
-        
-        html += `
-            <tr id="usuario-row-${usuario.id_personal_empresa}">
-                <td><span class="badge bg-secondary">${usuario.id_personal_empresa}</span></td>
-                <td><strong>${nombreCompleto}</strong></td>
-                <td><span class="badge bg-info">${usuario.usuario || '-'}</span></td>
-                <td>
-                    <span class="badge ${estadoBadge}">${estado}</span>
-                </td>
-                <td>
-                    <div class="d-inline-flex flex-wrap align-items-center gap-1" role="group">
-                        ${puedeEditar ? `
-                        <button type="button" class="btn btn-sm btn-outline-secondary btn-action text-nowrap flex-shrink-0"
-                                data-bs-toggle="modal" data-bs-target="#modalCambiarPasswordUsuario"
-                                data-usuario-id="${usuario.id_personal_empresa}" title="Cambiar contraseña">
-                            <i class="bi bi-key"></i> Cambiar Contraseña
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-action"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalEditarUsuario"
-                                data-usuario-id="${usuario.id_personal_empresa}"
-                                title="Editar usuario">
-                            <i class="bi bi-pencil"></i>
-                        </button>
-                        ` : ''}
-                        ${puedeEliminar ? `
-                        <button type="button" class="btn btn-sm btn-outline-danger btn-action"
-                                onclick="confirmarEliminar('usuario', ${usuario.id_personal_empresa}, '${usuario.usuario}')"
-                                title="Eliminar usuario">
-                            <i class="bi bi-trash"></i>
-                        </button>
-                        ` : ''}
-                    </div>
-                </td>
-            </tr>
-        `;
-    });
-    
-    tbody.innerHTML = html;
-}
 
 // Delegación de eventos para botones de edición dinámicos
 document.addEventListener('click', function(e) {
@@ -281,5 +160,11 @@ document.getElementById('limpiarBuscarUsuario')?.addEventListener('click', () =>
     campo.dispatchEvent(new Event('input'));
     campo.focus();
 });
+</script>
+@endpush
+
+@push('scripts')
+<script>
+window.crmOrdenListado.registrar('seguridad-table-container', () => window.refrescarListadoSeguridad());
 </script>
 @endpush

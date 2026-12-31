@@ -3,15 +3,17 @@
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead>
-                            <th class="py-3 small fw-bold">ID</th>
-                            <th class="py-3 small fw-bold">Patología</th>
-                            <th class="py-3 small fw-bold text-center">Fecha de registro</th>
+                        <tr>
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'patologias', 'claveOrden' => 'id', 'tituloOrden' => 'ID', 'claseOrden' => 'py-3 small fw-bold'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'patologias', 'claveOrden' => 'descripcion', 'tituloOrden' => 'Patología', 'claseOrden' => 'py-3 small fw-bold'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'patologias', 'claveOrden' => 'fecha', 'tituloOrden' => 'Fecha de registro', 'claseOrden' => 'py-3 small fw-bold text-center'])
                             <th class="py-3 small fw-bold">Acciones</th>
-                        </thead>
+                        </tr>
+                    </thead>
                     <tbody id="patologiasTableBody">
                         @forelse($patologias as $patologia)
                         <tr id="patologia-row-{{ $patologia->id_patologia }}">
-                            <td><span class="badge bg-secondary">{{ $loop->iteration }}</span></td>
+                            <td><span class="badge bg-secondary">{{ $patologia->id_patologia }}</span></td>
                             <td>{{ $patologia->descripcion }}</td>
                             <td>
                                 <small class="text-muted">

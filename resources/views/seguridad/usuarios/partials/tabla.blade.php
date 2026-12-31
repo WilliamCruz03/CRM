@@ -3,11 +3,13 @@
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead>
-                            <th class="py-3 small fw-bold">ID</th>
-                            <th class="py-3 small fw-bold">Nombre</th>
-                            <th class="py-3 small fw-bold">Usuario</th>
-                            <th class="py-3 small fw-bold">Estado</th>
+                        <tr>
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'seguridad', 'claveOrden' => 'id', 'tituloOrden' => 'ID', 'claseOrden' => 'py-3 small fw-bold'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'seguridad', 'claveOrden' => 'nombre', 'tituloOrden' => 'Nombre', 'claseOrden' => 'py-3 small fw-bold'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'seguridad', 'claveOrden' => 'usuario', 'tituloOrden' => 'Usuario', 'claseOrden' => 'py-3 small fw-bold'])
+                            @include('partials.encabezado-ordenable', ['moduloOrden' => 'seguridad', 'claveOrden' => 'estado', 'tituloOrden' => 'Estado', 'claseOrden' => 'py-3 small fw-bold'])
                             <th class="py-3 small fw-bold">Acciones</th>
+                    </tr>
                     </thead>
                     <tbody id="usuariosTableBody">
                         <!-- Fila de carga (oculta por defecto) -->

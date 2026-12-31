@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Ventas;
 
+use App\Support\OrdenListado;
+
 use App\Http\Controllers\Controller;
 use App\Models\Cotizaciones\Cotizacion;
 use App\Models\Cotizaciones\CotizacionDetalle;
@@ -70,7 +72,7 @@ class CotizacionController extends Controller
                 END, 
                 fecha_creacion DESC
             ")
-            ->paginate($perPage);
+            ->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'cotizaciones'))->paginate($perPage);
 
             // Preservar TODOS los parámetros actuales en los links de paginación
             $cotizaciones->appends($request->query());
@@ -2525,7 +2527,7 @@ class CotizacionController extends Controller
                     ELSE 2
                 END, 
                 fecha_creacion DESC
-            ")->paginate($perPage);
+            ")->tap(fn ($query) => OrdenListado::aplicar($query, $request, 'cotizaciones'))->paginate($perPage);
 
             // Preservar parámetros en links de paginación
             $cotizaciones->appends($request->query());

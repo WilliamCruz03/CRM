@@ -124,6 +124,8 @@ const permisos = {
 // ============================================
 // FILTROS
 // ============================================
+window.crmOrdenListado.registrar('agenda-table-container', () => window.refrescarListadoAgenda());
+
 window.refrescarListadoAgenda = async function() {
     const contenedor = document.getElementById('agenda-table-container');
     if (!contenedor) return;
