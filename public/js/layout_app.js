@@ -150,103 +150,150 @@ document.querySelectorAll(".nav-collapse-toggle").forEach((toggle) => {
     });
 })();
 
-// Funcion Global para mostrar toasts de Bootstrap con animación y barra de progreso
+// Toasts compartidos: temporizador pausado al leer y agrupación de avisos recientes.
+(() => {
+    const grupos = new WeakMap();
+    let secuencia = 0;
+    const estilos = {
+        success: {titulo: 'Operación completada', icono: 'bi-check-circle', duracion: 3500},
+        info: {titulo: 'Información', icono: 'bi-info-circle', duracion: 5000},
+        warning: {titulo: 'Revisa la información', icono: 'bi-exclamation-circle', duracion: 7000},
+        danger: {titulo: 'No se pudo completar', icono: 'bi-exclamation-circle', duracion: 8000},
+    };
 
-window.mostrarToast = function (mensaje, tipo = "success", confirmacion = null) {
-    // Intentar mostrar con Bootstrap si está disponible
-    if (typeof bootstrap !== "undefined" && bootstrap.Toast) {
+    window.mostrarToast = function (mensaje, tipo = 'success', confirmacion = null) {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Toast) {
+            console.log(`[${tipo}] ${mensaje}`);
+            return;
+        }
         const destino = confirmacion?.contenedor ?? document.body;
-        let toastContainer = destino.querySelector(":scope > .toast-container-center");
-        if (!toastContainer) {
-            toastContainer = document.createElement("div");
-            toastContainer.className = "toast-container-center";
-            destino.appendChild(toastContainer);
+        let contenedor = destino.querySelector(':scope > .toast-container-center');
+        if (!contenedor) {
+            contenedor = document.createElement('div');
+            contenedor.className = 'toast-container-center';
+            destino.appendChild(contenedor);
+        }
+        if (!grupos.has(contenedor)) grupos.set(contenedor, new Map());
+        const registros = grupos.get(contenedor);
+        const variante = Object.hasOwn(estilos, tipo) ? tipo : 'danger';
+        const config = estilos[variante];
+        const texto = String(mensaje ?? '');
+        const clave = JSON.stringify([variante, texto]);
+        const ahora = performance.now();
+        const anterior = registros.get(clave);
+        if (!confirmacion && anterior && !anterior.cerrando && ahora - anterior.ultimoAviso <= 6000) {
+            anterior.repetir(ahora);
+            return;
         }
 
-        const toastId = "toast-" + Date.now();
-        const duration = 3000; // 3 segundos
-
-        const bgClass =
-            tipo === "success"
-                ? "bg-success"
-                : tipo === "warning"
-                  ? "bg-warning"
-                  : "bg-danger";
-        const iconClass =
-            tipo === "success"
-                ? "bi-check-circle-fill"
-                : tipo === "warning"
-                  ? "bi-exclamation-triangle-fill"
-                  : "bi-x-circle-fill";
-        const textColor = tipo === "warning" ? "text-dark" : "text-white";
-        const closeBtnClass =
-            tipo === "warning" ? "btn-close" : "btn-close btn-close-white";
-
-        const toastHtml = `
-            <div id="${toastId}" class="toast fade" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="${duration}">
-                <div class="toast-header ${bgClass} ${textColor}">
-                    <i class="bi ${iconClass} me-2"></i>
-                    <strong class="me-auto">CRM</strong>
-                    <small>ahora</small>
-                    <button type="button" class="${closeBtnClass}" data-bs-dismiss="toast" aria-label="Cerrar"></button>
-                </div>
-                <div class="toast-body p-0">
-                    <div class="p-3 pb-2">${mensaje}</div>
-                    ${confirmacion ? '<div class="d-flex justify-content-end gap-2 px-3 pb-3"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="toast">Cancelar</button><button type="button" class="btn btn-sm btn-warning" data-confirmar-toast>Confirmar</button></div>' : `<div class="progress">
-                        <div class="progress-bar ${bgClass}" role="progressbar" style="width: 100%; transition: width linear ${duration}ms;"></div>
-                    </div>`}
-                </div>
+        const elemento = document.createElement('div');
+        elemento.id = 'crm-toast-' + (++secuencia);
+        elemento.className = 'toast fade crm-toast crm-toast-' + variante;
+        elemento.setAttribute('role', variante === 'danger' || variante === 'warning' ? 'alert' : 'status');
+        elemento.setAttribute('aria-atomic', 'true');
+        // Conservar el formato HTML que ya admiten las llamadas existentes.
+        elemento.innerHTML = `
+            <div class="toast-header">
+                <span class="crm-toast-icono"><i class="bi ${config.icono}" aria-hidden="true"></i></span>
+                <strong class="me-auto">${confirmacion ? 'Confirmar acción' : config.titulo}</strong>
+                <span class="crm-toast-repeticiones" hidden></span>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" title="Cerrar"></button>
             </div>
-        `;
+            <div class="toast-body">
+                <div class="crm-toast-mensaje">${texto}</div>
+                ${confirmacion
+                    ? '<div class="crm-toast-acciones"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="toast">Cancelar</button><button type="button" class="btn btn-sm btn-warning" data-confirmar-toast>Confirmar</button></div>'
+                    : '<div class="progress"><div class="progress-bar"></div></div>'}
+            </div>`;
+        contenedor.appendChild(elemento);
+        const barra = elemento.querySelector('.progress-bar');
+        const contador = elemento.querySelector('.crm-toast-repeticiones');
+        const longitud = elemento.querySelector('.crm-toast-mensaje').textContent.length;
+        const duracion = Math.min(15000, config.duracion + Math.ceil(Math.max(0, longitud - 120) / 80) * 1000);
+        // Bootstrap conserva la presentación y los cierres; un solo temporizador controla barra y pausa.
+        const toast = new bootstrap.Toast(elemento, {animation: true, autohide: false});
+        const pausas = new Set();
+        let restante = duracion;
+        let inicio = 0;
+        let temporizador = null;
+        let mostrado = false;
+        let repeticiones = 1;
+        const registro = {cerrando: false, ultimoAviso: ahora, repetir};
+        if (!confirmacion) registros.set(clave, registro);
 
-        toastContainer.insertAdjacentHTML("beforeend", toastHtml);
-        const toastElement = document.getElementById(toastId);
-        const progressBar = toastElement.querySelector(".progress-bar");
+        function dibujarTiempo() {
+            if (!barra) return;
+            barra.style.transition = 'none';
+            barra.style.transform = 'scaleX(' + Math.max(0, restante / duracion) + ')';
+        }
+        function pausar(motivo) {
+            pausas.add(motivo);
+            if (temporizador !== null) {
+                clearTimeout(temporizador);
+                temporizador = null;
+                restante = Math.max(0, restante - (performance.now() - inicio));
+            }
+            dibujarTiempo();
+        }
+        function iniciarTiempo() {
+            if (confirmacion || !mostrado || registro.cerrando || pausas.size || temporizador !== null) return;
+            dibujarTiempo();
+            if (barra) {
+                // Aplicar el punto de partida antes de animar únicamente el tiempo restante.
+                void barra.offsetWidth;
+                barra.style.transition = 'transform ' + restante + 'ms linear';
+                barra.style.transform = 'scaleX(0)';
+            }
+            inicio = performance.now();
+            temporizador = setTimeout(() => { temporizador = null; toast.hide(); }, restante);
+        }
+        function reanudar(motivo) { pausas.delete(motivo); iniciarTiempo(); }
+        function repetir(instante) {
+            pausar('repetido');
+            registro.ultimoAviso = instante;
+            contador.hidden = false;
+            contador.textContent = '×' + (++repeticiones);
+            contador.title = 'Este mensaje se ha repetido ' + repeticiones + ' veces.';
+            restante = duracion;
+            dibujarTiempo();
+            reanudar('repetido');
+        }
 
-        setTimeout(() => {
-            if (progressBar) progressBar.style.width = "0%";
-        }, 50);
-
-        const toast = new bootstrap.Toast(toastElement, {
-            animation: true,
-            autohide: !confirmacion,
-            delay: duration,
+        elemento.addEventListener('mouseenter', () => pausar('puntero'));
+        elemento.addEventListener('mouseleave', () => reanudar('puntero'));
+        elemento.addEventListener('focusin', () => pausar('foco'));
+        elemento.addEventListener('focusout', evento => {
+            if (!elemento.contains(evento.relatedTarget)) reanudar('foco');
         });
-        toast.show();
-
+        elemento.addEventListener('shown.bs.toast', () => {
+            mostrado = true;
+            if (elemento.matches(':hover')) pausas.add('puntero');
+            if (elemento.contains(document.activeElement)) pausas.add('foco');
+            iniciarTiempo();
+        }, {once: true});
+        elemento.addEventListener('hide.bs.toast', () => {
+            registro.cerrando = true;
+            if (temporizador !== null) clearTimeout(temporizador);
+            temporizador = null;
+        }, {once: true});
+        elemento.addEventListener('hidden.bs.toast', () => {
+            if (registros.get(clave) === registro) registros.delete(clave);
+            toast.dispose();
+            elemento.remove();
+            if (!contenedor.childElementCount) contenedor.remove();
+            confirmacion?.cerrar();
+        }, {once: true});
         if (confirmacion) {
-            toastElement.querySelector("[data-confirmar-toast]").addEventListener("click", () => {
+            elemento.querySelector('[data-confirmar-toast]').addEventListener('click', () => {
                 toast.hide();
                 confirmacion.aceptar();
-            }, { once: true });
-            toastElement.addEventListener("hidden.bs.toast", () => confirmacion.cerrar(), { once: true });
-            toastElement.querySelector(".toast-body [data-bs-dismiss]").focus();
+            }, {once: true});
         }
-
-        // Agregar clase de animación de salida al cerrar
-        toastElement.addEventListener("hidden.bs.toast", function () {
-            this.classList.add("removing");
-            setTimeout(() => this.remove(), 400);
-        });
-
-        // Si el usuario hace clic en cerrar, también animar
-        const closeBtn = toastElement.querySelector(".btn-close");
-        if (closeBtn) {
-            closeBtn.addEventListener("click", function (e) {
-                e.preventDefault();
-                const toast = this.closest(".toast");
-                toast.classList.add("removing");
-                setTimeout(() => {
-                    const bsToast = bootstrap.Toast.getInstance(toast);
-                    if (bsToast) bsToast.hide();
-                }, 200);
-            });
-        }
-    } else {
-        // Fallback: console log
-        console.log(`[${tipo}] ${mensaje}`);
-    }
-};
+        toast.show();
+        if (confirmacion) elemento.querySelector('.crm-toast-acciones [data-bs-dismiss]').focus();
+    };
+})();
+// Fin de toasts compartidos
 
 // ============================================
 // VALIDACIONES GLOBALES EN TIEMPO REAL
