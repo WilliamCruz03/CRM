@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Bienvenido - CRM')
-@section('page-title', 'Bienvenido')
+@section('title', 'Bienvenid@ - CRM')
+@section('page-title', 'Bienvenid@')
 
 @section('content')
 <div class="container-fluid">
@@ -10,7 +10,7 @@
             <div class="card text-center">
                 <div class="card-body py-5">
                     <i class="bi bi-shield-lock" style="font-size: 5rem; color: #6c757d;"></i>
-                    <h2 class="mt-4">¡Bienvenido, {{ $usuario }}!</h2>
+                    <h2 class="mt-4">¡Bienvenid@, {{ $usuario }}!</h2>
                     <p class="lead text-muted">
                         Actualmente no tienes acceso a ningún módulo del sistema.
                     </p>

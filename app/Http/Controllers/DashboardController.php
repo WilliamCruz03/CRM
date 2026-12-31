@@ -74,7 +74,7 @@ class DashboardController extends Controller
             ->exists();
         
         if (!$tieneAlgunPermiso && empty($preferencias)) {
-            return view('dashboard.sin-acceso', ['usuario' => $user->nombre_completo]);
+            return view('dashboard.sin-acceso', ['usuario' => $user->Nombre]);
         }
         
         // Verificar permisos de módulos
