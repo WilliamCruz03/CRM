@@ -147,7 +147,7 @@
                     <div class="col-md-4">
                         <label for="anticipoPedidoDirecto" class="form-label">Anticipo recibido</label>
                         <input id="anticipoPedidoDirecto" name="anticipo_cliente" type="number" min="0"
-                            max="9999999999.99" step="0.01" class="form-control" required>
+                            max="9999999999.99" step="0.5" class="form-control" required>
                     </div>
                     <div class="col-md-5" id="totalesPedidoDirecto" aria-live="polite"></div>
                     <div class="col-md-3 d-flex flex-wrap gap-2">
